@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.83.11 28-Nov-2026 Pitch allocation: an hour between games on a pitch, entries collapsed with Edit, New date button and calendar of all days.
 //   v3.83.10 28-Nov-2026 Pitch allocation: 15 minute edge cache.
 //   v3.83.9 28-Nov-2026 Pitch allocation: far fewer settings-store writes (batched visit counts, saves write only what changed).
 //   v3.83.8 28-Nov-2026 Pitch allocation: instant ordered saves, Preview works first time, phone list shows the teams.
@@ -434,7 +435,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.83.10";
+const VERSION = "v3.83.11";
 const BUILD_DATE = "28-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -483,6 +484,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.83.11 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.11_pitch_hour.zip | v3.83.10
 v3.83.10 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.10_pitch_cache.zip | v3.83.9
 v3.83.9 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.9_pitch_writes.zip | v3.83.8
 v3.83.8 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.8_pitch_save.zip | v3.83.7
@@ -889,6 +891,17 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.83.11 - Pitch allocation: an hour between games on a pitch, collapsed entries, a New date button and a calendar of all days
+- Owner report (28-Nov-2026): the same pitch could be used for two games 30 minutes apart (09:30 and 10:00).
+- Changed: games on the same pitch must now be at least an hour apart. 09:30 and 10:00 on one pitch is a clash (09:30 and 10:30 is fine), including across the noon change. A pitch that is within the hour of another game is removed from the Pitch list for that row, and a clash is reported if it still happens.
+- Changed, fixtures team page: entries that have been created are no longer open for editing. After a reload, or when you add another age group, each finished entry shows as one line with an Edit button; Edit opens just that one and a tick (Done) closes it again. A new entry opens ready to fill in.
+- New, fixtures team page: picking a different date now switches to that day (it no longer drags the current entries onto the new date). A day that already has allocations opens for editing; a new date starts empty. There is a + New date button beside the date, and a calendar at the bottom (All allocations) marks every day that is set up with its number of games; tap any day to open it. If the day you are on has a problem to fix, the page asks you to fix it before opening another day. Move to another date (beside Delete this day) moves a day that was set up under the wrong date; the old date is left empty, and a date that already has allocations is refused.
+- Fixed: the browser tab title of the fixtures team page showed [TEST] twice on the test site.
+- Changed: when a team has three or more changing rooms they read 1, 2 & 3 (was 1 & 2 & 3), on the TV, the phone view, the fixtures team page and the season report.
+- New, fixtures team page: a Shared changing room tick on each age group lets that team share a room another team already has (for example minis). Without the tick, a room is still used by one age group per session.
+- New, fixtures team page: entries are sorted by age group (youngest first), with Sort by buttons to switch to kick-off time.
+- Docs: Pitch and changing room allocation, Releases and versions
 
 v3.83.10 - Pitch allocation: 15 minute edge cache
 - Owner decision (28-Nov-2026): the allocations will not change on the day, so the public list is cached at the edge for 15 minutes to keep Cloudflare reads very low.
@@ -3597,11 +3610,11 @@ const DOC_SECTIONS = [
     { ol: [
       "Open the fixtures team page, check the date (or use Copy last week in Setup), and add a card for each age group.",
       "Pick the pitch, kick-off and Home and Away changing rooms. Anything already taken in that session is greyed out. Search for the opposition to show both crests.",
-      "Just make your changes. Everything is saved and goes live on the screen and phones by itself, so there is nothing to publish. The bar at the bottom says Saved and live. A missing pitch or changing room only shows a warning; a clash or a missing age group or kick-off keeps the day from going live until you fix it (the last good version stays on the screen). Preview is an optional look at the TV and phone screens. Changes can take up to about 15 minutes to reach the TV screen and parents' phones, because the list is cached to keep Cloudflare usage low."
+      "Just make your changes. Everything is saved and goes live on the screen and phones by itself, so there is nothing to publish. The bar at the bottom confirms each save. A missing pitch or changing room only shows a warning; a clash or a missing age group or kick-off keeps the day from going live until you fix it (the last good version stays on the screen). Use + New date beside the date to set up another day (it starts empty), or tap any day in the All allocations calendar at the bottom to open and edit it; days with allocations are marked green. Move to another date moves a day that was set up under the wrong date. Finished entries show as one line: tap Edit to change one and the tick to close it. Preview is an optional look at the TV and phone screens. Changes can take up to about 15 minutes to reach the TV screen and parents' phones, because the list is cached to keep Cloudflare usage low."
     ] },
     { h: "Rules and sessions" },
     { ul: [
-      "An age group once per session, a changing room once per session (Home and Away together) and a pitch once at any kick-off time.",
+      "An age group once per session, a changing room once per session (Home and Away together) and a pitch with at least an hour between kick-offs (09:30 and 10:00 on one pitch is a clash).",
       "Morning is before 12:00 and Afternoon is 12:00 onwards, so a morning minis and juniors session and an afternoon girls session can reuse the same pitches and rooms.",
       "The TV shows nothing but the holding screen unless the published date is today."
     ] },
@@ -3853,6 +3866,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.83.11", "Pitch allocation: games on the same pitch must now be at least an hour apart, finished entries stay collapsed with an Edit button, and there is a New date button and a calendar of every day set up."],
       ["v3.83.10", "Pitch allocation: the public list is cached for 15 minutes, so a change can take up to about 15 minutes to reach the screen and phones."],
       ["v3.83.9", "Pitch allocation: visitors no longer cost settings-store writes, and a save only writes what changed."],
       ["v3.83.8", "Pitch allocation: changes save at once and in order, Preview works on the first press, and the phone list shows Ivybridge v the opposition."],
@@ -12031,7 +12045,7 @@ function ptCleanRows(rows, lists) {
     const rm = a => [...new Set((Array.isArray(a) ? a : []).map(String).filter(x => has(lists.rooms, x)))];
     const home = rm(r.home), away = rm(r.away).filter(x => !home.includes(x));
     const o = r.opp && typeof r.opp === "object" ? r.opp : {};
-    out.push({ id, age: has(lists.ages, r.age) ? r.age : "", pitch: has(lists.pitches, r.pitch) ? r.pitch : "", home, away, ko: ptKoOk(r.ko), opp: { id: /^\d{1,9}$/.test(String(o.id || "")) ? String(o.id) : "", n: ptTxt(o.n, PT_CAP.opp) } });
+    out.push({ id, age: has(lists.ages, r.age) ? r.age : "", pitch: has(lists.pitches, r.pitch) ? r.pitch : "", home, away, ko: ptKoOk(r.ko), opp: { id: /^\d{1,9}$/.test(String(o.id || "")) ? String(o.id) : "", n: ptTxt(o.n, PT_CAP.opp) }, ...(r.shr === true ? { shr: true } : {}) });
   }
   return out;
 }
@@ -12043,7 +12057,7 @@ function ptClean(raw) {
 // Rules: an age group once per session; a changing room once per session (home and away together); a pitch once at any kick-off time. Morning is before 12:00.
 function ptValidate(rows, lists) {
   const nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; }, errs = [];
-  const ageS = new Map(), roomS = new Map(), pitchK = new Map();
+  const ageS = new Map(), roomS = new Map(), pitchK = new Map(), mn = k => +k.slice(0, 2) * 60 + +k.slice(3, 5);
   rows.forEach((r, i) => {
     const E = m => errs.push({ i, m });
     if (!r.age) E("Choose an age group."); if (!r.ko) E("Choose a kick-off time.");
@@ -12052,12 +12066,15 @@ function ptValidate(rows, lists) {
     if (!r.ko) return;
     const s = ptSession(r.ko), an = nm(lists.ages, r.age);
     if (r.age) { const k = s + "|" + r.age; if (ageS.has(k)) E(an + " is already in the " + (s === "am" ? "morning" : "afternoon") + " session."); else ageS.set(k, i); }
-    if (r.pitch) { const k = r.ko + "|" + r.pitch; if (pitchK.has(k)) E(nm(lists.pitches, r.pitch) + " is already used at " + r.ko + "."); else pitchK.set(k, i); }
+    if (r.pitch) { // a pitch needs an hour between kick-offs, so 09:30 and 10:00 on the same pitch is a clash
+      const prev = pitchK.get(r.pitch) || [], hit = prev.find(p => Math.abs(p.m - mn(r.ko)) < 60);
+      if (hit) E(nm(lists.pitches, r.pitch) + " is already used at " + hit.ko + " (allow an hour between games on a pitch)."); else { prev.push({ m: mn(r.ko), ko: r.ko }); pitchK.set(r.pitch, prev); } }
     const used = new Set();
     for (const id of [...r.home, ...r.away]) {
       const k = s + "|" + id;
       if (used.has(id)) { E("Changing room " + nm(lists.rooms, id) + " is ticked twice."); continue; } used.add(id);
-      if (roomS.has(k)) E("Changing room " + nm(lists.rooms, id) + " is already used by " + (nm(lists.ages, rows[roomS.get(k)].age) || "another team") + "."); else roomS.set(k, i);
+      const prevR = roomS.get(k) || [], clash = prevR.find(j => !(r.shr || rows[j].shr)); // a team marked as sharing may use a room another team has
+      if (clash !== undefined) E("Changing room " + nm(lists.rooms, id) + " is already used by " + (nm(lists.ages, rows[clash].age) || "another team") + ". Tick Shared changing room if they are sharing it."); else { prevR.push(i); roomS.set(k, prevR); }
     }
   });
   return errs;
@@ -12113,6 +12130,7 @@ async function ptBump(request, kinds, pub) {
   if (SITE_CTX && typeof SITE_CTX.waitUntil === "function") SITE_CTX.waitUntil(p); else await p;
 }
 // Season record: every published day is kept (names as they were that day, plus the ids so it can be loaded back as a draft) in one key, up to 150 days. Publishing a date again replaces that date.
+const ptJoin = a => { a = a || []; return a.length < 2 ? String(a[0] || "") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1]; };
 function ptNamed(rows, L) {
   const nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; };
   return ptSortRows(rows, L).map(r => ({ age: nm(L.ages, r.age), pitch: nm(L.pitches, r.pitch), home: r.home.map(x => nm(L.rooms, x)), away: r.away.map(x => nm(L.rooms, x)), ko: r.ko, opp: r.opp.n || "", oppId: r.opp.id || "" }));
@@ -12188,7 +12206,7 @@ async function pitchRoutes(request, url, label, env) {
   const kv = kvOf(); if (!kv) return J({ ok: false, error: "Settings storage is not connected." }, 503);
   if (path === "/api/pitch/season") {
     const h = await ptHistLoad(), lines = ["Date,Session,Age group,Pitch,Home changing room,Away changing room,Kick-off,Opposition,Published"];
-    for (const d of Object.keys(h).sort()) for (const r of (h[d].rep || [])) lines.push([d, ptSession(r.ko) === "am" ? "Morning" : "Afternoon", r.age, r.pitch, (r.home || []).join(" & "), (r.away || []).join(" & "), r.ko, r.opp, h[d].at || ""].map(ptCsv).join(","));
+    for (const d of Object.keys(h).sort()) for (const r of (h[d].rep || [])) lines.push([d, ptSession(r.ko) === "am" ? "Morning" : "Afternoon", r.age, r.pitch, ptJoin(r.home), ptJoin(r.away), r.ko, r.opp, h[d].at || ""].map(ptCsv).join(","));
     return new Response("\ufeff" + lines.join("\r\n") + "\r\n", { headers: { "Content-Type": "text/csv;charset=utf-8", "Content-Disposition": 'attachment; filename="pitch-allocations.csv"', "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   }
   if (path === "/api/pitch/usage") {
@@ -12272,6 +12290,20 @@ async function pitchRoutes(request, url, label, env) {
     if (!(await ptSave(doc))) return J({ ok: false, error: "Could not save. Try again." }, 502);
     return J(out(doc));
   }
+  if (b.a === "movday") {
+    // Move the day being edited to another date (for a day set up under the wrong date). The new date must not already have allocations.
+    const from = ptDateOk(b.from), to = ptDateOk(b.to);
+    if (!from || !to || from === to) return J({ ok: false, error: "Choose a different date." }, 400);
+    if (!hist[from]) return J({ ok: false, error: "That day has nothing set up to move." }, 404);
+    if (hist[to]) return J({ ok: false, error: "That date already has allocations. Open it from the calendar instead." }, 409);
+    hist[to] = hist[from]; delete hist[from];
+    if (doc.date === from) doc.date = to;
+    if (doc.pub && doc.pub.date === from) doc.pub = { ...doc.pub, date: to };
+    if (!(await ptSave(doc))) return J({ ok: false, error: "Could not move. Try again." }, 502);
+    if (!(await ptHistSave(hist))) return J({ ok: false, error: "Could not move. Try again." }, 502);
+    if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} }
+    return J(out(doc));
+  }
   if (b.a === "delday") {
     const d = ptDateOk(b.date); if (!d) return J({ ok: false, error: "Choose a date first." }, 400);
     delete hist[d]; if (!(await ptHistSave(hist))) return J({ ok: false, error: "Could not delete. Try again." }, 502);
@@ -12299,7 +12331,8 @@ function draftToD(meta,doc){var L=doc.lists;function nm(a,id){for(var i=0;i<a.le
 function ai(id){for(var i=0;i<L.ages.length;i++)if(L.ages[i].id===id)return i;return 99}
 var rows=doc.rows.filter(function(r){return r.age&&r.pitch&&r.ko}).map(function(r){return{age:nm(L.ages,r.age),_i:ai(r.age),pitch:nm(L.pitches,r.pitch),home:r.home.map(function(x){return nm(L.rooms,x)}),away:r.away.map(function(x){return nm(L.rooms,x)}),ko:r.ko,opp:r.opp}});
 rows.sort(function(a,b){return(a._i-b._i)||(a.ko<b.ko?-1:a.ko>b.ko?1:0)});var o={},k;for(k in meta)o[k]=meta[k];o.rows=rows;o.date=doc.date;return o}
-function roomTxt(r){var h=r.home&&r.home.length?r.home.join(", "):"",a=r.away&&r.away.length?r.away.join(", "):"";return{h:h,a:a}}
+function jr(a){a=a||[];return a.length<2?String(a[0]||""):a.slice(0,-1).join(", ")+" & "+a[a.length-1]}
+function roomTxt(r){return{h:jr(r.home),a:jr(r.away)}}
 `;
 const PT_CREST_CSS = `.cr{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:#1d2a25;color:#9fd3b0;font-weight:900;overflow:hidden}.cr i{font-style:normal;font-size:.42em}.cr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cr.ok{background:transparent;overflow:visible}.cr.ok i{display:none}`;
 
@@ -12350,7 +12383,7 @@ $("bg").innerHTML=cr(D.crest,D.club);wire($("bg"));$("h1").textContent="WELCOME 
 if(lastQ!=="l"){qr($("qq"),LINK,122);lastQ="l"}
 var per=two?Math.ceil(n/2):n,hh=two?60:74,rh=Math.min(two?112:108,Math.floor((790-hh*2)/Math.max(per,1))),f=two?0.34:0.5,cs=Math.round(rh*(two?0.5:0.55)),cols=two?[rows.slice(0,per),rows.slice(per)]:[rows],h="",wd=two?[10,31,23,10.5,10.5,15]:[11,33,21,11.5,11.5,12];
 cols.forEach(function(cl){h+='<div class="tw"><table><colgroup>';wd.forEach(function(w){h+='<col style="width:'+w+'%">'});h+='</colgroup><thead><tr style="height:'+hh+'px"><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Age</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Fixture</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Pitch</span></th><th colspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Changing room</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">KO</span></th></tr><tr style="height:'+hh+'px"><th style="font-size:'+(two?22:32)+'px"><span class="fit">Home</span></th><th style="font-size:'+(two?22:32)+'px"><span class="fit">Away</span></th></tr></thead><tbody>';
-cl.forEach(function(r){var rm=r.home.join(" & "),ra=r.away.join(" & "),fx=r.opp&&r.opp.n?'<div class="fx" style="--c:'+cs+'px;font-size:'+Math.round(rh*(two?0.2:0.28))+'px">'+cr(D.crest,D.club)+'<u>v</u>'+cr(r.opp.id,r.opp.n)+'<span class="fit">'+E(r.opp.n)+'</span></div>':"&nbsp;";
+cl.forEach(function(r){var rm=jr(r.home),ra=jr(r.away),fx=r.opp&&r.opp.n?'<div class="fx" style="--c:'+cs+'px;font-size:'+Math.round(rh*(two?0.2:0.28))+'px">'+cr(D.crest,D.club)+'<u>v</u>'+cr(r.opp.id,r.opp.n)+'<span class="fit">'+E(r.opp.n)+'</span></div>':"&nbsp;";
 h+='<tr style="height:'+rh+'px"><td style="font-size:'+Math.round(rh*f)+'px"><span class="fit">'+E(r.age)+'</span></td><td style="padding-left:'+(two?14:28)+'px">'+fx+'</td><td class="pt" style="font-size:'+Math.round(rh*(two?0.22:0.31))+'px"><span class="fit">'+E(r.pitch)+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.39))+'px"><span class="fit">'+(rm?E(rm):"&nbsp;")+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.39))+'px"><span class="fit">'+(ra?E(ra):"&nbsp;")+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.44))+'px"><span class="fit">'+E(r.ko)+'</span></td></tr>'});
 h+='</tbody></table></div>'});
 var bd=$("bd");bd.innerHTML=h;wire(bd);var cc=bd.querySelectorAll(".fx .cr"),i;for(i=0;i<cc.length;i++){cc[i].style.width=cc[i].style.height=cs+"px";cc[i].style.fontSize=cs+"px"}fitCols(bd);fitEl($("h1"));fitEl($("h2"))}
@@ -12416,7 +12449,7 @@ load();if(!PV)setInterval(load,60000);
 }
 // Fixtures team page: Edit and Preview, with Publish always on the bottom bar. Saves the draft as you go. Blocking problems (clashes, missing age group or kick-off) stop Publish; a missing pitch or changing rooms is only a warning.
 function pitchManagePage(label) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>${label ? "[" + String(label).replace(/[<>&"]/g, "") + "] " : ""}Pitch and changing room allocation</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Pitch and changing room allocation</title>
 <style>:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#080b0d;color:#f2f6f4;font-family:Arial,Helvetica,sans-serif;font-size:16px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}#sbv{position:static!important;transform:none!important;display:block;text-align:center;margin:18px 0 0;white-space:normal!important}
 .w{max-width:1100px;margin:0 auto}h1{margin:6px 0 4px;font-size:24px}.sub{margin:0 0 12px;color:#9fb5a8;font-size:15px;line-height:1.4}
 .st{display:flex;gap:6px;margin:10px 0 14px}.st span,.st button{font-family:inherit;cursor:pointer;flex:1;text-align:center;padding:9px 4px;border-radius:10px;background:#111a16;color:#6f8f7c;font-weight:800;font-size:14px;border:1px solid #1d3327}.st .on{background:#2f9e5b;color:#06100b;border-color:#2f9e5b}.st .dn{color:#7fd89a}
@@ -12432,8 +12465,8 @@ button{font:700 16px Arial;cursor:pointer}.bt{height:48px;padding:0 18px;border-
 .op{display:flex;align-items:center;gap:10px}.cr{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;background:#1d2a25;color:#9fd3b0;font-weight:900;font-size:16px;overflow:hidden}.cr i{font-style:normal}.cr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cr.ok2{background:transparent}.cr.ok2 i{display:none}
 .sr{margin-top:6px;border:1px solid #2a3b33;border-radius:12px;overflow:hidden}.sr button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 12px;background:#111a16;border:0;border-bottom:1px solid #1d3327;color:#f2f6f4;min-height:52px}.sr button:last-child{border-bottom:0}
 .dtb{display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;border-radius:12px;border:1px solid #2f9e5b;background:#0d2216;color:#fff;padding:0 14px;font-size:18px;font-weight:800}
-#cal{margin-top:8px;border:1px solid #2a3b33;border-radius:14px;background:#0b120e;padding:10px}#cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:800}#cal .hd button{width:48px;height:44px;border-radius:10px;border:1px solid #2a3b33;background:#16231d;color:#e9f3ec;font-size:20px}
-#cal .gr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#cal .gr b{text-align:center;font-size:12px;color:#7fd89a;padding:4px 0}#cal .gr button{height:44px;border-radius:10px;border:1px solid transparent;background:#111a16;color:#e9f3ec;font-size:16px}#cal .gr button.su{color:#ffd166;font-weight:800}#cal .gr button.td{border-color:#7fd89a}#cal .gr button.sel{background:#2f9e5b;color:#06100b;border-color:#2f9e5b}#cal .gr i{height:44px}
+#cal,#ov{margin-top:8px;border:1px solid #2a3b33;border-radius:14px;background:#0b120e;padding:10px}#cal .hd,#ov .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:800}#cal .hd button,#ov .hd button{width:48px;height:44px;border-radius:10px;border:1px solid #2a3b33;background:#16231d;color:#e9f3ec;font-size:20px}
+#cal .gr,#ov .gr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#cal .gr b,#ov .gr b{text-align:center;font-size:12px;color:#7fd89a;padding:4px 0}#cal .gr button,#ov .gr button{height:44px;border-radius:10px;border:1px solid transparent;background:#111a16;color:#e9f3ec;font-size:16px}#cal .gr button.su,#ov .gr button.su{color:#ffd166;font-weight:800}#cal .gr button.td,#ov .gr button.td{border-color:#7fd89a}#ov .gr button.has{background:#1f5f3a;border-color:#2f9e5b;color:#fff}#cal .gr button.sel,#ov .gr button.sel{background:#2f9e5b;color:#06100b;border-color:#2f9e5b}#cal .gr i,#ov .gr i{height:44px}
 .pv .g{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1d3327;flex-wrap:wrap}.pv .g:last-child{border-bottom:0}.pv .g b{min-width:84px}.pv .g .x{flex:1;min-width:150px;color:#cfe4d6;line-height:1.35}.pv .g .k{color:#ffd166;font-weight:800}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b120e;border-top:1px solid #234032;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}#bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center}#bar .in>*{flex:1}#bar small{flex:1.2;color:#9fb5a8;font-size:13px;line-height:1.25}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}.ov .pn{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#0f1a15;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
@@ -12450,15 +12483,16 @@ details summary{cursor:pointer;font-weight:800;font-size:18px;padding:4px 0}deta
 <div id="bar" hidden><div class="in" id="bi"></div></div><div id="ovl"></div>
 <script>${QR_JS}</script>
 <script>(function(){${PT_COMMON}
-var LDC="",COL={},DAYS=[],DELC=false,DDC="",PS="",PVW="tv",PVT=0,S=null,PUB=null,TODAY="",V="edit",TAB="am",ERR=[],MSG="",PUBD=false,CALM="",CALO=false,SAVING=0,SV=null,LST=false,OPQ={},OPR={},MAPV=0;
+var LDC="",OPN={},DAYS=[],DELC=false,DDC="",PS="",PVW="tv",PVT=0,S=null,PUB=null,TODAY="",V="edit",TAB="am",ERR=[],MSG="",PUBD=false,CALM="",CALO=false,SAVING=0,SV=null,LST=false,OPQ={},OPR={},MAPV=0;
 var CAP={age:${PT_CAP.age},pitch:${PT_CAP.pitch},room:${PT_CAP.room}};
 function rid(){return"r"+Math.random().toString(36).slice(2,7)}
 function nm(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i].n;return""}
+function mn(k){return +k.slice(0,2)*60+ +k.slice(3,5)}
 function vals(rows){var L=S.lists,er=[],ag={},rmS={},pk={};rows.forEach(function(r,i){function add(m){er.push({i:i,m:m})}
 if(!r.age)add("Choose an age group.");if(!r.ko)add("Choose a kick-off time.");if(!r.pitch)er.push({i:i,m:"No pitch chosen yet.",w:true});if(!r.home.length&&!r.away.length)er.push({i:i,m:"No changing rooms chosen yet.",w:true});if(!r.ko)return;var s=sess(r.ko),an=nm(L.ages,r.age);
 if(r.age){var k=s+"|"+r.age;if(ag[k]!==undefined)add(an+" is already in the "+(s==="am"?"morning":"afternoon")+" session.");else ag[k]=i}
-if(r.pitch){var k2=r.ko+"|"+r.pitch;if(pk[k2]!==undefined)add(nm(L.pitches,r.pitch)+" is already used at "+r.ko+".");else pk[k2]=i}
-r.home.concat(r.away).forEach(function(id){var k3=s+"|"+id;if(rmS[k3]!==undefined)add("Changing room "+nm(L.rooms,id)+" is already used by "+(nm(L.ages,rows[rmS[k3]].age)||"another team")+".");else rmS[k3]=i})});return er}
+if(r.pitch){var pv=pk[r.pitch]||[],ph=null;pv.forEach(function(p){if(!ph&&Math.abs(p.m-mn(r.ko))<60)ph=p});if(ph)add(nm(L.pitches,r.pitch)+" is already used at "+ph.ko+" (allow an hour between games on a pitch).");else{pv.push({m:mn(r.ko),ko:r.ko});pk[r.pitch]=pv}}
+r.home.concat(r.away).forEach(function(id){var k3=s+"|"+id,pr=rmS[k3]||[],cl=null;pr.forEach(function(j){if(cl===null&&!(r.shr||rows[j].shr))cl=j});if(cl!==null)add("Changing room "+nm(L.rooms,id)+" is already used by "+(nm(L.ages,rows[cl].age)||"another team")+". Tick Shared changing room if they are sharing it.");else{pr.push(i);rmS[k3]=pr}})});return er}
 function api(body){return fetch("/api/pitch/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false,error:"Sorry, that did not work."}})})}
 var SPEND=false,LASTOK="";
 function runSave(){SAVING++;SPEND=false;api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(j){SAVING--;if(!j.ok){MSG=j.error||"Could not save."}else{MSG="";PUB=j.pub;DAYS=j.days||DAYS;LASTOK=new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London"})}if(SPEND)runSave();else bar()}).catch(function(){SAVING--;MSG="Could not save. Check your connection.";if(SPEND)runSave();else bar()})}
@@ -12472,18 +12506,24 @@ function cal(){if(!CALO)return"";var m=CALM||(S.date||TODAY).slice(0,7),y=+m.sli
 var nmo=new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(first),h='<div id="cal"><div class="hd"><button type="button" data-c="-1" aria-label="Previous month">&lsaquo;</button><span>'+E(nmo)+'</span><button type="button" data-c="1" aria-label="Next month">&rsaquo;</button></div><div class="gr">';
 ["Mo","Tu","We","Th","Fr","Sa","Su"].forEach(function(d){h+="<b>"+d+"</b>"});for(var i=0;i<lead;i++)h+="<i></i>";
 for(var d=1;d<=days;d++){var ds=m+"-"+(d<10?"0":"")+d,wd=(lead+d-1)%7;h+='<button type="button" data-d="'+ds+'" class="'+(wd===6?"su ":"")+(ds===TODAY?"td ":"")+(ds===S.date?"sel":"")+'">'+d+"</button>"}return h+"</div></div>"}
+var OM="",NEWD=false,MOVE=false,SORT="age";
+function ovr(){var m=OM||(S.date||TODAY).slice(0,7),y=+m.slice(0,4),mo=+m.slice(5,7),first=new Date(Date.UTC(y,mo-1,1)),lead=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,mo,0)).getUTCDate(),cnt={};DAYS.forEach(function(d){cnt[d.date]=d.n});
+var nmo=new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(first),h='<div class="cd"><span class="lb" style="margin-top:0">ALL ALLOCATIONS</span><p class="sub" style="margin:4px 0 6px">Green days have allocations set up, with the number of games. Tap any day to open it and edit; a day with nothing starts a new one.</p><div id="ov"><div class="hd"><button type="button" data-o="-1" aria-label="Previous month">&lsaquo;</button><span>'+E(nmo)+'</span><button type="button" data-o="1" aria-label="Next month">&rsaquo;</button></div><div class="gr">';
+["Mo","Tu","We","Th","Fr","Sa","Su"].forEach(function(d){h+="<b>"+d+"</b>"});for(var i=0;i<lead;i++)h+="<i></i>";
+for(var d=1;d<=days;d++){var ds=m+"-"+(d<10?"0":"")+d,wd=(lead+d-1)%7,n=cnt[ds];h+='<button type="button" data-d="'+ds+'" class="'+(wd===6?"su ":"")+(ds===TODAY?"td ":"")+(n?"has ":"")+(ds===S.date?"sel":"")+'">'+d+(n?'<small style="display:block;font-size:11px;line-height:1">'+n+"</small>":"")+"</button>"}return h+"</div></div></div>"}
+function loadDay(ld){api({a:"load",date:ld}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||[];ERR=j.errors||[];OPN={};TAB="am";render();window.scrollTo(0,0)}else{MSG=j.error||"Could not load.";bar()}})}
 function opts(arr,cur,dis){if(arr===S.lists.pitches)srt();var h='<option value="">Choose...</option>';arr.forEach(function(x){if((x.on||x.id===cur)&&!(dis&&dis[x.id]&&x.id!==cur)){h+='<option value="'+E(x.id)+'"'+(x.id===cur?" selected":"")+">"+E(x.n)+(x.on?"":" (off)")+"</option>"}});return h}
-function sumRow(r,i){var L=S.lists,H=r.home.map(function(x){return nm(L.rooms,x)}).join(" & "),A=r.away.map(function(x){return nm(L.rooms,x)}).join(" & ");
-return'<tr class="cl"><td colspan="7" class="nl"><div class="rw" style="justify-content:space-between;gap:10px"><div style="flex:1;min-width:180px;line-height:1.4"><b style="font-size:17px">'+E(nm(L.ages,r.age))+"</b>"+(r.opp&&r.opp.n?" v "+E(r.opp.n):"")+' &middot; '+E(nm(L.pitches,r.pitch))+" &middot; "+E(r.ko)+'<br><span style="color:#9fb5a8">Home '+(H?E(H):"-")+" &middot; Away "+(A?E(A):"-")+'</span></div><button type="button" class="bt sm" data-ex="'+i+'">Edit</button><button type="button" class="xb" data-del="'+i+'" aria-label="Remove">&times;</button></div></td></tr>'}
-function row(r,i){if(COL[r.id]&&r.age&&r.pitch&&r.ko&&!ERR.some(function(e){return e.i===i&&!e.w}))return sumRow(r,i);var L=S.lists,s=r.ko?sess(r.ko):TAB,ageT={},pitT={},roomT={};
-S.rows.forEach(function(o,j){if(j===i||!o.ko)return;var an=nm(L.ages,o.age)||"another team";if(sess(o.ko)===s){if(o.age)ageT[o.age]=1;o.home.concat(o.away).forEach(function(x){roomT[x]=an})}if(r.ko&&o.ko===r.ko&&o.pitch)pitT[o.pitch]=1});
+function sumRow(r,i){var L=S.lists,H=jr(r.home.map(function(x){return nm(L.rooms,x)})),A=jr(r.away.map(function(x){return nm(L.rooms,x)}));
+return'<tr class="cl"><td colspan="7" class="nl"><div class="rw" style="justify-content:space-between;gap:10px"><div style="flex:1;min-width:180px;line-height:1.4"><b style="font-size:17px">'+E(nm(L.ages,r.age))+"</b>"+(r.opp&&r.opp.n?" v "+E(r.opp.n):"")+' &middot; '+E(nm(L.pitches,r.pitch))+" &middot; "+E(r.ko)+'<br><span style="color:#9fb5a8">Home '+(H?E(H):"-")+" &middot; Away "+(A?E(A):"-")+(r.shr?" &middot; shared changing room":"")+'</span></div><button type="button" class="bt sm" data-ex="'+i+'">Edit</button><button type="button" class="xb" data-del="'+i+'" aria-label="Remove">&times;</button></div></td></tr>'}
+function row(r,i){if(!OPN[r.id]&&r.age&&r.ko&&!ERR.some(function(e){return e.i===i&&!e.w}))return sumRow(r,i);var L=S.lists,s=r.ko?sess(r.ko):TAB,ageT={},pitT={},roomT={};
+S.rows.forEach(function(o,j){if(j===i||!o.ko)return;var an=nm(L.ages,o.age)||"another team";if(sess(o.ko)===s){if(o.age)ageT[o.age]=1;o.home.concat(o.away).forEach(function(x){roomT[x]=an})}if(r.ko&&o.ko&&o.pitch&&Math.abs(mn(o.ko)-mn(r.ko))<60)pitT[o.pitch]=1});
 var ks='<option value="">Choose...</option>',kl=L.kos.slice();if(r.ko&&kl.indexOf(r.ko)<0){kl.push(r.ko);kl.sort()}kl.forEach(function(k){ks+='<option value="'+k+'"'+(k===r.ko?" selected":"")+">"+k+"</option>"});
-function rooms(kind){var h="";L.rooms.forEach(function(x){var on=r[kind].indexOf(x.id)>=0,oth=(kind==="home"?r.away:r.home).indexOf(x.id)>=0,tk=roomT[x.id],dis=!on&&(tk||oth);if(!x.on&&!on)return;h+='<label class="ch"><input type="checkbox" data-r="'+i+'" data-k="'+kind+'" value="'+E(x.id)+'"'+(on?" checked":"")+(dis?" disabled":"")+'><span>'+E(x.n)+(tk&&!on?"<small>"+E(tk)+"</small>":"")+"</span></label>"});return'<div class="rm">'+h+"</div>"}
+function rooms(kind){var h="";L.rooms.forEach(function(x){var on=r[kind].indexOf(x.id)>=0,oth=(kind==="home"?r.away:r.home).indexOf(x.id)>=0,tk=roomT[x.id],dis=!on&&((tk&&!r.shr)||oth);if(!x.on&&!on)return;h+='<label class="ch"><input type="checkbox" data-r="'+i+'" data-k="'+kind+'" value="'+E(x.id)+'"'+(on?" checked":"")+(dis?" disabled":"")+'><span>'+E(x.n)+(tk&&!on?"<small>"+E(tk)+(r.shr?" (shared)":"")+"</small>":"")+"</span></label>"});return'<div class="rm">'+h+"</div>"}
 var es=ERR.filter(function(e){return e.i===i&&!e.w&&e.m.indexOf("Choose")!==0}),h='<tr data-i="'+i+'">';
-h+='<td data-l="Age group"><select data-f="age" data-r="'+i+'">'+opts(L.ages,r.age,ageT)+"</select>"+(es.length?'<div class="er">'+es.map(function(e){return"<div>"+E(e.m)+"</div>"}).join("")+"</div>":"")+"</td>";
+h+='<td data-l="Age group"><select data-f="age" data-r="'+i+'">'+opts(L.ages,r.age,ageT)+"</select>"+'<label class="ch" style="margin-top:8px;display:block"><input type="checkbox" data-r="'+i+'" data-sh="1"'+(r.shr?" checked":"")+'><span>Shared changing room</span></label>'+(es.length?'<div class="er">'+es.map(function(e){return"<div>"+E(e.m)+"</div>"}).join("")+"</div>":"")+"</td>";
 if(r.opp&&r.opp.n)h+='<td data-l="Fixture"><div class="fxc">'+cr(r.opp.id,r.opp.n)+"<b>Ivybridge v "+E(r.opp.n)+'</b><button type="button" class="bt sm" data-oc="'+i+'">Change</button></div></td>';
 else h+='<td data-l="Fixture"><input type="text" placeholder="Search for the opposition" maxlength="40" autocomplete="off" data-q="'+i+'"><div class="sr" data-sr="'+i+'" hidden></div></td>';
-h+='<td data-l="Pitch"><select data-f="pitch" data-r="'+i+'">'+opts(L.pitches,r.pitch,pitT)+'</select></td><td data-l="Home changing room">'+rooms("home")+'</td><td data-l="Away changing room">'+rooms("away")+'</td><td data-l="Kick-off"><select data-f="ko" data-r="'+i+'">'+ks+'</select></td><td class="nl" style="text-align:center"><button type="button" class="xb" data-del="'+i+'" aria-label="Remove this age group" title="Remove">&times;</button></td></tr>';return h}
+h+='<td data-l="Pitch"><select data-f="pitch" data-r="'+i+'">'+opts(L.pitches,r.pitch,pitT)+'</select></td><td data-l="Home changing room">'+rooms("home")+'</td><td data-l="Away changing room">'+rooms("away")+'</td><td data-l="Kick-off"><select data-f="ko" data-r="'+i+'">'+ks+'</select></td><td class="nl" style="text-align:center"><button type="button" class="xb" data-ok="'+i+'" aria-label="Done" title="Done" style="margin-bottom:8px">&#10003;</button><button type="button" class="xb" data-del="'+i+'" aria-label="Remove this age group" title="Remove">&times;</button></td></tr>';return h}
 function setup(){var base=location.origin+PT,h='<details class="cd"><summary>Setup: links, QR code and pitch map</summary>';
 h+='<span class="lb">TV SCREEN LINK</span><div class="lk">'+E(base)+'</div><div class="rw"><button type="button" class="bt sm" data-copy="'+E(base)+'">Copy</button><a class="bt sm" style="display:inline-flex;align-items:center;color:#e9f3ec;text-decoration:none" href="'+E(base)+'" target="_blank">Open</a></div>';
 h+='<span class="lb">PHONE LINK (PARENTS)</span><div class="lk">'+E(base+"/phone")+'</div><div class="rw"><button type="button" class="bt sm" data-copy="'+E(base+"/phone")+'">Copy</button><a class="bt sm" style="display:inline-flex;align-items:center;color:#e9f3ec;text-decoration:none" href="'+E(base+"/phone")+'" target="_blank">Open</a></div><div id="qq" style="margin-top:10px"></div>';
@@ -12493,13 +12533,15 @@ h+='<div class="rw" style="margin:6px 0 4px"><a class="bt sm" style="display:inl
 h+='<span class="lb">TOOLS</span><div class="rw"><button type="button" class="bt sm" id="cp"'+(PUB?"":" disabled")+'>Copy last week</button><button type="button" class="bt sm" id="ls">Edit the lists</button></div></details>';return h}
 function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, every change is saved straight away. The TV screen and the parents&rsquo; phones can take up to 15 minutes to show it. Preview shows how it will look.</p>';
 h+='<div class="st"><button type="button" data-sv="e" class="'+(V==="edit"?"on":"dn")+'">1 Edit</button><button type="button" data-sv="p" class="'+(V==="preview"?"on":PUBD?"dn":"")+'">2 Preview</button></div>';
-if(V==="edit"){h+=setup();h+='<div class="cd"><span class="lb" style="margin-top:0">DATE</span><button type="button" class="dtb" id="dt"><span>'+E(fmtL(S.date))+'</span><span>&#9662;</span></button>'+cal()+(S.rows.length||PUB&&PUB.date===S.date||DAYS.some(function(d){return d.date===S.date})?(DELC?'<div class="er" style="margin-top:10px"><div>Delete everything set up for '+E(fmtL(S.date))+'? This clears the draft, takes it off the screen and phones and removes it from the season record.</div><div class="rw" style="margin-top:8px"><button type="button" class="bt sm" data-dy="1" style="border-color:#c0494f;color:#ffb8bc">Yes, delete the whole day</button><button type="button" class="bt sm" data-dn="1">Cancel</button></div></div>':'<div class="rw" style="margin-top:10px"><button type="button" class="bt sm" data-dd="1" style="color:#ffb8bc">Delete this day</button></div>'):"")+"</div>";
+if(V==="edit"){h+=setup();h+='<div class="cd"><span class="lb" style="margin-top:0">DAY BEING EDITED</span><div class="rw" style="gap:8px"><button type="button" class="dtb" id="dt" style="flex:1"><span>'+E(fmtL(S.date))+'</span><span>&#9662;</span></button><button type="button" class="bt sm" id="nd" style="white-space:nowrap">+ New date</button></div>'+(CALO&&NEWD?'<p class="sub" style="margin:8px 0 0">Pick the date for the new allocation. It starts empty, and this day stays as it is.</p>':"")+(CALO&&MOVE?'<p class="sub" style="margin:8px 0 0">Pick the new date for everything set up on '+E(fmtL(S.date))+'. The old date will be empty afterwards.</p>':"")+cal()+(S.rows.length||PUB&&PUB.date===S.date||DAYS.some(function(d){return d.date===S.date})?(DELC?'<div class="er" style="margin-top:10px"><div>Delete everything set up for '+E(fmtL(S.date))+'? This clears the draft, takes it off the screen and phones and removes it from the season record.</div><div class="rw" style="margin-top:8px"><button type="button" class="bt sm" data-dy="1" style="border-color:#c0494f;color:#ffb8bc">Yes, delete the whole day</button><button type="button" class="bt sm" data-dn="1">Cancel</button></div></div>':'<div class="rw" style="margin-top:10px"><button type="button" class="bt sm" data-mv="1">Move to another date</button><button type="button" class="bt sm" data-dd="1" style="color:#ffb8bc">Delete this day</button></div>'):"")+"</div>";
 var am=0,pm=0;S.rows.forEach(function(r){if(r.ko)(sess(r.ko)==="am"?am++:pm++)});
 h+='<div class="tb"><button type="button" data-t="am"'+(TAB==="am"?' class="on"':"")+">Morning ("+am+')</button><button type="button" data-t="pm"'+(TAB==="pm"?' class="on"':"")+">Afternoon ("+pm+")</button></div>";
-var any=false,rs="";S.rows.forEach(function(r,i){if(!r.ko||sess(r.ko)===TAB){any=true;rs+=row(r,i)}});
-h+='<div class="rw" style="justify-content:space-between;margin:0 0 10px"><button type="button" class="bt sm" id="ls">Edit the lists</button><span class="sub" style="margin:0">Age groups, pitches, rooms and times</span></div>';
+var any=false,rs="",ord=[];S.rows.forEach(function(r,i){if(!r.ko||sess(r.ko)===TAB)ord.push(i)});
+ord.sort(function(a,b){var x=S.rows[a],y=S.rows[b],ka=x.ko||"99:99",kb=y.ko||"99:99",d=SORT==="ko"?(ka<kb?-1:ka>kb?1:0)||(ai(x.age)-ai(y.age)):(ai(x.age)-ai(y.age))||(ka<kb?-1:ka>kb?1:0);return d||a-b});
+ord.forEach(function(i){any=true;rs+=row(S.rows[i],i)});
+h+='<div class="rw" style="justify-content:space-between;margin:0 0 10px"><button type="button" class="bt sm" id="ls">Edit the lists</button><span class="rw" style="gap:6px;align-items:center"><span class="sub" style="margin:0">Sort by</span><button type="button" class="bt sm'+(SORT==="age"?" go":"")+'" data-sort="age">Age group</button><button type="button" class="bt sm'+(SORT==="ko"?" go":"")+'" data-sort="ko">Kick-off</button></span></div>';
 if(any)h+='<table class="tb2"><colgroup><col style="width:12%"><col style="width:21%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:11%"><col style="width:5%"></colgroup><thead><tr><th rowspan="2">Age</th><th rowspan="2">Fixture</th><th rowspan="2">Pitch</th><th colspan="2">Changing room</th><th rowspan="2">KO</th><th rowspan="2"></th></tr><tr><th>Home</th><th>Away</th></tr></thead><tbody>'+rs+"</tbody></table>";
-else h+='<p class="sub">Nothing in this session yet.</p>';h+='<button type="button" class="bt" style="width:100%" id="ad">+ Add age group</button>'+summary()}
+else h+='<p class="sub">Nothing in this session yet.</p>';h+='<button type="button" class="bt" style="width:100%" id="ad">+ Add age group</button>'+summary()+ovr()}
 else{h+=preview()}
 $("app").innerHTML=h;wire($("app"));bar();if(V==="edit"){var q=$("qq");if(q)qr(q,location.origin+PT+"/phone",120)}}
 function summary(){var L=S.lists,am=[],pm=[];S.rows.slice().sort(function(a,b){return ai(a.age)-ai(b.age)}).forEach(function(r){if(!r.age||!r.ko)return;(sess(r.ko)==="am"?am:pm).push(nm(L.ages,r.age))});if(!am.length&&!pm.length)return"";
@@ -12514,7 +12556,7 @@ h+='<div class="cd"><div class="tb" style="margin-bottom:10px"><button type="but
 if(am&&pm)h+='<div class="tb" style="margin-bottom:10px"><button type="button" data-ps="am"'+(PS==="am"?' class="on"':"")+'>Morning</button><button type="button" data-ps="pm"'+(PS==="pm"?' class="on"':"")+'>Afternoon</button></div>';
 h+=PVW==="tv"?'<div class="pvf"><iframe title="TV preview" src="'+PT+"?preview=1&ps="+PS+"&t="+PVT+'"></iframe></div>':'<iframe class="pvp" title="Phone preview" src="'+PT+"/phone?preview=1&ps="+PS+"&t="+PVT+'"></iframe>';
 h+='<p class="sub" style="margin:10px 0 0">This is the draft exactly as it will look once published. On the day it will show the matching session automatically.</p></div>';
-["am","pm"].forEach(function(s){var rows=pvRows(s);if(!rows.length)return;h+='<div class="cd pv"><h2>'+(s==="am"?"Morning session":"Afternoon session")+"</h2>";rows.forEach(function(r){var i=S.rows.indexOf(r),H=r.home.map(function(x){return nm(L.rooms,x)}).join(", "),A=r.away.map(function(x){return nm(L.rooms,x)}).join(", ");
+["am","pm"].forEach(function(s){var rows=pvRows(s);if(!rows.length)return;h+='<div class="cd pv"><h2>'+(s==="am"?"Morning session":"Afternoon session")+"</h2>";rows.forEach(function(r){var i=S.rows.indexOf(r),H=jr(r.home.map(function(x){return nm(L.rooms,x)})),A=jr(r.away.map(function(x){return nm(L.rooms,x)}));
 h+='<div class="g"><b>'+E(nm(L.ages,r.age))+'</b><span class="x">'+(r.opp&&r.opp.n?cr(r.opp.id,r.opp.n)+" Ivybridge v "+E(r.opp.n)+"<br>":"")+E(nm(L.pitches,r.pitch))+" &middot; Home "+(H?E(H):"-")+" &middot; Away "+(A?E(A):"-")+'</span><span class="k">'+E(r.ko)+'</span><button type="button" class="bt sm" data-eg="'+i+'">Edit</button></div>'});h+="</div>"});return h}
 function bar(){var b=$("bar"),i=$("bi");b.hidden=false;var bk=ERR.some(function(e){return !e.w}),live=DAYS.some(function(d){return d.date===S.date})&&!bk,st=SAVING||SPEND?"Saving...":MSG?MSG:bk?"Saved, not live yet. Fix the problems shown.":!S.date?"Choose the date.":live?"Saved"+(LASTOK?" "+LASTOK:"")+". Screens and phones show it within 15 minutes.":"Saved";
 if(i.getAttribute("data-v")!==V){i.setAttribute("data-v",V);i.innerHTML='<small style="flex:1.4" id="bst"></small>'+(V==="edit"?'<button type="button" class="bt" id="pr">Preview</button>':'<button type="button" class="bt" id="bk">Back to edit</button>')}
@@ -12535,16 +12577,21 @@ function send(bl){if(!bl){mm.textContent="Could not read that picture.";return}f
 c.toBlob(function(b){if(b&&b.size>2300000)c.toBlob(send,"image/jpeg",0.85);else send(b)},f.type==="image/png"?"image/png":"image/jpeg",0.88)};im.onerror=function(){mm.textContent="That is not a picture I can read."};im.src=u}
 var app=$("app");
 app.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;if(t.getAttribute("data-sv")==="e"){if(V!=="edit"){V="edit";window.scrollTo(0,0);render()}return}if(t.getAttribute("data-sv")==="p"){if(V!=="preview"){ERR=vals(S.rows);save();whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()})}return}
-if(t.id==="dt"){CALO=!CALO;render();return}if(t.getAttribute("data-c")){var m=(CALM||(S.date||TODAY).slice(0,7)),d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+ +t.getAttribute("data-c"),1));CALM=d.toISOString().slice(0,7);render();return}
-if(t.getAttribute("data-d")){S.date=t.getAttribute("data-d");CALO=false;CALM="";changed();render();return}
+if(t.id==="dt"){CALO=!CALO;NEWD=false;MOVE=false;render();return}if(t.id==="nd"){CALO=!CALO;NEWD=true;MOVE=false;CALM="";render();return}if(t.getAttribute("data-mv")){CALO=true;MOVE=true;NEWD=false;CALM="";render();return}if(t.getAttribute("data-c")){var m=(CALM||(S.date||TODAY).slice(0,7)),d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+ +t.getAttribute("data-c"),1));CALM=d.toISOString().slice(0,7);render();return}
+if(t.getAttribute("data-sort")){SORT=t.getAttribute("data-sort");render();return}
+if(t.getAttribute("data-o")){var om=(OM||(S.date||TODAY).slice(0,7)),od=new Date(Date.UTC(+om.slice(0,4),+om.slice(5,7)-1+ +t.getAttribute("data-o"),1));OM=od.toISOString().slice(0,7);render();return}
+if(t.getAttribute("data-d")){var nd=t.getAttribute("data-d");CALO=false;CALM="";if(MOVE){MOVE=false;if(nd===S.date){render();return}whenSaved(function(){api({a:"movday",from:S.date,to:nd}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||DAYS;ERR=j.errors||[];OPN={};MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="ok">Moved to '+E(fmtL(S.date))+".</div>")}else{MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="er">'+E(j.error||"Could not move.")+"</div>")}})});return}if(nd===S.date){render();return}
+if(ERR.some(function(e){return !e.w})){MSG="Fix the problems on "+fmtL(S.date)+" before opening another day.";render();window.scrollTo(0,0);return}
+whenSaved(function(){if(DAYS.some(function(d){return d.date===nd})){loadDay(nd)}else{S.date=nd;S.rows=[];OPN={};ERR=[];TAB="am";save();render();window.scrollTo(0,0)}});return}
 if(t.getAttribute("data-t")){TAB=t.getAttribute("data-t");render();return}
-if(t.getAttribute("data-eg")){var gi=+t.getAttribute("data-eg"),gr=S.rows[gi];if(gr){V="edit";if(gr.ko)TAB=sess(gr.ko);S.rows.forEach(function(rr){COL[rr.id]=true});COL[gr.id]=false;render();var el=document.querySelector('tr[data-i="'+gi+'"]');if(el)el.scrollIntoView({block:"center"})}return}
-if(t.getAttribute("data-ex")){COL[S.rows[+t.getAttribute("data-ex")].id]=false;render();return}
+if(t.getAttribute("data-eg")){var gi=+t.getAttribute("data-eg"),gr=S.rows[gi];if(gr){V="edit";if(gr.ko)TAB=sess(gr.ko);S.rows.forEach(function(rr){OPN[rr.id]=false});OPN[gr.id]=true;render();var el=document.querySelector('tr[data-i="'+gi+'"]');if(el)el.scrollIntoView({block:"center"})}return}
+if(t.getAttribute("data-ex")){OPN[S.rows[+t.getAttribute("data-ex")].id]=true;render();return}
+if(t.getAttribute("data-ok")){OPN[S.rows[+t.getAttribute("data-ok")].id]=false;render();return}
 if(t.getAttribute("data-dd")){DELC=true;render();return}if(t.getAttribute("data-dn")){DELC=false;render();return}
-if(t.getAttribute("data-dy")){var dd=S.date;DELC=false;api({a:"delday",date:dd}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||[];MAPV=S.mapv;ERR=j.errors||[];COL={};MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="ok">Deleted everything for '+E(fmtL(dd))+".</div>")}else{MSG=j.error||"Could not delete.";bar()}});return}
-if(t.getAttribute("data-ld")){var ld=t.getAttribute("data-ld");api({a:"load",date:ld}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||[];ERR=j.errors||[];COL={};TAB="am";render();window.scrollTo(0,0)}else{MSG=j.error||"Could not load.";bar()}});return}
+if(t.getAttribute("data-dy")){var dd=S.date;DELC=false;api({a:"delday",date:dd}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||[];MAPV=S.mapv;ERR=j.errors||[];OPN={};MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="ok">Deleted everything for '+E(fmtL(dd))+".</div>")}else{MSG=j.error||"Could not delete.";bar()}});return}
+if(t.getAttribute("data-ld")){loadDay(t.getAttribute("data-ld"));return}
 if(t.getAttribute("data-xd")){var xd=t.getAttribute("data-xd");if(DDC!==xd){DDC=xd;render();var dt=document.querySelector("details.cd");if(dt)dt.open=true;return}DDC="";api({a:"delday",date:xd}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||[];ERR=j.errors||[];render();var d2=document.querySelector("details.cd");if(d2)d2.open=true}else{MSG=j.error||"Could not delete.";bar()}});return}
-if(t.id==="ad"){S.rows.forEach(function(r,j){if(r.age&&r.pitch&&r.ko&&!ERR.some(function(e){return e.i===j&&!e.w}))COL[r.id]=true});S.rows.push({id:rid(),age:"",pitch:"",home:[],away:[],ko:TAB==="am"?"09:30":"13:00",opp:{id:"",n:""}});changed();render();return}
+if(t.id==="ad"){S.rows.forEach(function(r){OPN[r.id]=false});var nr={id:rid(),age:"",pitch:"",home:[],away:[],ko:TAB==="am"?"09:30":"13:00",opp:{id:"",n:""}};OPN[nr.id]=true;S.rows.push(nr);changed();render();return}
 if(t.getAttribute("data-del")){S.rows.splice(+t.getAttribute("data-del"),1);changed();render();return}
 if(t.getAttribute("data-oc")){S.rows[+t.getAttribute("data-oc")].opp={id:"",n:""};changed();render();return}
 if(t.getAttribute("data-pk")){var p=t.getAttribute("data-pk").split("|"),g=OPR[p[0]][+p[1]];S.rows[+p[0]].opp={id:g.id,n:g.n};changed();render();return}
@@ -12554,11 +12601,12 @@ if(t.getAttribute("data-pv")){PVW=t.getAttribute("data-pv");render();return}
 if(t.getAttribute("data-ps")){PS=t.getAttribute("data-ps");render();return}
 if(t.id==="mr"){fetch("/api/pitch/map",{method:"DELETE"}).then(function(){MAPV=0;render()});return}
 if(t.id==="ls"){LST=true;lists();return}
-if(t.id==="cp"){api({a:"copy"}).then(function(j){if(j.ok){S=j.doc;MAPV=S.mapv;DAYS=j.days||DAYS;ERR=j.errors||[];COL={};render()}else MSG=j.error||"Could not copy.",bar()});return}
+if(t.id==="cp"){api({a:"copy"}).then(function(j){if(j.ok){S=j.doc;MAPV=S.mapv;DAYS=j.days||DAYS;ERR=j.errors||[];OPN={};render()}else MSG=j.error||"Could not copy.",bar()});return}
 });
 app.addEventListener("change",function(e){var t=e.target;if(t.id==="mf"&&t.files&&t.files[0]){doMap(t.files[0]);return}
 var r=t.getAttribute("data-r");if(r===null)return;r=+r;var row=S.rows[r];if(!row)return;
-if(t.getAttribute("data-f")){var f=t.getAttribute("data-f");row[f]=t.value;if(f==="ko"&&t.value)TAB=sess(t.value);changed();render();return}
+if(t.getAttribute("data-sh")){if(t.checked)row.shr=true;else delete row.shr;changed();render();return}
+if(t.getAttribute("data-f")){var f=t.getAttribute("data-f");row[f]=t.value;if(f==="ko"&&t.value)TAB=sess(t.value);changed();render();var rel=document.querySelector('tr[data-i="'+r+'"]');if(rel&&rel.scrollIntoView)rel.scrollIntoView({block:"nearest"});return}
 if(t.getAttribute("data-k")){var k=t.getAttribute("data-k"),o=k==="home"?"away":"home",id=t.value;row[k]=row[k].filter(function(x){return x!==id});if(t.checked){row[k].push(id);row[o]=row[o].filter(function(x){return x!==id})}changed();render()}});
 app.addEventListener("input",function(e){var t=e.target,q=t.getAttribute("data-q");if(q===null)return;OPQ[q]=t.value.trim();clearTimeout(t._t);t._t=setTimeout(function(){find(OPQ[q],q)},350)});
 $("bar").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;

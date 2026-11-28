@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.83.11 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.11_pitch_hour.zip | v3.83.10
 v3.83.10 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.10_pitch_cache.zip | v3.83.9
 v3.83.9 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.9_pitch_writes.zip | v3.83.8
 v3.83.8 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.8_pitch_save.zip | v3.83.7
@@ -449,6 +450,17 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.83.11 - Pitch allocation: an hour between games on a pitch, collapsed entries, a New date button and a calendar of all days
+- Owner report (28-Nov-2026): the same pitch could be used for two games 30 minutes apart (09:30 and 10:00).
+- Changed: games on the same pitch must now be at least an hour apart. 09:30 and 10:00 on one pitch is a clash (09:30 and 10:30 is fine), including across the noon change. A pitch that is within the hour of another game is removed from the Pitch list for that row, and a clash is reported if it still happens.
+- Changed, fixtures team page: entries that have been created are no longer open for editing. After a reload, or when you add another age group, each finished entry shows as one line with an Edit button; Edit opens just that one and a tick (Done) closes it again. A new entry opens ready to fill in.
+- New, fixtures team page: picking a different date now switches to that day (it no longer drags the current entries onto the new date). A day that already has allocations opens for editing; a new date starts empty. There is a + New date button beside the date, and a calendar at the bottom (All allocations) marks every day that is set up with its number of games; tap any day to open it. If the day you are on has a problem to fix, the page asks you to fix it before opening another day. Move to another date (beside Delete this day) moves a day that was set up under the wrong date; the old date is left empty, and a date that already has allocations is refused.
+- Fixed: the browser tab title of the fixtures team page showed [TEST] twice on the test site.
+- Changed: when a team has three or more changing rooms they read 1, 2 & 3 (was 1 & 2 & 3), on the TV, the phone view, the fixtures team page and the season report.
+- New, fixtures team page: a Shared changing room tick on each age group lets that team share a room another team already has (for example minis). Without the tick, a room is still used by one age group per session.
+- New, fixtures team page: entries are sorted by age group (youngest first), with Sort by buttons to switch to kick-off time.
+- Docs: Pitch and changing room allocation, Releases and versions
 
 v3.83.10 - Pitch allocation: 15 minute edge cache
 - Owner decision (28-Nov-2026): the allocations will not change on the day, so the public list is cached at the edge for 15 minutes to keep Cloudflare reads very low.

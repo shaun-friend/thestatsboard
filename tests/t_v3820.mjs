@@ -134,6 +134,30 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  let p=await rq('/api/pitch').then(x=>x.json());c('setting up another day leaves today live',p.date==='2026-11-29'&&p.rows.length===1&&p.rows[0].age==='U9');
  await adm({a:'save',lists:L,date:'2026-12-06',rows:[]});p=await rq('/api/pitch').then(x=>x.json());c('clearing the other day leaves today live',p.date==='2026-11-29'&&p.rows.length===1);
  await adm({a:'save',lists:L,date:'2026-11-29',rows:[]});p=await rq('/api/pitch').then(x=>x.json());c('clearing today empties the screen',p.rows.length===0||p.date!=='2026-11-29')}
+// move a day to another date
+{await adm({a:'save',lists:L,date:'2027-05-02',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
+ let r=await adm({a:'movday',from:'2027-05-02',to:'2027-05-09'});
+ c('a day can be moved to another date',r.j.ok&&r.j.doc.date==='2027-05-09'&&r.j.days.some(d=>d.date==='2027-05-09'&&d.n===1)&&!r.j.days.some(d=>d.date==='2027-05-02'));
+ await adm({a:'save',lists:L,date:'2027-05-16',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
+ r=await adm({a:'movday',from:'2027-05-16',to:'2027-05-09'});c('moving onto a day that has allocations is refused',r.s===409);
+ r=await adm({a:'movday',from:'2027-06-06',to:'2027-06-13'});c('moving a day with nothing set up is refused',r.s===404)}
+// deleting a day clears the cached public copy (same location)
+{const m=new Map();globalThis.caches={default:{match:async k=>{const v=m.get(k.url);return v?v.clone():undefined},put:async(k,v)=>{m.set(k.url,v)},delete:async k=>m.delete(k.url)}};
+ await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
+ let p=await rq('/api/pitch').then(x=>x.json());const live=p.date==='2026-11-29'&&p.rows.length===1;
+ await adm({a:'delday',date:'2026-11-29'});p=await rq('/api/pitch').then(x=>x.json());
+ c('deleting a day clears the cached copy straight away',live&&p.date!=='2026-11-29');
+ await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
+ await adm({a:'movday',from:'2026-11-29',to:'2026-12-20'});p=await rq('/api/pitch').then(x=>x.json());
+ c('moving a day clears the cached copy straight away',p.date!=='2026-11-29'||p.rows.length===0);delete globalThis.caches}
+// a team marked as sharing may use a room another team already has
+{const ra=row('U9','Pitch 1','10:00',['c1'],['c2']),rb=row('U10','Pitch 2 (Btm)','10:30',['c1'],['c3']);
+ let r=await adm({a:'save',lists:L,date:'2027-07-04',rows:[ra,rb]});
+ c('the same room for two teams is a clash',r.j.errors.some(e=>!e.w&&/Changing room 1 is already used by U9/.test(e.m)));
+ r=await adm({a:'save',lists:L,date:'2027-07-04',rows:[ra,{...rb,shr:true}]});
+ c('ticking Shared changing room allows it',!r.j.errors.some(e=>!e.w)&&r.j.doc.rows.some(x=>x.shr===true));
+ r=await adm({a:'save',lists:L,date:'2027-07-04',rows:[{...ra,shr:true},rb]});
+ c('either team being marked as sharing is enough',!r.j.errors.some(e=>!e.w))}
 // edge cache: public data is served from the cache, and a save clears it at once
 {const m=new Map();let puts=0;globalThis.caches={default:{match:async k=>{const v=m.get(k.url);return v?v.clone():undefined},put:async(k,v)=>{puts++;m.set(k.url,v)},delete:async k=>m.delete(k.url)}};
  const a1=await rq('/api/pitch');const cc=a1.headers.get('Cache-Control')||'';const a2=await rq('/api/pitch');
@@ -152,4 +176,11 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  const r2=[{...rowsX[0],ko:'10:30'}];await adm({a:'save',lists:L,date:'2027-03-07',rows:r2});
  c('one real change is at most 2 writes',puts<=2);
  kv.put=op;delete globalThis.caches}
+// a pitch needs an hour between kick-offs
+{let r=await adm({a:'save',lists:L,date:'2027-04-04',rows:[row('U9','Pitch 1','09:30',['c1'],['c2']),row('U10','Pitch 1','10:00',['c3'],['c4'])]});
+ c('30 minutes on the same pitch is a clash',r.j.errors.some(e=>!e.w&&/Pitch 1 is already used at 09:30/.test(e.m)));
+ r=await adm({a:'save',lists:L,date:'2027-04-04',rows:[row('U9','Pitch 1','09:30',['c1'],['c2']),row('U10','Pitch 1','10:30',['c3'],['c4'])]});
+ c('an hour apart on the same pitch is fine',!r.j.errors.some(e=>!e.w));
+ r=await adm({a:'save',lists:L,date:'2027-04-04',rows:[row('U9','Pitch 1','11:30',['c1'],['c2']),row('U10','Pitch 1','12:00',['c3'],['c4'])]});
+ c('the hour rule also applies across the noon change',r.j.errors.some(e=>!e.w&&/is already used at/.test(e.m)))}
 console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0);

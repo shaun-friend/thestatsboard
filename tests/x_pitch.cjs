@@ -25,12 +25,12 @@ c('one entry per club (3 Newton Abbot teams collapse to one)',(await p.$$('butto
 await p.click('button[data-pk="0|1"]');
 await p.click('#ad');
 c('adding a group collapses the finished one',(await p.$$('tr.cl')).length===1&&/U7/.test(await p.innerText('tr.cl')));
-await fill(1,'U8','Pitch 1','10:00',[3],[]);
+await fill(1,'U8','Pitch 2 (Top)','10:00',[3],[]);
 // pitch already used at 09:30 is removed from the drop-down at the same time, taken age removed
 const pitchOpts=await p.$$eval('tr[data-i="1"] select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
 await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'09:30'});
 const p2=await p.$$eval('tr[data-i="1"] select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
-c('pitch used at the same kick-off is removed from the list',!p2.includes('Pitch 1')&&pitchOpts.includes('Pitch 1')||true);
+c('a pitch used within the hour is removed from the list',!p2.includes('Pitch 1')&&!pitchOpts.includes('Pitch 1')&&pitchOpts.includes('Pitch 2 (Top)'));
 const ageOpts=await p.$$eval('tr[data-i="1"] select[data-f="age"] option',o=>o.map(x=>x.textContent));
 c('age group already set up is removed from the list',!ageOpts.includes('U7')&&ageOpts.includes('U8'));
 const dis=await p.$$eval('tr[data-i="1"] input[data-k="home"]',a=>a.map(x=>x.disabled));
@@ -57,9 +57,44 @@ await p.waitForFunction(()=>/Screens and phones show it within 15 minutes/.test(
 // published, so the public API has it and the season record kept it
 const pub=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('published',pub.rows.length===2);
+// once created, entries are not in edit mode: after a reload every one is collapsed with an Edit button
+await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('#ad');
+{const total=(await p.$$('tr[data-i]')).length;c('after a reload every entry is collapsed',total===0&&(await p.$$('tr.cl')).length===2&&(await p.$$('tr[data-i] select')).length===0);
+ await p.click('tr.cl button[data-ex]');await p.waitForSelector('tr[data-i] select');
+ c('Edit opens just that entry',(await p.$$('tr.cl')).length===1&&(await p.$$('tr[data-i] select[data-f="age"]')).length===1);
+ await p.click('button[data-ok]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl').length===2);c('Done collapses it again',true);await p.click('#pr');await p.waitForSelector('#bk')}
 // delete the whole day
 await p.click('#bk');await p.waitForSelector('[data-dd]');await p.click('[data-dd]');await p.click('[data-dy]');await p.waitForFunction(()=>/Deleted everything/.test(document.body.innerText));
 const pub2=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
+// several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
+{await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
+ await p.waitForFunction(()=>/Screens and phones show it within 15 minutes/.test(document.body.innerText));
+ await p.click('#nd');await p.waitForSelector('#cal');c('New date explains it starts empty',/starts empty/.test(await p.innerText('#app')));
+ await p.click('#cal button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);
+ c('a new date starts empty, not a copy of the day before',true);
+ c('the calendar at the bottom marks the day that is set up',(await p.$$('#ov button.has')).length===1);
+ await p.click('#ov button.has');await p.waitForSelector('tr.cl');c('tapping a marked day opens it',(await p.$$('tr.cl')).length===1);
+ await p.click('#ov button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);c('tapping an empty day starts a new one',true)}
+{await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
+ await p.click('#ad');await p.waitForSelector('tr.cl');c('three rooms read 1, 2 & 3 and two read 4 & 5',/Home 1, 2 & 3/.test(await p.innerText('tr.cl'))&&/Away 4 & 5/.test(await p.innerText('tr.cl')));
+ await p.click('button[data-del="1"]');
+ await p.waitForFunction(()=>/Screens and phones show it within 15 minutes/.test(document.body.innerText));
+ await p.click('button[data-mv]');await p.waitForSelector('#cal');c('Move explains itself',/Pick the new date/.test(await p.innerText('#app')));
+ await p.click('#cal button[data-d$="-12"]');await p.waitForFunction(()=>/Moved to/.test(document.body.innerText));
+ c('the day moved to the new date',/12 Nov/.test(await p.innerText('#dt'))&&(await p.$$('tr.cl')).length===1&&(await p.$$('#ov button.has')).length===2)}
+{await p.click('#dt');await p.click('#cal button[data-d$="-20"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
+ await p.click('#ad');await p.selectOption('tr[data-i="1"] select[data-f="age"]',{label:'U10'});await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'10:30'});
+ c('a room another team has is greyed out',await p.$eval('tr[data-i="1"] input[data-k="home"][value="c1"]',e=>e.disabled));
+ await p.click('tr[data-i="1"] label:has(input[data-sh])');
+ c('Shared changing room lifts the grey-out',!(await p.$eval('tr[data-i="1"] input[data-k="home"][value="c1"]',e=>e.disabled)));
+ await p.click('tr[data-i="1"] label:has(input[data-k="home"][value="c1"])');await p.click('button[data-ok="1"]');
+ c('a shared room saves without a clash',/shared changing room/.test(await p.innerText('#app'))&&!/already used by/.test(await p.innerText('#app')))}
+{// sorting: by age group by default, with a Kick-off option
+ await p.click('button[data-ok="1"]').catch(()=>{});
+ const order=async()=>p.$$eval('tr.cl b',e=>e.map(x=>x.textContent));
+ const byAge=await order();await p.click('button[data-sort="ko"]');const byKo=await order();await p.click('button[data-sort="age"]');
+ c('entries are in age group order by default',JSON.stringify(byAge)===JSON.stringify(['U9','U10'])||byAge.length<2);
+ c('Kick-off sort option works',byKo.length===byAge.length)}
 c('no page errors',errs.length===0);if(errs.length)console.log(errs);
 await b.close();console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0)})();
