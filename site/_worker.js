@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.83.13 28-Nov-2026 Pitch allocation: Save now button (no autosave), new holding page for phones (next day, weather, pitch map, changing room note, Directions before the day).
 //   v3.83.12 28-Nov-2026 Pitch allocation: public list cached at the edge for 2 minutes (was 15).
 //   v3.83.11 28-Nov-2026 Pitch allocation: an hour between games on a pitch, entries collapsed with Edit, New date button and calendar of all days.
 //   v3.83.10 28-Nov-2026 Pitch allocation: 15 minute edge cache.
@@ -436,7 +437,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.83.12";
+const VERSION = "v3.83.13";
 const BUILD_DATE = "28-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -485,6 +486,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.83.13 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.13_save_now.zip | v3.83.12
 v3.83.12 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.12_cache_2min.zip | v3.83.11
 v3.83.11 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.11_pitch_hour.zip | v3.83.10
 v3.83.10 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.10_pitch_cache.zip | v3.83.9
@@ -893,6 +895,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.83.13 - Pitch allocation: Save now and a fuller phone holding page
+- Owner request (28-Nov-2026): fewer settings-store writes, so changes are no longer saved one field at a time.
+- Changed, fixtures team page: no autosave. Changes are held until Save now on the bottom bar is pressed; the bar says Unsaved changes until then and the browser warns before leaving with unsaved changes. Changing date, opening another day, Move and Preview save first.
+- Changed, phone view when nothing is published for today: it shows the next day that has allocations (age groups, first kick-off), the weather for that day when it is within about two weeks (morning or afternoon by the first kick-off), the pitch map and pitch names, a changing room note, and a Find us row with a Directions button. Directions and the postcode are hidden on the day itself. The future-days list is not shown.
+- New, Admin, Pitch and changing room allocation: Ground postcode, Changing room note and Parking note, saved with the club name and welcome line.
+- Cloudflare: the weather reuses the existing 3 hour Open-Meteo lookup cache; no extra settings-store writes.
+- Docs: Pitch and changing room allocation, Admin guide, Releases and versions
 
 v3.83.12 - Pitch allocation: 2 minute edge cache
 - Owner decision (28-Nov-2026): KV reads are cheap on the free plan, so the public list is cached at the edge for 2 minutes instead of 15 and changes show much sooner.
@@ -3617,7 +3627,7 @@ const DOC_SECTIONS = [
     { ol: [
       "Open the fixtures team page, check the date (or use Copy last week in Setup), and add a card for each age group.",
       "Pick the pitch, kick-off and Home and Away changing rooms. Anything already taken in that session is greyed out. Search for the opposition to show both crests.",
-      "Just make your changes. Everything is saved and goes live on the screen and phones by itself, so there is nothing to publish. The bar at the bottom confirms each save. A missing pitch or changing room only shows a warning; a clash or a missing age group or kick-off keeps the day from going live until you fix it (the last good version stays on the screen). Use + New date beside the date to set up another day (it starts empty), or tap any day in the All allocations calendar at the bottom to open and edit it; days with allocations are marked green. Move to another date moves a day that was set up under the wrong date. Finished entries show as one line: tap Edit to change one and the tick to close it. Preview is an optional look at the TV and phone screens. Changes can take up to about 2 minutes to reach the TV screen and parents' phones, because the list is cached to keep Cloudflare usage low."
+      "Make your changes, then press Save now on the bottom bar: all your changes are saved together and go live on the screen and phones by themselves, so there is nothing to publish. The bar says Unsaved changes until you press it, and the browser warns you if you try to leave before saving. Changing date, opening another day or Preview saves first. A missing pitch or changing room only shows a warning; a clash or a missing age group or kick-off keeps the day from going live until you fix it (the last good version stays on the screen). Use + New date beside the date to set up another day (it starts empty), or tap any day in the All allocations calendar at the bottom to open and edit it; days with allocations are marked green. Move to another date moves a day that was set up under the wrong date. Finished entries show as one line: tap Edit to change one and the tick to close it. Preview is an optional look at the TV and phone screens. Changes can take up to about 2 minutes to reach the TV screen and parents' phones, because the list is cached to keep Cloudflare usage low."
     ] },
     { h: "Rules and sessions" },
     { ul: [
@@ -3873,6 +3883,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.83.13", "Pitch allocation: changes are kept together and saved with a Save now button, and the phone page before the day now shows the next day, the weather, the pitch map, a changing room note and Directions."],
       ["v3.83.12", "Pitch allocation: the public list is cached for 2 minutes instead of 15, so a change reaches the screen and phones within about 2 minutes."],
       ["v3.83.11", "Pitch allocation: games on the same pitch must now be at least an hour apart, finished entries stay collapsed with an Edit button, and there is a New date button and a calendar of every day set up."],
       ["v3.83.10", "Pitch allocation: the public list is cached for 15 minutes, so a change can take up to about 15 minutes to reach the screen and phones."],
@@ -4280,7 +4291,7 @@ const SETTINGS_DEFAULT = () => ({
   theme: { mode: "auto", from: { d: 10, m: 12 }, to: { d: 2, m: 1 }, tv: true, phone: true, home: true, tvAnim: false },
   maintenance: { on: false, pun: "random", extra: "", lines: MAINT_LINES_DEFAULT.slice() },
   club: { teams: TEAMS_DEFAULT.map(t => ({ ...t })), saved: false },
-  pitch: { club: "Ivybridge Rugby Club", welcome: "" },
+  pitch: { club: "Ivybridge Rugby Club", welcome: "", postcode: "", rooms: "", parking: "" },
   tv: { items: [], order: ["all", ...TEAMS_DEFAULT.map(t => String(t.team))], off: [], theme: "dark", name: false, dots: false, prog: false, auto: false, seen: TEAMS_DEFAULT.map(t => String(t.team)) },
   savedAt: ""
 });
@@ -4789,7 +4800,7 @@ function cleanSettings(raw) {
     if (Array.isArray(m.lines)) { const seen = new Set(), out = []; for (const x of m.lines) { const l = txt(x, 100).replace(/[<>]/g, ""); if (l && !seen.has(l) && out.length < 20) { seen.add(l); out.push(l); } } d.maintenance.lines = out; }
     const pk = typeof m.pun === "string" ? txt(m.pun, 100).replace(/[<>]/g, "") : "random";
     d.maintenance.pun = pk === "random" || pk === "none" || d.maintenance.lines.includes(pk) ? pk : "random"; }
-  { const pc = r.pitch && typeof r.pitch === "object" ? r.pitch : {}; d.pitch.club = txt(pc.club, 40).replace(/[<>]/g, "") || d.pitch.club; d.pitch.welcome = txt(pc.welcome, 120).replace(/[<>]/g, ""); }
+  { const pc = r.pitch && typeof r.pitch === "object" ? r.pitch : {}; d.pitch.club = txt(pc.club, 40).replace(/[<>]/g, "") || d.pitch.club; d.pitch.welcome = txt(pc.welcome, 120).replace(/[<>]/g, ""); d.pitch.postcode = txt(pc.postcode, 10).replace(/[^A-Za-z0-9 ]/g, "").toUpperCase(); d.pitch.rooms = txt(pc.rooms, 200).replace(/[<>]/g, ""); d.pitch.parking = txt(pc.parking, 160).replace(/[<>]/g, ""); }
   d.tv = cleanTv(r.tv, ids);
   if (clubT) d.club = { teams: clubT, saved: true };
   d.savedAt = typeof r.savedAt === "string" ? r.savedAt.slice(0, 40) : "";
@@ -5148,6 +5159,9 @@ ${sw("fs", s.features.screens, "Count clubhouse screen loads", "Adds each TV scr
 <div style="font-size:14px;line-height:1.9;word-break:break-all"><a href="/pitch-and-changing-room-allocation/manage" style="color:#7fd89a">Fixtures team page</a> (sign in with the FIXTURES_PIN variable, or the club PIN)<br><a href="/pitch-and-changing-room-allocation" style="color:#7fd89a">/pitch-and-changing-room-allocation</a> TV screen<br><a href="/pitch-and-changing-room-allocation/phone" style="color:#7fd89a">/pitch-and-changing-room-allocation/phone</a> phone view</div></div>
 <div class="nb"><div class="nh"><div><b>Club name</b><small>Shown on the parents' phone view as: Welcome to this name.</small></div></div><input class="in" id="pcn" maxlength="40" autocomplete="off" value="${ea(s.pitch.club)}"></div>
 <div class="nb"><div class="nh"><div><b>Welcome line</b><small>Optional extra line under the welcome heading on the phone view.</small></div></div><input class="in" id="pcw" maxlength="120" autocomplete="off" placeholder="e.g. Please keep the touchlines clear" value="${ea(s.pitch.welcome)}"></div>
+<div class="nb"><div class="nh"><div><b>Ground postcode</b><small>Used for the weather and the Directions button on the phone view before the day (Directions are hidden on the day itself).</small></div></div><input class="in" id="pcp" maxlength="10" autocomplete="off" placeholder="e.g. PL21 0XX" value="${ea(s.pitch.postcode)}"></div>
+<div class="nb"><div class="nh"><div><b>Changing room note</b><small>Optional. Where the changing rooms are, shown on the phone view while nothing is published yet.</small></div></div><input class="in" id="pcr" maxlength="200" autocomplete="off" placeholder="e.g. Rooms 1 to 5 are behind the clubhouse" value="${ea(s.pitch.rooms)}"></div>
+<div class="nb"><div class="nh"><div><b>Parking note</b><small>Optional. Shown with the Find us details before the day.</small></div></div><input class="in" id="pck" maxlength="160" autocomplete="off" placeholder="e.g. Overflow field open on Sundays" value="${ea(s.pitch.parking)}"></div>
 <div class="nb"><div class="nh"><div><b>Age groups, pitches, changing rooms and kick-off times</b><small>These lists are edited on the fixtures team page: open Setup, then Edit the lists (or the Edit the lists button above the table).</small></div></div></div>
 <div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
@@ -5298,7 +5312,7 @@ fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function
 try{ovGames();ovSp();ovTv()}catch(e){}
 $("as").addEventListener("click",function(){sync();var b=$("as"),m=$("am");b.disabled=true;m.textContent="Saving...";
 var teams=[].map.call(document.querySelectorAll(".tc:checked"),function(e){return e.value});
-var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,wocolour:$("fo").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
+var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,wocolour:$("fo").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,rooms:$("pcr").value,parking:$("pck").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
 fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(j){b.disabled=false;m.style.color="";if(j&&j.ok){dirty=false;$("dirty").hidden=true;$("dis").hidden=true;setTimeout(function(){if(!dirty)$("sbar").classList.remove("show")},5000);wasOn=$("mon").checked;$("mpin").value="";pv();m.textContent="Saved "+j.label+" UK time. Screens update within about a minute."}else{if(j&&j.needPin){$("mpr").hidden=false;$("mpin").focus()}m.style.color="#f09595";m.textContent=(j&&j.error)||"Sorry, that did not save. Try again."}}).catch(function(){b.disabled=false;m.style.color="#f09595";m.textContent="Sorry, that did not save. Check your connection."})});
 })();</script>
 </body></html>`;
@@ -7683,7 +7697,7 @@ async function gmsVenue(matchId) {
     return { venue: parts.join(", "), postcode: clean(j.groundPostalCode), geo };
   } catch (_) { return null; }
 }
-async function weatherFor(venue, fxDate, club, trace) {
+async function weatherFor(venue, fxDate, club, trace, win) {
   const tr = (step, ok, info) => { if (trace) trace.push({ step, ok, info }); };
   try {
     if (!String(venue || "").trim()) { tr("no venue", false, "skipped"); return null; } // no venue known: no guessing from the club name, no lookups
@@ -7724,7 +7738,7 @@ async function weatherFor(venue, fxDate, club, trace) {
     if (!fr.ok) return null;
     const h = (JSON.parse(fr.text) || {}).hourly;
     if (!h || !Array.isArray(h.time)) return null;
-    const ix = h.time.map((t, i) => [t, i]).filter(([t]) => /T1[3-6]:00$/.test(t)).map(x => x[1]);
+    const ix = h.time.map((t, i) => [t, i]).filter(([t]) => (win || /T1[3-6]:00$/).test(t)).map(x => x[1]);
     const pick = k => ix.map(i => h[k][i]).filter(v => typeof v === "number");
     const T = pick("temperature_2m"), R = pick("precipitation_probability"), W = pick("wind_speed_10m"), D = pick("wind_direction_10m"), C = pick("cloud_cover");
     if (!T.length || !W.length) return null;
@@ -12096,6 +12110,19 @@ async function ptSave(doc) { const kv = kvOf(); if (!kv) return false; try { awa
 const ptUkDate = () => { const p = {}; for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())) p[x.type] = x.value; return p.year + "-" + p.month + "-" + p.day; };
 // Every published day is kept under its own date, so next week can be set up while this week is still on screen. The public list uses today's day when there is one.
 const ptLatest = h => { const k = Object.keys(h).sort().pop(); return k ? { date: k, rows: h[k].rows, rep: h[k].rep, at: h[k].at } : null; };
+// Holding page details: the next day that has allocations (date, age groups, first kick-off), the ground notes and, within about two weeks, the forecast for that day (a cached Open-Meteo lookup, no settings-store writes).
+async function ptNextInfo(o, hs, td, s, doc) {
+  const pc = s.pitch || {}, nd = Object.keys(hs).sort().find(k => k >= td && hs[k] && Array.isArray(hs[k].rows) && hs[k].rows.length);
+  o.rooms = pc.rooms || ""; o.parking = pc.parking || ""; o.postcode = pc.postcode || ""; o.pitches = ((doc.lists && doc.lists.pitches) || []).map(p => p.n).filter(Boolean).slice(0, 12);
+  if (!nd) return;
+  const rows = hs[nd].rows, kos = rows.map(r => r.ko).filter(Boolean).sort(), first = kos[0] || "";
+  o.next = { date: nd, n: new Set(rows.map(r => r.age)).size, ko: first };
+  if (!pc.postcode) return;
+  try {
+    const w = await weatherFor(pc.postcode, new Date(nd + "T12:00:00Z"), "", null, first && first < "12:00" ? /T(09|1[0-2]):00$/ : null);
+    if (w && w.status === "ok") o.wx = { headline: w.headline, icon: w.icon, temp: w.temp, rain: w.rain, wind: w.wind, dir: w.dirName, part: first && first < "12:00" ? "morning" : "afternoon" };
+  } catch (_) { /* no weather line */ }
+}
 function ptPublic(doc, s) {
   const L = doc.lists, nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; };
   const pc = s.pitch || {}, o = { v: VERSION, club: pc.club || "Ivybridge Rugby Club", welcome: pc.welcome || "", crest: String((TEAMS[0] && TEAMS[0].team) || "11039"), powered: s.features.powered !== false, map: doc.mapv > 0 ? doc.mapv : 0, date: "", rows: [], today: ptUkDate() };
@@ -12173,7 +12200,9 @@ async function pitchRoutes(request, url, label, env) {
     // Public and the same for everyone, so it is cached at the edge for 2 minutes (the allocations do not change on the day): a crowd scanning the QR code costs one read of the settings store per 2 minutes per location, not one each. The browser keeps it for a minute. A save clears this location's copy at once; other locations catch up within 2 minutes.
     const ec = typeof caches !== "undefined" && caches.default ? caches.default : null, ek = new Request(url.origin + "/api/pitch?edge=1");
     if (ec) { try { const hit = await ec.match(ek); if (hit) return hit; } catch (_) {} }
-    const doc = await ptLoad(), hs = await ptHistLoad(), td = ptUkDate(), te = hs[td], res = J(ptPublic(te ? { ...doc, pub: { date: td, rows: te.rows, rep: te.rep, at: te.at } } : doc, await siteSettings()), 200, "public, max-age=60, s-maxage=120");
+    const doc = await ptLoad(), hs = await ptHistLoad(), td = ptUkDate(), te = hs[td], st = await siteSettings(), pj = ptPublic(te ? { ...doc, pub: { date: td, rows: te.rows, rep: te.rep, at: te.at } } : doc, st);
+    if (!te) await ptNextInfo(pj, hs, td, st, doc);
+    const res = J(pj, 200, "public, max-age=60, s-maxage=120");
     if (ec) { try { await ec.put(ek, res.clone()); } catch (_) {} }
     return res;
   }
@@ -12415,6 +12444,7 @@ h1{margin:14px 0 4px;font-size:24px;line-height:1.2}p{margin:0 0 10px;color:#b4c
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div{background:#14231c;border-radius:12px;padding:10px 12px}.kv small{display:block;color:#7fd89a;font-size:12px;letter-spacing:.1em;font-weight:700}.kv b{display:block;font-size:20px;margin-top:3px;overflow-wrap:anywhere}.kv .wd{grid-column:1/3}
 .mp{display:block;width:100%;margin-top:14px;padding:0;border:1px solid #2a3b33;border-radius:14px;overflow:hidden;background:#111a16;color:#cfe4d6;font:700 15px Arial;cursor:pointer;text-align:center}.mp img{display:block;width:100%;max-height:220px;object-fit:cover}.mp span{display:block;padding:11px}
 .lb{margin:18px 2px 8px;font-size:12px;letter-spacing:.14em;color:#7fd89a;font-weight:700}.gm{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0f1a15;border:1px solid #1d3327;border-radius:14px;padding:10px 12px;margin-bottom:8px;color:#f2f6f4;font:15px Arial;cursor:pointer}.gm b{min-width:62px}.gm .x{flex:1;min-width:0;color:#b4c9bc;line-height:1.3}.gm .ko{color:#ffd166;font-weight:800}
+.nx{background:#13201a;border:1px solid #24402f;border-radius:18px;padding:16px;margin:0 0 14px}.nx small,.lb2{display:block;color:#7fd89a;font-size:12px;letter-spacing:.1em;font-weight:700}.nx>b{display:block;font-size:26px;margin:4px 0 10px}.pl,.pc{display:flex;flex-wrap:wrap;gap:8px}.pl span,.pc span{background:#1d3a29;border-radius:999px;padding:6px 12px;font-size:14px}.wx{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid #24402f}.wx i{font-style:normal;font-size:34px}.wx b{display:block;font-size:17px}.wx span{display:block;color:#9fb0a6;font-size:13px;margin-top:2px}.rn{margin:12px 0 0;font-size:14px}.card .mp{margin:10px 0 12px}.fd{display:flex;align-items:center;gap:12px;justify-content:space-between}.fd b{display:block;font-size:16px;margin-top:4px}.fd span{display:block;color:#9fb0a6;font-size:13px;margin-top:4px}.fd a{flex:none;background:#1d3a29;color:#f2f6f4;text-decoration:none;border-radius:10px;padding:12px 16px;font-weight:700}
 .ft{margin:22px 0 0;text-align:center;font-size:12px;color:#6f8f7c}
 #mv{position:fixed;inset:0;z-index:50;background:#000;display:none;touch-action:none;overflow:hidden}#mv img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
 #mb{position:fixed;z-index:51;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:none;gap:8px}#mb button{border:0;border-radius:12px;background:#f2f6f4;color:#06100b;font:900 20px Arial;min-width:48px;height:48px;padding:0 14px;cursor:pointer}
@@ -12424,7 +12454,11 @@ ${PT_CREST_CSS}</style></head><body><div class="w" id="app"><p>Loading...</p></d
 var D=null,SS="",SA="",PV=location.search.indexOf("preview=1")>=0,FS=(/ps=(am|pm)/.exec(location.search)||[])[1]||"";
 function box(){var now=ukNow(),ok=PV?D.rows.length>0:D.date&&D.date===now.date&&D.rows.length;
 var h='<div class="top">'+cr(D.crest,D.club)+(ok?'<div class="dt"><small>TODAY</small>'+E(fmtD(D.date))+'</div>':"")+'</div><h1>Welcome to '+E(D.club)+'</h1>'+(D.welcome?'<p>'+E(D.welcome)+'</p>':"");
-if(!ok){h+='<p>Pitch and changing room allocations will appear here when available.</p>'+(D.date&&D.date!==now.date?'<p>Next allocations are for '+E(fmtD(D.date))+'.</p>':"");$("app").innerHTML=h;wire($("app"));return}
+if(!ok){var nx=D.next,fut=nx&&nx.date>now.date;h+='<p>Pitch and changing room allocations will appear here as soon as they are published.</p>';
+if(nx){h+='<div class="nx"><small>'+(fut?"NEXT UP":"TODAY")+'</small><b>'+E(fmtD(nx.date))+'</b><div class="pl"><span>'+nx.n+(nx.n===1?" age group":" age groups")+'</span>'+(nx.ko?'<span>First kick-off '+E(nx.ko)+'</span>':"")+'</div>'+(D.wx?'<div class="wx"><i>'+E(D.wx.icon)+'</i><div><b>'+E(D.wx.headline)+', '+D.wx.temp+'&deg;C</b><span>'+D.wx.rain+'% chance of rain &middot; wind '+D.wx.wind+' mph '+E(D.wx.dir)+' &middot; '+E(D.wx.part)+'</span></div></div>':"")+'</div>'}
+if(D.map||(D.pitches&&D.pitches.length)||D.rooms){h+='<div class="card"><small class="lb2">PITCHES AND CHANGING ROOMS</small>'+(D.map?'<button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button>':"")+(D.pitches&&D.pitches.length?'<div class="pc">'+D.pitches.map(function(x){return '<span>'+E(x)+'</span>'}).join("")+'</div>':"")+(D.rooms?'<p class="rn">'+E(D.rooms)+'</p>':"")+'</div>'}
+if(fut&&D.postcode){h+='<div class="card fd"><div><small class="lb2">FIND US</small><b>'+E(D.club)+', '+E(D.postcode)+'</b>'+(D.parking?'<span>'+E(D.parking)+'</span>':"")+'</div><a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(D.club+" "+D.postcode)+'" target="_blank" rel="noopener">Directions</a></div>'}
+$("app").innerHTML=h;wire($("app"));return}
 h+='<p>Please select your age group from the options below.</p>';
 var am=D.rows.filter(function(r){return sess(r.ko)==="am"}),pm=D.rows.filter(function(r){return sess(r.ko)==="pm"});
 if(!SS)SS=FS&&(FS==="am"?am:pm).length?FS:am.length&&pm.length?(now.hm<"12:00"?"am":"pm"):(am.length?"am":"pm");
@@ -12455,7 +12489,7 @@ fetch("/api/pitch").then(function(r){return r.json()}).then(function(j){D=j;box(
 load();if(!PV)setInterval(load,60000);
 })();</script></body></html>`;
 }
-// Fixtures team page: Edit and Preview, with Publish always on the bottom bar. Saves the draft as you go. Blocking problems (clashes, missing age group or kick-off) stop Publish; a missing pitch or changing rooms is only a warning.
+// Fixtures team page: Edit and Preview, with Publish always on the bottom bar. Changes are held until the Save now button is pressed. Blocking problems (clashes, missing age group or kick-off) stop Publish; a missing pitch or changing rooms is only a warning.
 function pitchManagePage(label) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Pitch and changing room allocation</title>
 <style>:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#080b0d;color:#f2f6f4;font-family:Arial,Helvetica,sans-serif;font-size:16px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}#sbv{position:static!important;transform:none!important;display:block;text-align:center;margin:18px 0 0;white-space:normal!important}
@@ -12502,11 +12536,11 @@ if(r.age){var k=s+"|"+r.age;if(ag[k]!==undefined)add(an+" is already in the "+(s
 if(r.pitch){var pv=pk[r.pitch]||[],ph=null;pv.forEach(function(p){if(!ph&&Math.abs(p.m-mn(r.ko))<60)ph=p});if(ph)add(nm(L.pitches,r.pitch)+" is already used at "+ph.ko+" (allow an hour between games on a pitch).");else{pv.push({m:mn(r.ko),ko:r.ko});pk[r.pitch]=pv}}
 r.home.concat(r.away).forEach(function(id){var k3=s+"|"+id,pr=rmS[k3]||[],cl=null;pr.forEach(function(j){if(cl===null&&!(r.shr||rows[j].shr))cl=j});if(cl!==null)add("Changing room "+nm(L.rooms,id)+" is already used by "+(nm(L.ages,rows[cl].age)||"another team")+". Tick Shared changing room if they are sharing it.");else{pr.push(i);rmS[k3]=pr}})});return er}
 function api(body){return fetch("/api/pitch/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false,error:"Sorry, that did not work."}})})}
-var SPEND=false,LASTOK="";
-function runSave(){SAVING++;SPEND=false;api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(j){SAVING--;if(!j.ok){MSG=j.error||"Could not save."}else{MSG="";PUB=j.pub;DAYS=j.days||DAYS;LASTOK=new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London"})}if(SPEND)runSave();else bar()}).catch(function(){SAVING--;MSG="Could not save. Check your connection.";if(SPEND)runSave();else bar()})}
+var SPEND=false,LASTOK="",DIRTY=false,VER=0,SFAIL=false;
+function runSave(){var sv0=VER;SAVING++;SPEND=false;SFAIL=false;api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(j){SAVING--;if(!j.ok){MSG=j.error||"Could not save.";SFAIL=true}else{MSG="";if(VER===sv0)DIRTY=false;PUB=j.pub;DAYS=j.days||DAYS;LASTOK=new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London"})}if(SPEND)runSave();else bar()}).catch(function(){SAVING--;SFAIL=true;MSG="Could not save. Check your connection.";if(SPEND)runSave();else bar()})}
 function save(){if(SAVING){SPEND=true;bar();return}runSave();bar()}
-function whenSaved(cb){if(!SAVING&&!SPEND){cb();return}setTimeout(function(){whenSaved(cb)},50)}
-function changed(){PUBD=false;ERR=vals(S.rows);save()}
+function whenSaved(cb){if(SFAIL){bar();return}if(DIRTY&&!SAVING&&!SPEND)save();if(!SAVING&&!SPEND&&!DIRTY){cb();return}setTimeout(function(){whenSaved(cb)},50)}
+function changed(){PUBD=false;ERR=vals(S.rows);DIRTY=true;VER++;MSG="";bar()}
 function fmtL(y){return y?fmtD(y)+" "+y.slice(0,4):"Choose a date"}
 function addDays(y,n){var d=new Date(Date.UTC(+y.slice(0,4),+y.slice(5,7)-1,+y.slice(8,10)+n));return d.toISOString().slice(0,10)}
 function nextSun(t){var d=new Date(Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10))),w=d.getUTCDay();return addDays(t,w===0?0:7-w)}
@@ -12539,7 +12573,7 @@ h+='<span class="lb">PITCH MAP</span><div id="mp">'+(MAPV?'<img alt="Pitch map" 
 h+='<span class="lb">SAVED DAYS (SEASON RECORD)</span>';if(DAYS.length){DAYS.forEach(function(d){h+='<div class="li"><span style="flex:1;font-weight:700">'+E(fmtL(d.date))+' <span style="color:#9fb5a8;font-weight:400">&middot; '+d.n+' games</span></span><button type="button" data-ld="'+d.date+'">Load</button><button type="button" data-xd="'+d.date+'"'+(DDC===d.date?' style="border-color:#c0494f;color:#ffb8bc"':"")+'>'+(DDC===d.date?"Sure?":"Delete")+'</button></div>'})}else h+='<p class="sub">Every day you publish is kept here, ready for season reports.</p>';
 h+='<div class="rw" style="margin:6px 0 4px"><a class="bt sm" style="display:inline-flex;align-items:center;color:#e9f3ec;text-decoration:none" href="/api/pitch/season">Download season report (CSV)</a></div>';
 h+='<span class="lb">TOOLS</span><div class="rw"><button type="button" class="bt sm" id="cp"'+(PUB?"":" disabled")+'>Copy last week</button><button type="button" class="bt sm" id="ls">Edit the lists</button></div></details>';return h}
-function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, every change is saved straight away. The TV screen and the parents&rsquo; phones can take up to 2 minutes to show it. Preview shows how it will look.</p>';
+function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, make your changes, then press Save now to keep them. The TV screen and the parents&rsquo; phones can take up to 2 minutes to show it. Preview shows how it will look.</p>';
 h+='<div class="st"><button type="button" data-sv="e" class="'+(V==="edit"?"on":"dn")+'">1 Edit</button><button type="button" data-sv="p" class="'+(V==="preview"?"on":PUBD?"dn":"")+'">2 Preview</button></div>';
 if(V==="edit"){h+=setup();h+='<div class="cd"><span class="lb" style="margin-top:0">DAY BEING EDITED</span><div class="rw" style="gap:8px"><button type="button" class="dtb" id="dt" style="flex:1"><span>'+E(fmtL(S.date))+'</span><span>&#9662;</span></button><button type="button" class="bt sm" id="nd" style="white-space:nowrap">+ New date</button></div>'+(CALO&&NEWD?'<p class="sub" style="margin:8px 0 0">Pick the date for the new allocation. It starts empty, and this day stays as it is.</p>':"")+(CALO&&MOVE?'<p class="sub" style="margin:8px 0 0">Pick the new date for everything set up on '+E(fmtL(S.date))+'. The old date will be empty afterwards.</p>':"")+cal()+(S.rows.length||PUB&&PUB.date===S.date||DAYS.some(function(d){return d.date===S.date})?(DELC?'<div class="er" style="margin-top:10px"><div>Delete everything set up for '+E(fmtL(S.date))+'? This clears the draft, takes it off the screen and phones and removes it from the season record.</div><div class="rw" style="margin-top:8px"><button type="button" class="bt sm" data-dy="1" style="border-color:#c0494f;color:#ffb8bc">Yes, delete the whole day</button><button type="button" class="bt sm" data-dn="1">Cancel</button></div></div>':'<div class="rw" style="margin-top:10px"><button type="button" class="bt sm" data-mv="1">Move to another date</button><button type="button" class="bt sm" data-dd="1" style="color:#ffb8bc">Delete this day</button></div>'):"")+"</div>";
 var am=0,pm=0;S.rows.forEach(function(r){if(r.ko)(sess(r.ko)==="am"?am++:pm++)});
@@ -12566,9 +12600,10 @@ h+=PVW==="tv"?'<div class="pvf"><iframe title="TV preview" src="'+PT+"?preview=1
 h+='<p class="sub" style="margin:10px 0 0">This is the draft exactly as it will look once published. On the day it will show the matching session automatically.</p></div>';
 ["am","pm"].forEach(function(s){var rows=pvRows(s);if(!rows.length)return;h+='<div class="cd pv"><h2>'+(s==="am"?"Morning session":"Afternoon session")+"</h2>";rows.forEach(function(r){var i=S.rows.indexOf(r),H=jr(r.home.map(function(x){return nm(L.rooms,x)})),A=jr(r.away.map(function(x){return nm(L.rooms,x)}));
 h+='<div class="g"><b>'+E(nm(L.ages,r.age))+'</b><span class="x">'+(r.opp&&r.opp.n?cr(r.opp.id,r.opp.n)+" Ivybridge v "+E(r.opp.n)+"<br>":"")+E(nm(L.pitches,r.pitch))+" &middot; Home "+(H?E(H):"-")+" &middot; Away "+(A?E(A):"-")+'</span><span class="k">'+E(r.ko)+'</span><button type="button" class="bt sm" data-eg="'+i+'">Edit</button></div>'});h+="</div>"});return h}
-function bar(){var b=$("bar"),i=$("bi");b.hidden=false;var bk=ERR.some(function(e){return !e.w}),live=DAYS.some(function(d){return d.date===S.date})&&!bk,st=SAVING||SPEND?"Saving...":MSG?MSG:bk?"Saved, not live yet. Fix the problems shown.":!S.date?"Choose the date.":live?"Saved"+(LASTOK?" "+LASTOK:"")+". Screens and phones show it within 2 minutes.":"Saved";
-if(i.getAttribute("data-v")!==V){i.setAttribute("data-v",V);i.innerHTML='<small style="flex:1.4" id="bst"></small>'+(V==="edit"?'<button type="button" class="bt" id="pr">Preview</button>':'<button type="button" class="bt" id="bk">Back to edit</button>')}
-$("bst").textContent=st}
+function bar(){var b=$("bar"),i=$("bi");b.hidden=false;var bk=ERR.some(function(e){return !e.w}),live=DAYS.some(function(d){return d.date===S.date})&&!bk,st=SAVING||SPEND?"Saving...":MSG?MSG:DIRTY?"Unsaved changes. Press Save now to keep them.":bk?"Saved, not live yet. Fix the problems shown.":!S.date?"Choose the date.":live?"Saved"+(LASTOK?" "+LASTOK:"")+". Screens and phones show it within 2 minutes.":"Saved";
+if(i.getAttribute("data-v")!==V){i.setAttribute("data-v",V);i.innerHTML='<small style="flex:1.4" id="bst"></small><button type="button" class="bt go" id="sv">Save now</button>'+(V==="edit"?'<button type="button" class="bt" id="pr">Preview</button>':'<button type="button" class="bt" id="bk">Back to edit</button>')}
+$("bst").textContent=st;var sb=$("sv");sb.disabled=!DIRTY||!!(SAVING||SPEND);sb.textContent=SAVING||SPEND?"Saving...":DIRTY?"Save now":"Saved"}
+window.addEventListener("beforeunload",function(e){if(DIRTY||SAVING){e.preventDefault();e.returnValue=""}});
 function srt(){S.lists.pitches.sort(function(a,b){return a.n.localeCompare(b.n,"en",{numeric:true,sensitivity:"base"})})}
 function lists(){srt();var L=S.lists,h='<div class="ov" id="lov"><div class="pn"><div class="rw" style="justify-content:space-between"><h2 style="margin:0">Edit the lists</h2><button type="button" class="bt sm" data-lx="1">Done</button></div><p class="sub">Rename, reorder, add or delete items. Days already published keep the names they had.</p>';
 [["ages","Age groups (youngest first)",CAP.age],["pitches","Pitches (A to Z)",CAP.pitch],["rooms","Changing rooms",CAP.room]].forEach(function(g){h+='<span class="lb">'+g[1].toUpperCase()+"</span>";L[g[0]].forEach(function(x,j){h+='<div class="li"><input type="text" maxlength="'+g[2]+'" value="'+E(x.n)+'" data-ln="'+g[0]+'|'+j+'">'+(g[0]==="pitches"?"":'<button type="button" data-lu="'+g[0]+'|'+j+'" aria-label="Move up">&uarr;</button><button type="button" data-ld="'+g[0]+'|'+j+'" aria-label="Move down">&darr;</button>')+'<button type="button" data-lr="'+g[0]+'|'+j+'"'+(LDC===g[0]+'|'+j?' style="border-color:#c0494f;color:#ffb8bc;min-width:64px"':"")+' aria-label="Delete">'+(LDC===g[0]+'|'+j?"Sure?":"&times;")+"</button></div>"});
@@ -12584,13 +12619,13 @@ function doMap(f){var mm=$("mm");mm.textContent="Resizing...";var im=new Image()
 function send(bl){if(!bl){mm.textContent="Could not read that picture.";return}fetch("/api/pitch/map",{method:"POST",headers:{"Content-Type":bl.type},body:bl}).then(function(r){return r.json()}).then(function(j){if(j.ok){MAPV=j.v;mm.textContent="Map saved.";render();var d=document.querySelector("details.cd");if(d)d.open=true}else mm.textContent=j.error||"Could not save the map."}).catch(function(){mm.textContent="Could not save. Check your connection."})}
 c.toBlob(function(b){if(b&&b.size>2300000)c.toBlob(send,"image/jpeg",0.85);else send(b)},f.type==="image/png"?"image/png":"image/jpeg",0.88)};im.onerror=function(){mm.textContent="That is not a picture I can read."};im.src=u}
 var app=$("app");
-app.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;if(t.getAttribute("data-sv")==="e"){if(V!=="edit"){V="edit";window.scrollTo(0,0);render()}return}if(t.getAttribute("data-sv")==="p"){if(V!=="preview"){ERR=vals(S.rows);save();whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()})}return}
+app.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;if(t.getAttribute("data-sv")==="e"){if(V!=="edit"){V="edit";window.scrollTo(0,0);render()}return}if(t.getAttribute("data-sv")==="p"){if(V!=="preview"){ERR=vals(S.rows);DIRTY=true;whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()})}return}
 if(t.id==="dt"){CALO=!CALO;NEWD=false;MOVE=false;render();return}if(t.id==="nd"){CALO=!CALO;NEWD=true;MOVE=false;CALM="";render();return}if(t.getAttribute("data-mv")){CALO=true;MOVE=true;NEWD=false;CALM="";render();return}if(t.getAttribute("data-c")){var m=(CALM||(S.date||TODAY).slice(0,7)),d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+ +t.getAttribute("data-c"),1));CALM=d.toISOString().slice(0,7);render();return}
 if(t.getAttribute("data-sort")){SORT=t.getAttribute("data-sort");render();return}
 if(t.getAttribute("data-o")){var om=(OM||(S.date||TODAY).slice(0,7)),od=new Date(Date.UTC(+om.slice(0,4),+om.slice(5,7)-1+ +t.getAttribute("data-o"),1));OM=od.toISOString().slice(0,7);render();return}
 if(t.getAttribute("data-d")){var nd=t.getAttribute("data-d");CALO=false;CALM="";if(MOVE){MOVE=false;if(nd===S.date){render();return}whenSaved(function(){api({a:"movday",from:S.date,to:nd}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||DAYS;ERR=j.errors||[];OPN={};MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="ok">Moved to '+E(fmtL(S.date))+".</div>")}else{MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="er">'+E(j.error||"Could not move.")+"</div>")}})});return}if(nd===S.date){render();return}
 if(ERR.some(function(e){return !e.w})){MSG="Fix the problems on "+fmtL(S.date)+" before opening another day.";render();window.scrollTo(0,0);return}
-whenSaved(function(){if(DAYS.some(function(d){return d.date===nd})){loadDay(nd)}else{S.date=nd;S.rows=[];OPN={};ERR=[];TAB="am";save();render();window.scrollTo(0,0)}});return}
+whenSaved(function(){if(DAYS.some(function(d){return d.date===nd})){loadDay(nd)}else{S.date=nd;S.rows=[];OPN={};ERR=[];TAB="am";DIRTY=true;VER++;render();window.scrollTo(0,0)}});return}
 if(t.getAttribute("data-t")){TAB=t.getAttribute("data-t");render();return}
 if(t.getAttribute("data-eg")){var gi=+t.getAttribute("data-eg"),gr=S.rows[gi];if(gr){V="edit";if(gr.ko)TAB=sess(gr.ko);S.rows.forEach(function(rr){OPN[rr.id]=false});OPN[gr.id]=true;render();var el=document.querySelector('tr[data-i="'+gi+'"]');if(el)el.scrollIntoView({block:"center"})}return}
 if(t.getAttribute("data-ex")){OPN[S.rows[+t.getAttribute("data-ex")].id]=true;render();return}
@@ -12618,7 +12653,7 @@ if(t.getAttribute("data-f")){var f=t.getAttribute("data-f");row[f]=t.value;if(f=
 if(t.getAttribute("data-k")){var k=t.getAttribute("data-k"),o=k==="home"?"away":"home",id=t.value;row[k]=row[k].filter(function(x){return x!==id});if(t.checked){row[k].push(id);row[o]=row[o].filter(function(x){return x!==id})}changed();render()}});
 app.addEventListener("input",function(e){var t=e.target,q=t.getAttribute("data-q");if(q===null)return;OPQ[q]=t.value.trim();clearTimeout(t._t);t._t=setTimeout(function(){find(OPQ[q],q)},350)});
 $("bar").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
-if(t.id==="pr"){ERR=vals(S.rows);save();whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()});return}if(t.id==="bk"){V="edit";render();return}
+if(t.id==="sv"){ERR=vals(S.rows);save();return}if(t.id==="pr"){ERR=vals(S.rows);DIRTY=true;whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()});return}if(t.id==="bk"){V="edit";render();return}
 if(t.id==="pb-unused"){if(V==="edit"){ERR=vals(S.rows);var bk2=ERR.some(function(e){return !e.w});if(bk2||!S.date||!(S.rows.length||PUB&&PUB.date===S.date)){clearTimeout(SV);api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()});return}}t.disabled=true;t.textContent="Publishing...";clearTimeout(SV);api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(j){if(!j.ok)throw j;return api({a:"publish"})}).then(function(j){if(j&&j.ok){PUBD=true;PUB=j.pub;DAYS=j.days||DAYS;MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="ok">'+(j.pub?"Published for "+E(fmtL(S.date))+". Screens and phones update within about 3 minutes.":"Cleared. The screen and phones now show waiting for allocations.")+'</div>')}else{MSG=(j&&j.error)||"Could not publish.";if(j&&j.errors)ERR=j.errors;render()}}).catch(function(j){MSG=(j&&j.error)||"Could not publish. Try again.";render()})}});
 $("ovl").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var L=S.lists,p;
 if(t.getAttribute("data-lx")){closeLists();return}

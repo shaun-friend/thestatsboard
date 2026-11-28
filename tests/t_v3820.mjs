@@ -16,7 +16,7 @@ for(const p of [U,U+'/phone']){const r=await rq(p,{headers:{'User-Agent':'Mozill
  for(const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new vm.Script(m[1])}catch(e){c('script syntax '+p+' '+e.message,false)}}
  c('no backslash or template leftovers '+p,!/\$\{/.test(t))}
 {const t=await (await rq(U)).text();c('tv has holding texts',/KICK-OFF PREP IN PROGRESS/.test(t)&&/Pop to the club kitchen for a coffee and a bacon roll/.test(t)&&/Check back later, or use this QR code to check from your phone/.test(t)&&/Scan for times<br>and pitch map/.test(t)&&/Powered by The Stats Board/.test(t)&&/\?s=qr/.test(t))}
-{const t=await (await rq(U+'/phone')).text();c('phone has welcome texts',/Welcome to /.test(t)&&/Please select your age group from the options below\./.test(t)&&/will appear here when available/.test(t)&&/Tap to open the pitch map/.test(t))}
+{const t=await (await rq(U+'/phone')).text();c('phone has welcome texts',/Welcome to /.test(t)&&/Please select your age group from the options below\./.test(t)&&/will appear here as soon as they are published/.test(t)&&/Tap to open the pitch map/.test(t))}
 c('not a 404',(await rq(U)).status===200);
 // sign-in
 {const r=await rq(U+'/manage',{redirect:'manual'});c('manage redirects to unlock',r.status===303&&/unlock/.test(r.headers.get('Location')||''))}
@@ -163,7 +163,7 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  const a1=await rq('/api/pitch');const cc=a1.headers.get('Cache-Control')||'';const a2=await rq('/api/pitch');
  c('public data cached at the edge',puts===1&&/s-maxage=120/.test(cc)&&JSON.stringify(await a1.json())===JSON.stringify(await a2.json()));
  await adm({a:'save',lists:L,date:'2027-02-07',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
- const a3=await rq('/api/pitch').then(x=>x.json());c('a save clears the edge copy',a3.date==='2027-02-07');delete globalThis.caches}
+ const a3=await rq('/api/pitch').then(x=>x.json());c('a save clears the edge copy',a3.date==='2027-02-07');c('holding page info: next day with allocations',!!a3.next&&a3.next.n>=1&&/^[0-9][0-9]:[0-9][0-9]$/.test(a3.next.ko)&&'rooms' in a3&&'parking' in a3);delete globalThis.caches}
 // write budget: visitors cost no writes (counts are batched), and a save that changes nothing writes nothing
 {const m=new Map();globalThis.caches={default:{match:async k=>{const v=m.get(k.url);return v?v.clone():undefined},put:async(k,v)=>{m.set(k.url,v)},delete:async k=>m.delete(k.url)}};
  let puts=0;const op=kv.put;kv.put=async(...x)=>{puts++;return op(...x)};

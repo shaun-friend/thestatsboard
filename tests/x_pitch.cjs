@@ -53,7 +53,7 @@ await p.click('.st button[data-sv="e"]');await p.waitForSelector('#pr');c('step 
 c('Edit from the preview opens that game for editing, others stay collapsed',(await p.$$('tr.cl')).length===1);
 await p.click('#pr');await p.waitForSelector('button[data-eg]');
 c('no Publish button: changes go live by themselves',!(await p.$('#pb')));
-await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
+await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
 // published, so the public API has it and the season record kept it
 const pub=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('published',pub.rows.length===2);
@@ -69,7 +69,7 @@ const pub2=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw
 c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
 // several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
 {await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
- await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
+ await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
  await p.click('#nd');await p.waitForSelector('#cal');c('New date explains it starts empty',/starts empty/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);
  c('a new date starts empty, not a copy of the day before',true);
@@ -79,7 +79,7 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
 {await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
  await p.click('#ad');await p.waitForSelector('tr.cl');c('three rooms read 1, 2 & 3 and two read 4 & 5',/Home 1, 2 & 3/.test(await p.innerText('tr.cl'))&&/Away 4 & 5/.test(await p.innerText('tr.cl')));
  await p.click('button[data-del="1"]');
- await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
+ await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
  await p.click('button[data-mv]');await p.waitForSelector('#cal');c('Move explains itself',/Pick the new date/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-12"]');await p.waitForFunction(()=>/Moved to/.test(document.body.innerText));
  c('the day moved to the new date',/12 Nov/.test(await p.innerText('#dt'))&&(await p.$$('tr.cl')).length===1&&(await p.$$('#ov button.has')).length===2)}
@@ -96,5 +96,20 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  const byAge=await order();await p.click('button[data-sort="ko"]');const byKo=await order();await p.click('button[data-sort="age"]');
  c('entries are in age group order by default',JSON.stringify(byAge)===JSON.stringify(['U9','U10'])||byAge.length<2);
  c('Kick-off sort option works',byKo.length===byAge.length)}
+{// Save now: changes are held until the button is pressed
+ await p.click('button[data-ex]');await p.click('label:has(input[data-sh])');
+ c('unsaved changes are flagged',/Unsaved changes/.test(await p.innerText('#bst'))&&await p.$eval('#sv',b=>!b.disabled));
+ await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent));
+ c('Save now saves and the button reads Saved',await p.$eval('#sv',b=>b.disabled));
+ await p.click('label:has(input[data-sh])');await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent))}
+{// phone holding page: next day card, no future list
+ await p.evaluate(async()=>{const j=await (await fetch('/api/pitch/admin')).json(),L=j.doc.lists;await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'save',lists:L,date:'2026-12-06',rows:[{id:'h1',age:L.ages[0].id,pitch:L.pitches[0].id,home:[],away:[],ko:'10:00',opp:{id:'',n:''}}]})})});
+ await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.nx',{timeout:20000}).catch(()=>{});
+ const tx=await p.innerText('body');c('holding page shows the next day card',/NEXT UP/.test(tx)&&/Sunday|Sun/.test(tx)&&/1 age group/.test(tx)&&/First kick-off 10:00/.test(tx)&&!/Also coming up/.test(tx)&&!(await p.$('.fd')))}
+{// Find us and Directions: shown before the day, hidden on the day
+ const mk=async(nd)=>{await p.evaluate(()=>{});const j=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();j.postcode='PL21 0AA';j.parking='Overflow field open';j.rooms='Rooms behind the clubhouse';j.next.date=nd;
+  await p.unroute('**/api/pitch');await p.route('**/api/pitch',r=>r.fulfill({json:j}));await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.nx',{timeout:20000});return await p.innerText('body')};
+ let tx=await mk('2099-01-01');c('Directions show before the day',/Directions/.test(tx)&&/PL21 0AA/.test(tx)&&/Overflow field open/.test(tx)&&/Rooms behind the clubhouse/.test(tx));
+ tx=await mk(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'}));c('Directions hidden on the day',!/Directions/.test(tx)&&/TODAY/.test(tx));await p.unroute('**/api/pitch')}
 c('no page errors',errs.length===0);if(errs.length)console.log(errs);
 await b.close();console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0)})();
