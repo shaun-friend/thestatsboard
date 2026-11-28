@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.83.9 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.9_pitch_writes.zip | v3.83.8
 v3.83.8 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.8_pitch_save.zip | v3.83.7
 v3.83.7 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.7_pitch_days.zip | v3.83.6
 v3.83.6 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.6_pitch_autolive.zip | v3.83.5
@@ -447,6 +448,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.83.9 - Pitch allocation: far fewer settings-store writes
+- Owner question (28-Nov-2026): how do we know this does not use too many Cloudflare writes and calls? Checking found that every phone or TV page load wrote the usage count, which would not cope with a crowd on the free plan (1,000 writes a day).
+- Fixed: visits are now added up in the edge cache and written out at most once every 5 minutes per location (the first visit of a day is written at once), so visitors cost almost no writes. Usage counts stay approximate and can run a few minutes behind.
+- Fixed: a save now writes only what changed. Saving the same thing again (Preview, repeat saves) writes nothing; a real change is one write of the draft and one of the season record (was up to four). The games-published count is written only when it changes.
+- Docs: Pitch and changing room allocation, Releases and versions
 
 v3.83.8 - Pitch allocation: saves at once and in order, Preview works first time, phone list shows the teams
 - Owner feedback (28-Nov-2026) after testing v3.83.6.

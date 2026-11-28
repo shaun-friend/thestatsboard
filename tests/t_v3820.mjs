@@ -140,4 +140,16 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  c('public data cached at the edge',puts===1&&/s-maxage=60/.test(cc)&&JSON.stringify(await a1.json())===JSON.stringify(await a2.json()));
  await adm({a:'save',lists:L,date:'2027-02-07',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
  const a3=await rq('/api/pitch').then(x=>x.json());c('a save clears the edge copy',a3.date==='2027-02-07');delete globalThis.caches}
+// write budget: visitors cost no writes (counts are batched), and a save that changes nothing writes nothing
+{const m=new Map();globalThis.caches={default:{match:async k=>{const v=m.get(k.url);return v?v.clone():undefined},put:async(k,v)=>{m.set(k.url,v)},delete:async k=>m.delete(k.url)}};
+ let puts=0;const op=kv.put;kv.put=async(...x)=>{puts++;return op(...x)};
+ for(let i=0;i<25;i++){await rq(U+'/phone?s=qr',{headers:{'User-Agent':'Mozilla/5.0'}});await rq(U,{headers:{'User-Agent':'Mozilla/5.0'}})}
+ c('50 visitors cost at most 2 writes',puts<=2);
+ const rowsX=[row('U9','Pitch 1','10:00',['c1'],['c2'])];
+ await adm({a:'save',lists:L,date:'2027-03-07',rows:rowsX});puts=0;
+ await adm({a:'save',lists:L,date:'2027-03-07',rows:rowsX});await adm({a:'save',lists:L,date:'2027-03-07',rows:rowsX});
+ c('saving the same thing again writes nothing',puts===0);
+ const r2=[{...rowsX[0],ko:'10:30'}];await adm({a:'save',lists:L,date:'2027-03-07',rows:r2});
+ c('one real change is at most 2 writes',puts<=2);
+ kv.put=op;delete globalThis.caches}
 console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0);

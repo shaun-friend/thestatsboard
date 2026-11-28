@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.83.9 28-Nov-2026 Pitch allocation: far fewer settings-store writes (batched visit counts, saves write only what changed).
 //   v3.83.8 28-Nov-2026 Pitch allocation: instant ordered saves, Preview works first time, phone list shows the teams.
 //   v3.83.7 28-Nov-2026 Pitch allocation: every published day stays live for its own date.
 //   v3.83.6 28-Nov-2026 Pitch allocation: changes go live by themselves, edge cached, TV link works on a phone.
@@ -432,7 +433,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.83.8";
+const VERSION = "v3.83.9";
 const BUILD_DATE = "28-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -481,6 +482,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.83.9 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.9_pitch_writes.zip | v3.83.8
 v3.83.8 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.8_pitch_save.zip | v3.83.7
 v3.83.7 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.7_pitch_days.zip | v3.83.6
 v3.83.6 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.6_pitch_autolive.zip | v3.83.5
@@ -885,6 +887,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.83.9 - Pitch allocation: far fewer settings-store writes
+- Owner question (28-Nov-2026): how do we know this does not use too many Cloudflare writes and calls? Checking found that every phone or TV page load wrote the usage count, which would not cope with a crowd on the free plan (1,000 writes a day).
+- Fixed: visits are now added up in the edge cache and written out at most once every 5 minutes per location (the first visit of a day is written at once), so visitors cost almost no writes. Usage counts stay approximate and can run a few minutes behind.
+- Fixed: a save now writes only what changed. Saving the same thing again (Preview, repeat saves) writes nothing; a real change is one write of the draft and one of the season record (was up to four). The games-published count is written only when it changes.
+- Docs: Pitch and changing room allocation, Releases and versions
 
 v3.83.8 - Pitch allocation: saves at once and in order, Preview works first time, phone list shows the teams
 - Owner feedback (28-Nov-2026) after testing v3.83.6.
@@ -3838,6 +3846,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.83.9", "Pitch allocation: visitors no longer cost settings-store writes, and a save only writes what changed."],
       ["v3.83.8", "Pitch allocation: changes save at once and in order, Preview works on the first press, and the phone list shows Ivybridge v the opposition."],
       ["v3.83.7", "Pitch allocation: every day you set up stays live for its own date, so next week can be prepared while today is on screen."],
       ["v3.83.6", "Pitch allocation: no Publish button, every change goes live by itself, the public list is cached at the edge and checked every minute, and the TV link works on a phone."],
@@ -12065,17 +12074,31 @@ function ptPublic(doc, s) {
 }
 // Usage by day (one small settings-store key, last 90 days): phone page visits (ph), the ones that came through the QR code (qr), TV screen loads (tv) and the number of
 // games published for that date (pub). Counts are approximate (two visits at the very same moment can count once) and hold no visitor details. Robots are skipped.
+// Usage counts. A visitor must never cost a write to the settings store (the free plan allows only 1,000 a day), so visits are added up in this location's edge cache and written out at most once every 5 minutes (the first visit of a day is written at once). Counts are therefore approximate and can run a few minutes behind. The number of games published for a day is written only when it changes.
 async function ptBump(request, kinds, pub) {
   const kv = kvOf(); if (!kv) return;
   const ua = request.headers.get("User-Agent") || "";
   if (!pub && /bot|crawl|spider|monitor|preview|headless/i.test(ua)) return;
+  const apply = async (d, add, pubN) => {
+    let u = await kv.get(PT_USE, { type: "json" }); u = u && typeof u === "object" && !Array.isArray(u) ? u : {};
+    const e = u[d] && typeof u[d] === "object" ? u[d] : {};
+    if (pubN !== undefined) { if (e.pub === pubN) return; e.pub = pubN; } else for (const k of Object.keys(add)) e[k] = (Number(e[k]) || 0) + add[k];
+    u[d] = e; const keys = Object.keys(u).sort(); while (keys.length > 90) delete u[keys.shift()];
+    await kv.put(PT_USE, JSON.stringify(u));
+  };
   const p = (async () => {
     try {
-      let u = await kv.get(PT_USE, { type: "json" }); u = u && typeof u === "object" && !Array.isArray(u) ? u : {};
-      const d = pub ? pub.date : ptUkDate(), e = u[d] && typeof u[d] === "object" ? u[d] : {};
-      if (pub) e.pub = pub.n; else for (const k of kinds) e[k] = (Number(e[k]) || 0) + 1;
-      u[d] = e; const keys = Object.keys(u).sort(); while (keys.length > 90) delete u[keys.shift()];
-      await kv.put(PT_USE, JSON.stringify(u));
+      if (pub) { await apply(pub.date, null, pub.n); return; }
+      const d = ptUkDate(), add = {}; for (const k of kinds) add[k] = 1;
+      const ec = typeof caches !== "undefined" && caches.default ? caches.default : null;
+      if (!ec) { await apply(d, add); return; }
+      const ck = new Request("https://pitch-usage.invalid/pending"), now = Date.now();
+      let cur = null; try { const m = await ec.match(ck); cur = m ? await m.json() : null; } catch (_) { cur = null; }
+      if (!cur || typeof cur !== "object" || !cur.n) cur = { d, n: {}, t: 0 };
+      if (cur.d !== d) { await apply(cur.d, cur.n); cur = { d, n: {}, t: 0 }; }
+      for (const k of Object.keys(add)) cur.n[k] = (cur.n[k] || 0) + 1;
+      if (now - cur.t >= 300000) { await apply(d, cur.n); cur = { d, n: {}, t: now }; }
+      await ec.put(ck, new Response(JSON.stringify(cur), { headers: { "Cache-Control": "public, max-age=3600" } }));
     } catch (_) { /* counting never breaks a page */ }
   })();
   if (SITE_CTX && typeof SITE_CTX.waitUntil === "function") SITE_CTX.waitUntil(p); else await p;
@@ -12185,22 +12208,27 @@ async function pitchRoutes(request, url, label, env) {
   let b = null; try { const raw = await request.text(); if (raw.length > 60000) return J({ ok: false, error: "Too much data." }, 413); b = JSON.parse(raw); } catch (_) { b = null; }
   if (!b || typeof b !== "object") return J({ ok: false, error: "That did not look right. Reload the page." }, 400);
   if (b.a === "save") {
-    const lists = ptCleanLists(b.lists || doc.lists);
+    // Writes to the settings store are the scarce thing on the free plan, so a save only writes what actually changed: nothing when nothing changed (Preview and repeat saves are free), one write of the draft, and one of the season record when the live day changed.
+    const lists = ptCleanLists(b.lists || doc.lists), before = JSON.stringify([doc.lists, doc.date, doc.rows]);
     doc.lists = lists; doc.date = ptDateOk(b.date); doc.rows = ptCleanRows(b.rows, lists);
-    if (!(await ptSave(doc))) return J({ ok: false, error: "Could not save. Try again." }, 502);
+    let dirty = JSON.stringify([doc.lists, doc.date, doc.rows]) !== before, histDirty = false, bump = false;
     // Saving is publishing: a clean day goes live straight away so nobody has to remember a Publish button. A day with a blocking problem stays a draft (the last live version stays on screen).
     const bl = ptValidate(doc.rows, doc.lists).filter(e => !e.w);
     if (doc.date && !bl.length && (doc.rows.length || hist[doc.date])) {
-      if (!doc.rows.length) { delete hist[doc.date]; if (doc.pub && doc.pub.date === doc.date) doc.pub = ptLatest(hist); }
+      if (!doc.rows.length) { delete hist[doc.date]; if (doc.pub && doc.pub.date === doc.date) doc.pub = ptLatest(hist); dirty = histDirty = true; }
       else {
-        doc.pub = { date: doc.date, rows: doc.rows.map(r => ({ ...r })), rep: ptNamed(doc.rows, doc.lists), at: new Date().toISOString() };
-        hist[doc.date] = { at: doc.pub.at, rows: doc.pub.rows, rep: ptNamed(doc.pub.rows, doc.lists) };
+        const rows = doc.rows.map(r => ({ ...r })), rep = ptNamed(doc.rows, doc.lists), prev = hist[doc.date];
+        if (!prev || JSON.stringify(prev.rows) !== JSON.stringify(rows) || JSON.stringify(prev.rep) !== JSON.stringify(rep)) {
+          const at = new Date().toISOString();
+          doc.pub = { date: doc.date, rows, rep, at }; hist[doc.date] = { at, rows, rep };
+          dirty = histDirty = true; bump = !prev || prev.rows.length !== rows.length;
+        }
       }
-      if (!(await ptSave(doc))) return J({ ok: false, error: "Could not save. Try again." }, 502);
-      if (!(await ptHistSave(hist))) return J({ ok: false, error: "Saved, but the season record could not be updated." }, 502);
-      if (doc.pub) await ptBump(request, [], { date: doc.date, n: doc.rows.length });
     }
-    if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} }
+    if (dirty && !(await ptSave(doc))) return J({ ok: false, error: "Could not save. Try again." }, 502);
+    if (histDirty && !(await ptHistSave(hist))) return J({ ok: false, error: "Saved, but the season record could not be updated." }, 502);
+    if (bump && doc.pub) await ptBump(request, [], { date: doc.date, n: doc.rows.length });
+    if (dirty && typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} }
     return J(out(doc));
   }
   if (b.a === "copy") {
