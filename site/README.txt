@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.83.10 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.10_pitch_cache.zip | v3.83.9
 v3.83.9 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.9_pitch_writes.zip | v3.83.8
 v3.83.8 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.8_pitch_save.zip | v3.83.7
 v3.83.7 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.7_pitch_days.zip | v3.83.6
@@ -448,6 +449,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.83.10 - Pitch allocation: 15 minute edge cache
+- Owner decision (28-Nov-2026): the allocations will not change on the day, so the public list is cached at the edge for 15 minutes to keep Cloudflare reads very low.
+- Changed: the public list is cached for 15 minutes at the edge (1 minute in the browser). A change made on the fixtures team page can therefore take up to about 15 minutes to reach the TV screen and the parents' phones (the location that handled the save updates at once). An Admin note and the fixtures team page say so.
+- Docs: Pitch and changing room allocation, Admin guide, Releases and versions
 
 v3.83.9 - Pitch allocation: far fewer settings-store writes
 - Owner question (28-Nov-2026): how do we know this does not use too many Cloudflare writes and calls? Checking found that every phone or TV page load wrote the usage count, which would not cope with a crowd on the free plan (1,000 writes a day).

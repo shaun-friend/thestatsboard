@@ -53,7 +53,7 @@ await p.click('.st button[data-sv="e"]');await p.waitForSelector('#pr');c('step 
 c('Edit from the preview opens that game for editing, others stay collapsed',(await p.$$('tr.cl')).length===1);
 await p.click('#pr');await p.waitForSelector('button[data-eg]');
 c('no Publish button: changes go live by themselves',!(await p.$('#pb')));
-await p.waitForFunction(()=>/Saved and live/.test(document.body.innerText));
+await p.waitForFunction(()=>/Screens and phones show it within 15 minutes/.test(document.body.innerText));
 // published, so the public API has it and the season record kept it
 const pub=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('published',pub.rows.length===2);
