@@ -161,7 +161,7 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
 // edge cache: public data is served from the cache, and a save clears it at once
 {const m=new Map();let puts=0;globalThis.caches={default:{match:async k=>{const v=m.get(k.url);return v?v.clone():undefined},put:async(k,v)=>{puts++;m.set(k.url,v)},delete:async k=>m.delete(k.url)}};
  const a1=await rq('/api/pitch');const cc=a1.headers.get('Cache-Control')||'';const a2=await rq('/api/pitch');
- c('public data cached at the edge',puts===1&&/s-maxage=900/.test(cc)&&JSON.stringify(await a1.json())===JSON.stringify(await a2.json()));
+ c('public data cached at the edge',puts===1&&/s-maxage=120/.test(cc)&&JSON.stringify(await a1.json())===JSON.stringify(await a2.json()));
  await adm({a:'save',lists:L,date:'2027-02-07',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
  const a3=await rq('/api/pitch').then(x=>x.json());c('a save clears the edge copy',a3.date==='2027-02-07');delete globalThis.caches}
 // write budget: visitors cost no writes (counts are batched), and a save that changes nothing writes nothing

@@ -53,7 +53,7 @@ await p.click('.st button[data-sv="e"]');await p.waitForSelector('#pr');c('step 
 c('Edit from the preview opens that game for editing, others stay collapsed',(await p.$$('tr.cl')).length===1);
 await p.click('#pr');await p.waitForSelector('button[data-eg]');
 c('no Publish button: changes go live by themselves',!(await p.$('#pb')));
-await p.waitForFunction(()=>/Screens and phones show it within 15 minutes/.test(document.body.innerText));
+await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
 // published, so the public API has it and the season record kept it
 const pub=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('published',pub.rows.length===2);
@@ -69,7 +69,7 @@ const pub2=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw
 c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
 // several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
 {await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
- await p.waitForFunction(()=>/Screens and phones show it within 15 minutes/.test(document.body.innerText));
+ await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
  await p.click('#nd');await p.waitForSelector('#cal');c('New date explains it starts empty',/starts empty/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);
  c('a new date starts empty, not a copy of the day before',true);
@@ -79,7 +79,7 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
 {await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
  await p.click('#ad');await p.waitForSelector('tr.cl');c('three rooms read 1, 2 & 3 and two read 4 & 5',/Home 1, 2 & 3/.test(await p.innerText('tr.cl'))&&/Away 4 & 5/.test(await p.innerText('tr.cl')));
  await p.click('button[data-del="1"]');
- await p.waitForFunction(()=>/Screens and phones show it within 15 minutes/.test(document.body.innerText));
+ await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
  await p.click('button[data-mv]');await p.waitForSelector('#cal');c('Move explains itself',/Pick the new date/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-12"]');await p.waitForFunction(()=>/Moved to/.test(document.body.innerText));
  c('the day moved to the new date',/12 Nov/.test(await p.innerText('#dt'))&&(await p.$$('tr.cl')).length===1&&(await p.$$('#ov button.has')).length===2)}

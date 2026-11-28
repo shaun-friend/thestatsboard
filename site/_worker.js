@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.83.12 28-Nov-2026 Pitch allocation: public list cached at the edge for 2 minutes (was 15).
 //   v3.83.11 28-Nov-2026 Pitch allocation: an hour between games on a pitch, entries collapsed with Edit, New date button and calendar of all days.
 //   v3.83.10 28-Nov-2026 Pitch allocation: 15 minute edge cache.
 //   v3.83.9 28-Nov-2026 Pitch allocation: far fewer settings-store writes (batched visit counts, saves write only what changed).
@@ -435,7 +436,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.83.11";
+const VERSION = "v3.83.12";
 const BUILD_DATE = "28-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -484,6 +485,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.83.12 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.12_cache_2min.zip | v3.83.11
 v3.83.11 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.11_pitch_hour.zip | v3.83.10
 v3.83.10 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.10_pitch_cache.zip | v3.83.9
 v3.83.9 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.9_pitch_writes.zip | v3.83.8
@@ -891,6 +893,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.83.12 - Pitch allocation: 2 minute edge cache
+- Owner decision (28-Nov-2026): KV reads are cheap on the free plan, so the public list is cached at the edge for 2 minutes instead of 15 and changes show much sooner.
+- Changed: edge cache 2 minutes (browser still 1 minute). The note in Admin and on the fixtures team page now says up to 2 minutes.
+- Docs: Pitch and changing room allocation, Admin guide, Releases and versions
 
 v3.83.11 - Pitch allocation: an hour between games on a pitch, collapsed entries, a New date button and a calendar of all days
 - Owner report (28-Nov-2026): the same pitch could be used for two games 30 minutes apart (09:30 and 10:00).
@@ -3610,7 +3617,7 @@ const DOC_SECTIONS = [
     { ol: [
       "Open the fixtures team page, check the date (or use Copy last week in Setup), and add a card for each age group.",
       "Pick the pitch, kick-off and Home and Away changing rooms. Anything already taken in that session is greyed out. Search for the opposition to show both crests.",
-      "Just make your changes. Everything is saved and goes live on the screen and phones by itself, so there is nothing to publish. The bar at the bottom confirms each save. A missing pitch or changing room only shows a warning; a clash or a missing age group or kick-off keeps the day from going live until you fix it (the last good version stays on the screen). Use + New date beside the date to set up another day (it starts empty), or tap any day in the All allocations calendar at the bottom to open and edit it; days with allocations are marked green. Move to another date moves a day that was set up under the wrong date. Finished entries show as one line: tap Edit to change one and the tick to close it. Preview is an optional look at the TV and phone screens. Changes can take up to about 15 minutes to reach the TV screen and parents' phones, because the list is cached to keep Cloudflare usage low."
+      "Just make your changes. Everything is saved and goes live on the screen and phones by itself, so there is nothing to publish. The bar at the bottom confirms each save. A missing pitch or changing room only shows a warning; a clash or a missing age group or kick-off keeps the day from going live until you fix it (the last good version stays on the screen). Use + New date beside the date to set up another day (it starts empty), or tap any day in the All allocations calendar at the bottom to open and edit it; days with allocations are marked green. Move to another date moves a day that was set up under the wrong date. Finished entries show as one line: tap Edit to change one and the tick to close it. Preview is an optional look at the TV and phone screens. Changes can take up to about 2 minutes to reach the TV screen and parents' phones, because the list is cached to keep Cloudflare usage low."
     ] },
     { h: "Rules and sessions" },
     { ul: [
@@ -3866,6 +3873,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.83.12", "Pitch allocation: the public list is cached for 2 minutes instead of 15, so a change reaches the screen and phones within about 2 minutes."],
       ["v3.83.11", "Pitch allocation: games on the same pitch must now be at least an hour apart, finished entries stay collapsed with an Edit button, and there is a New date button and a calendar of every day set up."],
       ["v3.83.10", "Pitch allocation: the public list is cached for 15 minutes, so a change can take up to about 15 minutes to reach the screen and phones."],
       ["v3.83.9", "Pitch allocation: visitors no longer cost settings-store writes, and a save only writes what changed."],
@@ -5141,7 +5149,7 @@ ${sw("fs", s.features.screens, "Count clubhouse screen loads", "Adds each TV scr
 <div class="nb"><div class="nh"><div><b>Club name</b><small>Shown on the parents' phone view as: Welcome to this name.</small></div></div><input class="in" id="pcn" maxlength="40" autocomplete="off" value="${ea(s.pitch.club)}"></div>
 <div class="nb"><div class="nh"><div><b>Welcome line</b><small>Optional extra line under the welcome heading on the phone view.</small></div></div><input class="in" id="pcw" maxlength="120" autocomplete="off" placeholder="e.g. Please keep the touchlines clear" value="${ea(s.pitch.welcome)}"></div>
 <div class="nb"><div class="nh"><div><b>Age groups, pitches, changing rooms and kick-off times</b><small>These lists are edited on the fixtures team page: open Setup, then Edit the lists (or the Edit the lists button above the table).</small></div></div></div>
-<div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 15 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
+<div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
 <div class="cd" style="overflow-x:auto"><table id="pu" style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;color:#7fd89a"><th style="padding:6px 8px">Date</th><th style="padding:6px 8px">Allocation</th><th style="padding:6px 8px">Phone visits</th><th style="padding:6px 8px">Via QR code</th><th style="padding:6px 8px">TV loads</th></tr></thead><tbody><tr><td colspan="5" style="padding:8px">Loading...</td></tr></tbody></table></div>
 </section>
@@ -12162,10 +12170,10 @@ async function pitchRoutes(request, url, label, env) {
   if (path === PT_PATH && get) { if (request.method === "GET" && !url.search.includes("preview=1")) await ptBump(request, ["tv"]); return new Response(pitchTvPage(), { headers: H }); }
   if (path === PT_PATH + "/phone" && get) { if (request.method === "GET" && !url.search.includes("preview=1")) await ptBump(request, /[?&]s=qr(&|$)/.test(url.search) ? ["ph", "qr"] : ["ph"]); return new Response(pitchPhonePage(), { headers: H }); }
   if (path === "/api/pitch" && get) {
-    // Public and the same for everyone, so it is cached at the edge for 15 minutes (the allocations do not change on the day): a crowd scanning the QR code costs one read of the settings store per 15 minutes per location, not one each. The browser keeps it for a minute. A save clears this location's copy at once; other locations catch up within 15 minutes.
+    // Public and the same for everyone, so it is cached at the edge for 2 minutes (the allocations do not change on the day): a crowd scanning the QR code costs one read of the settings store per 2 minutes per location, not one each. The browser keeps it for a minute. A save clears this location's copy at once; other locations catch up within 2 minutes.
     const ec = typeof caches !== "undefined" && caches.default ? caches.default : null, ek = new Request(url.origin + "/api/pitch?edge=1");
     if (ec) { try { const hit = await ec.match(ek); if (hit) return hit; } catch (_) {} }
-    const doc = await ptLoad(), hs = await ptHistLoad(), td = ptUkDate(), te = hs[td], res = J(ptPublic(te ? { ...doc, pub: { date: td, rows: te.rows, rep: te.rep, at: te.at } } : doc, await siteSettings()), 200, "public, max-age=60, s-maxage=900");
+    const doc = await ptLoad(), hs = await ptHistLoad(), td = ptUkDate(), te = hs[td], res = J(ptPublic(te ? { ...doc, pub: { date: td, rows: te.rows, rep: te.rep, at: te.at } } : doc, await siteSettings()), 200, "public, max-age=60, s-maxage=120");
     if (ec) { try { await ec.put(ek, res.clone()); } catch (_) {} }
     return res;
   }
@@ -12531,7 +12539,7 @@ h+='<span class="lb">PITCH MAP</span><div id="mp">'+(MAPV?'<img alt="Pitch map" 
 h+='<span class="lb">SAVED DAYS (SEASON RECORD)</span>';if(DAYS.length){DAYS.forEach(function(d){h+='<div class="li"><span style="flex:1;font-weight:700">'+E(fmtL(d.date))+' <span style="color:#9fb5a8;font-weight:400">&middot; '+d.n+' games</span></span><button type="button" data-ld="'+d.date+'">Load</button><button type="button" data-xd="'+d.date+'"'+(DDC===d.date?' style="border-color:#c0494f;color:#ffb8bc"':"")+'>'+(DDC===d.date?"Sure?":"Delete")+'</button></div>'})}else h+='<p class="sub">Every day you publish is kept here, ready for season reports.</p>';
 h+='<div class="rw" style="margin:6px 0 4px"><a class="bt sm" style="display:inline-flex;align-items:center;color:#e9f3ec;text-decoration:none" href="/api/pitch/season">Download season report (CSV)</a></div>';
 h+='<span class="lb">TOOLS</span><div class="rw"><button type="button" class="bt sm" id="cp"'+(PUB?"":" disabled")+'>Copy last week</button><button type="button" class="bt sm" id="ls">Edit the lists</button></div></details>';return h}
-function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, every change is saved straight away. The TV screen and the parents&rsquo; phones can take up to 15 minutes to show it. Preview shows how it will look.</p>';
+function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, every change is saved straight away. The TV screen and the parents&rsquo; phones can take up to 2 minutes to show it. Preview shows how it will look.</p>';
 h+='<div class="st"><button type="button" data-sv="e" class="'+(V==="edit"?"on":"dn")+'">1 Edit</button><button type="button" data-sv="p" class="'+(V==="preview"?"on":PUBD?"dn":"")+'">2 Preview</button></div>';
 if(V==="edit"){h+=setup();h+='<div class="cd"><span class="lb" style="margin-top:0">DAY BEING EDITED</span><div class="rw" style="gap:8px"><button type="button" class="dtb" id="dt" style="flex:1"><span>'+E(fmtL(S.date))+'</span><span>&#9662;</span></button><button type="button" class="bt sm" id="nd" style="white-space:nowrap">+ New date</button></div>'+(CALO&&NEWD?'<p class="sub" style="margin:8px 0 0">Pick the date for the new allocation. It starts empty, and this day stays as it is.</p>':"")+(CALO&&MOVE?'<p class="sub" style="margin:8px 0 0">Pick the new date for everything set up on '+E(fmtL(S.date))+'. The old date will be empty afterwards.</p>':"")+cal()+(S.rows.length||PUB&&PUB.date===S.date||DAYS.some(function(d){return d.date===S.date})?(DELC?'<div class="er" style="margin-top:10px"><div>Delete everything set up for '+E(fmtL(S.date))+'? This clears the draft, takes it off the screen and phones and removes it from the season record.</div><div class="rw" style="margin-top:8px"><button type="button" class="bt sm" data-dy="1" style="border-color:#c0494f;color:#ffb8bc">Yes, delete the whole day</button><button type="button" class="bt sm" data-dn="1">Cancel</button></div></div>':'<div class="rw" style="margin-top:10px"><button type="button" class="bt sm" data-mv="1">Move to another date</button><button type="button" class="bt sm" data-dd="1" style="color:#ffb8bc">Delete this day</button></div>'):"")+"</div>";
 var am=0,pm=0;S.rows.forEach(function(r){if(r.ko)(sess(r.ko)==="am"?am++:pm++)});
@@ -12558,7 +12566,7 @@ h+=PVW==="tv"?'<div class="pvf"><iframe title="TV preview" src="'+PT+"?preview=1
 h+='<p class="sub" style="margin:10px 0 0">This is the draft exactly as it will look once published. On the day it will show the matching session automatically.</p></div>';
 ["am","pm"].forEach(function(s){var rows=pvRows(s);if(!rows.length)return;h+='<div class="cd pv"><h2>'+(s==="am"?"Morning session":"Afternoon session")+"</h2>";rows.forEach(function(r){var i=S.rows.indexOf(r),H=jr(r.home.map(function(x){return nm(L.rooms,x)})),A=jr(r.away.map(function(x){return nm(L.rooms,x)}));
 h+='<div class="g"><b>'+E(nm(L.ages,r.age))+'</b><span class="x">'+(r.opp&&r.opp.n?cr(r.opp.id,r.opp.n)+" Ivybridge v "+E(r.opp.n)+"<br>":"")+E(nm(L.pitches,r.pitch))+" &middot; Home "+(H?E(H):"-")+" &middot; Away "+(A?E(A):"-")+'</span><span class="k">'+E(r.ko)+'</span><button type="button" class="bt sm" data-eg="'+i+'">Edit</button></div>'});h+="</div>"});return h}
-function bar(){var b=$("bar"),i=$("bi");b.hidden=false;var bk=ERR.some(function(e){return !e.w}),live=DAYS.some(function(d){return d.date===S.date})&&!bk,st=SAVING||SPEND?"Saving...":MSG?MSG:bk?"Saved, not live yet. Fix the problems shown.":!S.date?"Choose the date.":live?"Saved"+(LASTOK?" "+LASTOK:"")+". Screens and phones show it within 15 minutes.":"Saved";
+function bar(){var b=$("bar"),i=$("bi");b.hidden=false;var bk=ERR.some(function(e){return !e.w}),live=DAYS.some(function(d){return d.date===S.date})&&!bk,st=SAVING||SPEND?"Saving...":MSG?MSG:bk?"Saved, not live yet. Fix the problems shown.":!S.date?"Choose the date.":live?"Saved"+(LASTOK?" "+LASTOK:"")+". Screens and phones show it within 2 minutes.":"Saved";
 if(i.getAttribute("data-v")!==V){i.setAttribute("data-v",V);i.innerHTML='<small style="flex:1.4" id="bst"></small>'+(V==="edit"?'<button type="button" class="bt" id="pr">Preview</button>':'<button type="button" class="bt" id="bk">Back to edit</button>')}
 $("bst").textContent=st}
 function srt(){S.lists.pitches.sort(function(a,b){return a.n.localeCompare(b.n,"en",{numeric:true,sensitivity:"base"})})}
