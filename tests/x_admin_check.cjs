@@ -17,7 +17,7 @@ await p.click('#fa+span');await p.waitForTimeout(100);
 c('unsaved marker after a change',await p.isVisible('#sbar')&&await p.isVisible('#dirty')&&await p.isVisible('#dis'));
 await p.screenshot({path:__dirname+'/x_admin_desktop.png'});
 // every setting id still exists exactly once
-for(const id of ['hon','ht','hu','ton','tt','tu','fa','fw','fc','fp','fo','fb','fv','fs','pcn','pcw','pcp','pcm','pcr','pck','mon','mpun','mex','mpin','as','am']){c('id '+id,(await p.$$('#'+id)).length===1)}
+for(const id of ['hon','ht','hu','ton','tt','tu','fa','fw','fc','fp','fo','fb','fv','fs','pcn','pcw','pcp','lcl','lca','pcr','pck','mon','mpun','mex','mpin','as','am']){c('id '+id,(await p.$$('#'+id)).length===1)}
 c('sections hold the right controls',await p.$('#og-mc #fa')&&await p.$('#s-data #fb')&&await p.$('#og-cnt #fv')&&await p.$('#s-status #mon')&&await p.$('#s-notices #ht')&&await p.$('#og-signin input[name="sd"]')&&await p.$('#og-club #pcn')&&await p.$('#og-ground #pcp')&&await p.$('#og-ground #pck'));
 c('tools links present',(await p.$$eval('.adn a',a=>a.map(x=>x.getAttribute('href')))).filter(h=>['/usage','/docs','/matchday','/?view=teams'].includes(h)).length===4&&!(await p.$$eval('.adn a',a=>a.some(x=>x.getAttribute('href')==='/release-notes'))));
 await p.close();
@@ -43,6 +43,15 @@ await p.fill('#pcr','**Hi** there'+String.fromCharCode(10)+'- one');
 c('admin: message preview formats and counts',/<b>Hi<\/b>/.test(await p.innerHTML('#pcv'))&&/<li>one<\/li>/.test(await p.innerHTML('#pcv'))&&/of 1,000/.test(await p.textContent('#pcrc'))&&await p.isVisible('#sbar'));
 await p.fill('#pck','');await p.click('button[data-fb="b"][data-t="pck"]');await p.click('button[data-fb="u"][data-t="pcr"]');
 c('admin: toolbar buttons insert formatting',(await p.inputValue('#pck'))==='****'&&(await p.inputValue('#pcr')).endsWith('https://'));
+await p.click('#lca');await p.click('#lca');
+await p.fill('#lcl .lcr:nth-child(1) .ln','Main ground');await p.fill('#lcl .lcr:nth-child(1) .lu','https://maps.app.goo.gl/x');await p.fill('#lcl .lcr:nth-child(2) .ln','Rutt pitches');
+c('admin: locations list shows and hides places',/1 of 2 shown/.test(await p.textContent('#lcc'))&&/Shown/.test(await p.textContent('#lcl .lcr:nth-child(1) .lcs'))&&/Hidden/.test(await p.textContent('#lcl .lcr:nth-child(2) .lcs')));
+await p.click('#lcl .lcr:nth-child(2) [data-lm="up"]');
+c('admin: move up reorders',(await p.inputValue('#lcl .lcr:nth-child(1) .ln'))==='Rutt pitches');
+await p.click('#lcl .lcr:nth-child(1) [data-lm="rm"]');
+c('admin: remove deletes a place',(await p.$$('#lcl .lcr')).length===1);
+for(let i=0;i<6;i++)await p.click('#lca').catch(()=>{});
+c('admin: at most five places',(await p.$$('#lcl .lcr')).length===5&&await p.$eval('#lca',b=>b.disabled));
 await p.close();({p,errs}=await open(1280,900,'#pitch'));c('pitch page says which settings it needs',/Needs System settings/.test(await p.textContent('#s-pitch'))&&!(await p.$('#s-pitch #pcn')));
 
 // Our teams (v3.29): rename, reorder, add (search then league), change league, remove, and Save sends the list

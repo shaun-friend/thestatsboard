@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.84.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.4_locations.zip | v3.84.3
 v3.84.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.3_ground_map.zip | v3.84.2
 v3.84.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.2_message_boxes.zip | v3.84.1
 v3.84.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.1_phone_messages.zip | v3.84.0
@@ -456,6 +457,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.84.4 - Several ground locations
+- Owner request (29-Nov-2026): an additional Google Maps link, for example for an alternative pitch location, so the club can have several named locations.
+- Changed, Admin, System settings, Ground: the single Ground map link is replaced by a Locations list. Up to five places, each with a Name, an optional Short description and a Google Maps link (or coordinates). Add a location, Move up and down and Remove buttons; each card says Shown or Hidden: needs a name and a link. The earlier single map link, if one was saved, shows as the first place (Main ground) until the list is saved. The postcode is now used for the weather only.
+- Changed, phone view: a Where to find us card lists each shown place with its description and an Open map link, in the order set in Admin. With no places set, the previous Find us row (before the day) or small Ground location link (on the day) is used.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.84.3 - Exact ground location
 - Reported (29-Nov-2026): the postcode only took the phone to a general area (the middle of the postcode, which in a rural area can be a mile or more away).
