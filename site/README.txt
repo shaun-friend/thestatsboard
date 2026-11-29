@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.86.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.0_safeguarding.zip | v3.85.4
 v3.85.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.4_addstep.zip | v3.85.3
 v3.85.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.3_logofix.zip | v3.85.2
 v3.85.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.2_pitchadmin.zip | v3.85.1
@@ -465,6 +466,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.86.0 - Safeguarding image on the parents' phone view
+- New: Admin > System settings > Ground > Safeguarding image. Upload a PNG or JPG (made smaller automatically, saved straight away) or remove it.
+- New: the parents' phone view shows it in its own Safeguarding card directly under the team's pitch details card, only when there are allocations for the day. Tap to open it full screen, then pinch or double-tap to zoom.
+- New: a Safeguarding email address setting beside the image (saved with the Save bar). It shows as a tap-to-email link in the same card, with or without an image; a value that is not a single valid address is dropped.
+- New: /api/pitch/safe serves the image (public); uploading and removing need the fixtures or club PIN.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.85.4 - Clearer Add age group, phone pitch pills removed
 - Changed, manage page: "+ Add age group" is now a "Next step" card with space above the calendar.

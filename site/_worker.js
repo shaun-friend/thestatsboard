@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.86.0 29-Nov-2026 Safeguarding image: uploaded in System settings (Ground), shown on the parents' phone view under the pitch details when there are allocations.
 //   v3.85.4 29-Nov-2026 Add age group next-step card on the manage page; unused pitch pills removed from the phone view.
 //   v3.85.3 29-Nov-2026 Fix: an uploaded club logo has its white background removed and margins trimmed.
 //   v3.85.2 29-Nov-2026 Admin Pitch allocation page redesigned: fixtures button first, collapsed TV/phone addresses, Is it ready? checklist.
@@ -450,7 +451,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.85.4";
+const VERSION = "v3.86.0";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -499,6 +500,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.86.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.0_safeguarding.zip | v3.85.4
 v3.85.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.4_addstep.zip | v3.85.3
 v3.85.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.3_logofix.zip | v3.85.2
 v3.85.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.2_pitchadmin.zip | v3.85.1
@@ -921,6 +923,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.86.0 - Safeguarding image on the parents' phone view
+- New: Admin > System settings > Ground > Safeguarding image. Upload a PNG or JPG (made smaller automatically, saved straight away) or remove it.
+- New: the parents' phone view shows it in its own Safeguarding card directly under the team's pitch details card, only when there are allocations for the day. Tap to open it full screen, then pinch or double-tap to zoom.
+- New: a Safeguarding email address setting beside the image (saved with the Save bar). It shows as a tap-to-email link in the same card, with or without an image; a value that is not a single valid address is dropped.
+- New: /api/pitch/safe serves the image (public); uploading and removing need the fixtures or club PIN.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.85.4 - Clearer Add age group, phone pitch pills removed
 - Changed, manage page: "+ Add age group" is now a "Next step" card with space above the calendar.
@@ -3724,7 +3733,7 @@ const DOC_SECTIONS = [
     { h: "The three addresses" },
     { dl: [
       ["/pitch-and-changing-room-allocation", "The TV screen. Add it to the signage system as its own address. It shows the list on the day it is published for, otherwise a holding screen with a QR code. Checks for changes every minute, but a change can take up to about 15 minutes to arrive (the list is cached)."],
-      ["/pitch-and-changing-room-allocation/phone", "What parents see after scanning the QR code. No PIN. Welcome message, Morning and Afternoon, age group buttons, the pitch map and every game."],
+      ["/pitch-and-changing-room-allocation/phone", "What parents see after scanning the QR code. No PIN. Welcome message, Morning and Afternoon, age group buttons, the pitch map, the safeguarding image and email link (under the team's pitch details, only when there are allocations; set in Admin, System settings, Ground) and every game."],
       ["/pitch-and-changing-room-allocation/manage", "Where the fixtures team sets it up. Asks for the FIXTURES_PIN (the club PIN also works)."]
     ] },
     { h: "Each week" },
@@ -3986,6 +3995,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.86.0", "New Safeguarding image and email settings (System settings, Ground). They show on the parents phone view under the pitch details, only when there are allocations; the image can be tapped to zoom and the email opens a new message."],
       ["v3.85.4", "Add age group is now a clear next step on the manage page, and the unused pitch pills are gone from the parents' phone view."],
       ["v3.85.3", "Fixed: a club logo uploaded with a white background no longer shows white blocks in the dark pill. Upload it again to clean it."],
       ["v3.85.2", "Admin Pitch allocation is clearer: a big Open the fixtures page button, TV and phone addresses tucked away, and an Is it ready? checklist."],
@@ -4407,7 +4417,7 @@ const SETTINGS_DEFAULT = () => ({
   theme: { mode: "auto", from: { d: 10, m: 12 }, to: { d: 2, m: 1 }, tv: true, phone: true, home: true, tvAnim: false },
   maintenance: { on: false, pun: "random", extra: "", lines: MAINT_LINES_DEFAULT.slice() },
   club: { teams: TEAMS_DEFAULT.map(t => ({ ...t })), saved: false },
-  pitch: { club: "Ivybridge Rugby Club", welcome: "", postcode: "", map: "", locs: [], rooms: "", parking: "" },
+  pitch: { club: "Ivybridge Rugby Club", welcome: "", postcode: "", map: "", locs: [], rooms: "", parking: "", safeEmail: "" },
   tv: { items: [], order: ["all", ...TEAMS_DEFAULT.map(t => String(t.team))], off: [], theme: "dark", name: false, dots: false, prog: false, auto: false, seen: TEAMS_DEFAULT.map(t => String(t.team)) },
   savedAt: ""
 });
@@ -4918,7 +4928,7 @@ function cleanSettings(raw) {
     if (Array.isArray(m.lines)) { const seen = new Set(), out = []; for (const x of m.lines) { const l = txt(x, 100).replace(/[<>]/g, ""); if (l && !seen.has(l) && out.length < 20) { seen.add(l); out.push(l); } } d.maintenance.lines = out; }
     const pk = typeof m.pun === "string" ? txt(m.pun, 100).replace(/[<>]/g, "") : "random";
     d.maintenance.pun = pk === "random" || pk === "none" || d.maintenance.lines.includes(pk) ? pk : "random"; }
-  { const pc = r.pitch && typeof r.pitch === "object" ? r.pitch : {}; d.pitch.club = txt(pc.club, 40).replace(/[<>]/g, "") || d.pitch.club; d.pitch.welcome = txt(pc.welcome, 120).replace(/[<>]/g, ""); d.pitch.postcode = txt(pc.postcode, 10).replace(/[^A-Za-z0-9 ]/g, "").toUpperCase(); d.pitch.map = ""; d.pitch.locs = ptLocsClean(pc.locs); d.pitch.rooms = mtx(pc.rooms, 1000); d.pitch.parking = mtx(pc.parking, 500); }
+  { const pc = r.pitch && typeof r.pitch === "object" ? r.pitch : {}; d.pitch.club = txt(pc.club, 40).replace(/[<>]/g, "") || d.pitch.club; d.pitch.welcome = txt(pc.welcome, 120).replace(/[<>]/g, ""); d.pitch.postcode = txt(pc.postcode, 10).replace(/[^A-Za-z0-9 ]/g, "").toUpperCase(); d.pitch.map = ""; d.pitch.locs = ptLocsClean(pc.locs); d.pitch.rooms = mtx(pc.rooms, 1000); d.pitch.parking = mtx(pc.parking, 500); { const em = txt(pc.safeEmail, 100).trim(); d.pitch.safeEmail = /^[^\s@<>"',;:()\[\]\\]+@[^\s@<>"',;:()\[\]\\]+\.[^\s@<>"',;:()\[\]\\]+$/.test(em) ? em : ""; } }
   d.tv = cleanTv(r.tv, ids);
   if (clubT) d.club = { teams: clubT, saved: true };
   d.savedAt = typeof r.savedAt === "string" ? r.savedAt.slice(0, 40) : "";
@@ -5211,6 +5221,7 @@ ${sw("fm", s.features.contact, "Message form for visitors", "Adds a Message the 
 </div></div>
 <div class="og" id="og-ground"><div class="oh"><b>Ground</b><small>Used on the parents' phone view: the weather, the places to find us (each with a Google Maps link) and the general and parking messages. The postcode is used for the weather. <a href="#pitch" style="color:#7fd89a">Pitch allocation</a> needs these.</small></div><div class="ob">
 <div class="nb"><div class="nh"><div><b>Ground postcode</b><small>Used for the weather and the Directions button on the phone view before the day (Directions are hidden on the day itself).</small></div></div><input class="in" id="pcp" maxlength="10" autocomplete="off" placeholder="e.g. PL21 0XX" value="${ea(s.pitch.postcode)}"></div>
+<div class="nb"><div class="nh"><div><b>Safeguarding image</b><small>Shown on the parents' phone view, underneath the team's pitch details, only when there are allocations for the day. Parents can tap it to open it full screen and zoom. Upload a PNG or JPG; it is made smaller automatically. It is saved as soon as you choose it, so you do not need to press Save.</small></div></div><div id="sgw" style="margin-bottom:10px"><img id="sgim" alt="Safeguarding image" hidden style="max-width:240px;max-height:240px;border-radius:10px;border:1px solid #2a3a33;background:#fff"><small id="sgnone">No image uploaded.</small></div><label for="sge" style="display:block;font-size:13px;font-weight:700;margin:6px 0 4px">Safeguarding email address</label><input class="in" id="sge" type="email" maxlength="100" autocomplete="off" placeholder="e.g. safeguarding@yourclub.co.uk" value="${ea(s.pitch.safeEmail)}"><small style="display:block;margin:4px 0 12px">Shown as a tap-to-email link in the Safeguarding card on the phone view. Press Save at the bottom to keep it.</small><div class="fbr" style="margin:0"><label class="lgb">Upload image<input type="file" id="sgf" accept="image/png,image/jpeg" hidden></label><button type="button" class="lgb" id="sgr" hidden>Remove image</button></div><small id="sgm" style="display:block;margin-top:8px"></small></div>
 <div class="nb"><div class="nh"><div><b>Locations</b><small>Places parents can open in Google Maps, such as the main ground and an alternative pitch location. Each needs a name and a Google Maps link; only places with both are shown to parents. In Google Maps open the place, press Share and paste the link (or paste coordinates like 50.3900,-3.9100).</small></div><small id="lcc" style="white-space:nowrap"></small></div><div id="lcl" data-j="${ea(JSON.stringify(ptLocsEff(s.pitch)))}"></div><button type="button" class="lca" id="lca">+ Add a location</button></div>
 <div class="nb"><div class="nh"><div><b>General message</b><small>Shown on the parents' phone view at all times, with or without allocations. For anything parents should know: where the changing rooms are, bar opening, pitch changes. Up to 1,000 characters.</small></div></div><div class="fbr"><button type="button" data-fb="b" data-t="pcr"><b>B</b></button><button type="button" data-fb="l" data-t="pcr">&bull; List</button><button type="button" data-fb="u" data-t="pcr">Link</button></div><textarea class="fta" id="pcr" rows="6" maxlength="1000">${ea(s.pitch.rooms)}</textarea><small class="fct" id="pcrc"></small></div>
 <div class="nb"><div class="nh"><div><b>Parking message</b><small>Shown on the parents' phone view at all times. Up to 500 characters.</small></div></div><div class="fbr"><button type="button" data-fb="b" data-t="pck"><b>B</b></button><button type="button" data-fb="l" data-t="pck">&bull; List</button><button type="button" data-fb="u" data-t="pck">Link</button></div><textarea class="fta" id="pck" rows="3" maxlength="500">${ea(s.pitch.parking)}</textarea><small class="fct" id="pckc"></small></div>
@@ -5465,7 +5476,13 @@ function send(bl){if(!bl){m.textContent="Could not read that picture.";return}fe
 c.toBlob(function(b){if(b&&b.size>280000){var c2=document.createElement("canvas");c2.width=Math.round(w*0.6);c2.height=Math.round(h*0.6);c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c2.toBlob(send,"image/png")}else send(b)},"image/png")};im.onerror=function(){m.textContent="That is not a picture I can read."};im.src=u}
 $("lgf").addEventListener("change",function(e){e.stopPropagation();var f=this.files&&this.files[0];if(f)lgDo(f);this.value=""});
 $("lgr").addEventListener("click",function(){fetch("/api/pitch/logo",{method:"DELETE"}).then(function(){lgSet(0);$("lgm").textContent="Logo removed."})});
-fetch("/api/pitch",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){lgSet(j&&j.logo?j.logo:0)}).catch(function(){});
+function sgSet(v){var i=$("sgim");if(v){i.src="/api/pitch/safe?v="+v;i.hidden=false;$("sgnone").hidden=true;$("sgr").hidden=false}else{i.hidden=true;i.removeAttribute("src");$("sgnone").hidden=false;$("sgr").hidden=true}}
+function sgDo(f){var m=$("sgm");m.textContent="Resizing...";var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+function send(bl){if(!bl){m.textContent="Could not read that picture.";return}if(bl.size>2400000){m.textContent="That picture is still too big. Try a smaller one.";return}fetch("/api/pitch/safe",{method:"POST",headers:{"Content-Type":bl.type},body:bl}).then(function(r){return r.json()}).then(function(j){if(j.ok){sgSet(j.v);m.textContent="Image saved. Screens and phones pick it up within 2 minutes."}else m.textContent=j.error||"Could not save the image."}).catch(function(){m.textContent="Could not save. Check your connection."})}
+c.toBlob(function(b){if(b&&b.size<=1800000)send(b);else c.toBlob(function(b2){if(b2&&b2.size>2400000){var c2=document.createElement("canvas");c2.width=Math.round(w*0.7);c2.height=Math.round(h*0.7);var g2=c2.getContext("2d");g2.fillStyle="#fff";g2.fillRect(0,0,c2.width,c2.height);g2.drawImage(c,0,0,c2.width,c2.height);c2.toBlob(send,"image/jpeg",0.85)}else send(b2)},"image/jpeg",0.88)},"image/png")};im.onerror=function(){m.textContent="That is not a picture I can read."};im.src=u}
+$("sgf").addEventListener("change",function(e){e.stopPropagation();var f=this.files&&this.files[0];if(f)sgDo(f);this.value=""});
+$("sgr").addEventListener("click",function(){fetch("/api/pitch/safe",{method:"DELETE"}).then(function(){sgSet(0);$("sgm").textContent="Image removed."})});
+fetch("/api/pitch",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){lgSet(j&&j.logo?j.logo:0);sgSet(j&&j.safe?j.safe:0)}).catch(function(){});
 var dirty=false;function md(){if(dirty)return;dirty=true;$("sbar").classList.add("show");$("dirty").hidden=false;$("dis").hidden=false}
 $("af").addEventListener("input",md);$("af").addEventListener("change",md);$("dis").addEventListener("click",function(){dirty=false;location.reload()});
 addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue=""}});
@@ -5495,7 +5512,7 @@ fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function
 try{ovGames();ovSp();ovTv()}catch(e){}
 $("as").addEventListener("click",function(){sync();var b=$("as"),m=$("am");b.disabled=true;m.textContent="Saving...";
 var teams=[].map.call(document.querySelectorAll(".tc:checked"),function(e){return e.value});
-var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,wocolour:$("fo").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,locs:getLocs(),rooms:$("pcr").value,parking:$("pck").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
+var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,wocolour:$("fo").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,locs:getLocs(),rooms:$("pcr").value,parking:$("pck").value,safeEmail:$("sge").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
 fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(j){b.disabled=false;m.style.color="";if(j&&j.ok){dirty=false;$("dirty").hidden=true;$("dis").hidden=true;setTimeout(function(){if(!dirty)$("sbar").classList.remove("show")},5000);wasOn=$("mon").checked;$("mpin").value="";pv();m.textContent="Saved "+j.label+" UK time. Screens update within about a minute."}else{if(j&&j.needPin){$("mpr").hidden=false;$("mpin").focus()}m.style.color="#f09595";m.textContent=(j&&j.error)||"Sorry, that did not save. Try again."}}).catch(function(){b.disabled=false;m.style.color="#f09595";m.textContent="Sorry, that did not save. Check your connection."})});
 })();</script>
 </body></html>`;
@@ -12215,7 +12232,7 @@ else{b.disabled=false;$("er").textContent=(x.j&&x.j.error)||"Sign in again, then
 // v3.82.0: Pitch and Changing Room allocation. A stand-alone TV screen (never in the rotation), a parents' phone view and a mobile-first page for the
 // minis and juniors fixtures team. Everything lives in one settings-store key ("pitch:data": lists, the draft, the published copy) plus the pitch map
 // image ("pitch:map"). The fixtures team signs in with its own FIXTURES_PIN (or the club PIN); parents and the TV need nothing.
-const PT_PATH = "/pitch-and-changing-room-allocation", PT_KEY = "pitch:data", PT_MAP = "pitch:map", PT_COOKIE = "rfuFix", PT_USE = "pitch:use", PT_HIST = "pitch:hist", PT_MAP_MAX = 2500000, PT_LOGO = "pitch:logo", PT_LOGO_MAX = 300000;
+const PT_PATH = "/pitch-and-changing-room-allocation", PT_KEY = "pitch:data", PT_MAP = "pitch:map", PT_COOKIE = "rfuFix", PT_USE = "pitch:use", PT_HIST = "pitch:hist", PT_MAP_MAX = 2500000, PT_LOGO = "pitch:logo", PT_LOGO_MAX = 300000, PT_SAFE = "pitch:safe", PT_SAFE_MAX = 2500000;
 const PT_CAP = { age: 24, pitch: 24, room: 20, opp: 32, welcome: 120, club: 40 }, PT_ROWS_MAX = 40;
 const PT_DEF_LISTS = () => ({
   ages: ["U7", "U8", "U9", "U10", "U11", "Girls U11", "U12", "U13", "Girls U13", "U14", "U15", "Girls U15", "U16"].map((n, i) => ({ id: "a" + (i + 1), n, on: true })),
@@ -12257,7 +12274,7 @@ function ptCleanRows(rows, lists) {
 function ptClean(raw) {
   const r = raw && typeof raw === "object" ? raw : {}, lists = ptCleanLists(r.lists);
   const pub = r.pub && typeof r.pub === "object" && ptDateOk(r.pub.date) ? { date: ptDateOk(r.pub.date), rows: ptCleanRows(r.pub.rows, lists), at: ptTxt(r.pub.at, 40), rep: ptCleanRep(r.pub.rep) } : null;
-  return { lists, date: ptDateOk(r.date), rows: ptCleanRows(r.rows, lists), pub, mapv: Math.max(0, Math.floor(Number(r.mapv)) || 0), mapt: r.mapt === "png" ? "png" : r.mapt === "jpg" ? "jpg" : "", logov: Math.max(0, Math.floor(Number(r.logov)) || 0), logot: r.logot === "png" ? "png" : r.logot === "jpg" ? "jpg" : "" };
+  return { lists, date: ptDateOk(r.date), rows: ptCleanRows(r.rows, lists), pub, mapv: Math.max(0, Math.floor(Number(r.mapv)) || 0), mapt: r.mapt === "png" ? "png" : r.mapt === "jpg" ? "jpg" : "", logov: Math.max(0, Math.floor(Number(r.logov)) || 0), logot: r.logot === "png" ? "png" : r.logot === "jpg" ? "jpg" : "", safev: Math.max(0, Math.floor(Number(r.safev)) || 0), safet: r.safet === "png" ? "png" : r.safet === "jpg" ? "jpg" : "" };
 }
 // Rules: an age group once per session; a changing room once per session (home and away together); a pitch once at any kick-off time. Morning is before 12:00.
 function ptValidate(rows, lists) {
@@ -12321,7 +12338,7 @@ function ptLocsClean(a) {
 function ptLocsEff(pc) { return pc.locs && pc.locs.length ? pc.locs : (pc.map ? [{ n: "Main ground", d: "", u: pc.map }] : []); }
 function ptPublic(doc, s) {
   const L = doc.lists, nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; };
-  const pc = s.pitch || {}, o = { v: VERSION, club: pc.club || "Ivybridge Rugby Club", welcome: pc.welcome || "", crest: String((TEAMS[0] && TEAMS[0].team) || "11039"), postcode: pc.postcode || "", locs: ptLocsEff(pc).filter(l => l.n && l.u).map(l => ({ n: l.n, d: l.d, u: l.u })), rooms: pc.rooms || "", parking: pc.parking || "", powered: s.features.powered !== false, map: doc.mapv > 0 ? doc.mapv : 0, logo: doc.logov > 0 && doc.logot ? doc.logov : 0, date: "", rows: [], today: ptUkDate() };
+  const pc = s.pitch || {}, o = { v: VERSION, club: pc.club || "Ivybridge Rugby Club", welcome: pc.welcome || "", crest: String((TEAMS[0] && TEAMS[0].team) || "11039"), postcode: pc.postcode || "", locs: ptLocsEff(pc).filter(l => l.n && l.u).map(l => ({ n: l.n, d: l.d, u: l.u })), rooms: pc.rooms || "", parking: pc.parking || "", powered: s.features.powered !== false, map: doc.mapv > 0 ? doc.mapv : 0, logo: doc.logov > 0 && doc.logot ? doc.logov : 0, safe: doc.safev > 0 && doc.safet ? doc.safev : 0, safeEmail: pc.safeEmail || "", date: "", rows: [], today: ptUkDate() };
   if (doc.pub) {
     o.date = doc.pub.date; o.at = doc.pub.at;
     if (doc.pub.rep) o.rows = doc.pub.rep.map(r => ({ age: r.age, pitch: r.pitch, home: r.home, away: r.away, ko: r.ko, opp: { id: r.oppId, n: r.opp } }));
@@ -12408,6 +12425,12 @@ async function pitchRoutes(request, url, label, env) {
     const t = r && r.metadata && r.metadata.t; if (!r || !r.value || (t !== "png" && t !== "jpg")) return new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
     return new Response(r.value, { headers: { "Content-Type": t === "png" ? "image/png" : "image/jpeg", "Cache-Control": url.search ? "public, max-age=31536000, immutable" : "public, max-age=300", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" } });
   }
+  if (path === "/api/pitch/safe" && get) {
+    const kv = kvOf(), doc = await ptLoad(); if (!kv || !doc.safev) return new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+    let r = null; try { r = await kv.getWithMetadata(PT_SAFE, { type: "arrayBuffer" }); } catch (_) { return new Response("Try again", { status: 502, headers: { "Cache-Control": "no-store" } }); }
+    const t = r && r.metadata && r.metadata.t; if (!r || !r.value || (t !== "png" && t !== "jpg")) return new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+    return new Response(r.value, { headers: { "Content-Type": t === "png" ? "image/png" : "image/jpeg", "Cache-Control": url.search ? "public, max-age=31536000, immutable" : "public, max-age=300", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" } });
+  }
   if (path === "/api/pitch/logo" && get) {
     const kv = kvOf(), doc = await ptLoad(); if (!kv || !doc.logov) return new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
     let r = null; try { r = await kv.getWithMetadata(PT_LOGO, { type: "arrayBuffer" }); } catch (_) { return new Response("Try again", { status: 502, headers: { "Cache-Control": "no-store" } }); }
@@ -12434,7 +12457,7 @@ async function pitchRoutes(request, url, label, env) {
     }
     return pinPage(label, "Enter the fixtures team PIN to set the pitch and changing room allocations.", cleanNext(url.searchParams.get("next") || ""), 200, act, H2);
   }
-  const needs = path === PT_PATH + "/manage" || path === "/api/pitch/admin" || path === "/api/pitch/map" || path === "/api/pitch/logo" || path === "/api/pitch/usage" || path === "/api/pitch/status" || path === "/api/pitch/season";
+  const needs = path === PT_PATH + "/manage" || path === "/api/pitch/admin" || path === "/api/pitch/map" || path === "/api/pitch/logo" || path === "/api/pitch/safe" || path === "/api/pitch/usage" || path === "/api/pitch/status" || path === "/api/pitch/season";
   if (!needs) return null;
   if (!(await ptAuthed(request, env, label))) {
     if (get && path === PT_PATH + "/manage") return new Response(null, { status: 303, headers: { "Location": PT_PATH + "/unlock?next=" + encodeURIComponent(PT_PATH + "/manage"), "Cache-Control": "no-store" } });
@@ -12471,6 +12494,19 @@ async function pitchRoutes(request, url, label, env) {
     const doc = await ptLoad(); doc.mapv = Date.now() % 100000000000; doc.mapt = t;
     try { await kv.put(PT_MAP, b, { metadata: { t } }); } catch (_) { return J({ ok: false, error: "Could not save the picture. Try again." }, 502); }
     await ptSave(doc); return J({ ok: true, v: doc.mapv });
+  }
+  if (path === "/api/pitch/safe") {
+    const purge = async () => { if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} } };
+    if (request.method === "DELETE") { const d0 = await ptLoad(); try { await kv.delete(PT_SAFE); } catch (_) { /* gone anyway */ } d0.safev = 0; d0.safet = ""; await ptSave(d0); await purge(); return J({ ok: true, v: 0 }); }
+    if (request.method !== "POST") return J({ ok: false }, 405);
+    const b = new Uint8Array(await request.arrayBuffer());
+    if (b.length < 100) return J({ ok: false, error: "That is not a usable image." }, 400);
+    if (b.length > PT_SAFE_MAX) return J({ ok: false, error: "That image is too big after resizing." }, 413);
+    const t = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? "png" : b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? "jpg" : "";
+    if (!t) return J({ ok: false, error: "Use a PNG or JPG picture." }, 400);
+    const d1 = await ptLoad(); d1.safev = Date.now() % 100000000000; d1.safet = t;
+    try { await kv.put(PT_SAFE, b, { metadata: { t } }); } catch (_) { return J({ ok: false, error: "Could not save the picture. Try again." }, 502); }
+    await ptSave(d1); await purge(); return J({ ok: true, v: d1.safev });
   }
   if (path === "/api/pitch/logo") {
     const purge = async () => { if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} } };
@@ -12701,14 +12737,15 @@ var ages=rows.map(function(r){return r.age});if(ages.indexOf(SA)<0)SA=ages[0];
 h+='<div class="chips">';ages.forEach(function(a){h+='<button type="button" data-a="'+E(a)+'"'+(a===SA?' class="on"':"")+'>'+E(a)+'</button>'});h+='</div>';
 var r=rows.filter(function(x){return x.age===SA})[0];
 if(r){var rm=roomTxt(r);h+='<div class="card"><h2>'+E(r.age)+'</h2>'+(r.opp&&r.opp.n?'<div class="fxr">'+cr(D.crest,D.club)+'<u>v</u>'+cr(r.opp.id,r.opp.n)+'<b>'+E(r.opp.n)+'</b></div>':"")+'<div class="kv"><div><small>PITCH</small><b>'+E(r.pitch)+'</b></div><div><small>KICK-OFF</small><b>'+E(r.ko)+'</b></div><div><small>'+E((D.club||"Home").replace(/ (rugby|rfc|rufc).*$/i,"").toUpperCase())+' CHANGING ROOM</small><b>'+(rm.h?E(rm.h):"&ndash;")+'</b></div><div><small>'+(r.opp&&r.opp.n?E(r.opp.n.toUpperCase())+' CHANGING ROOM':"AWAY CHANGING ROOM")+'</small><b>'+(rm.a?E(rm.a):"&ndash;")+'</b></div></div>'+(D.map?'<button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button>':"")+'</div>'}
+if(D.safe||D.safeEmail)h+='<div class="card"><small class="lb2">SAFEGUARDING</small>'+(D.safe?'<button type="button" class="mp" id="sg"><img alt="Safeguarding information" src="/api/pitch/safe?v='+D.safe+'"><span>Tap to open and zoom</span></button>':"")+(D.safeEmail?'<div style="margin-top:'+(D.safe?"12":"0")+'px;font-size:15px">Concerned about something? <a href="mailto:'+E(D.safeEmail)+'" style="color:#ffd166;font-weight:700;word-break:break-all">'+E(D.safeEmail)+'</a></div>':"")+'</div>';
 h+='<div class="lb">ALL GAMES</div>';rows.forEach(function(x){h+='<button type="button" class="gm" data-a="'+E(x.age)+'"><span class="x"><span style="display:block;color:#f2f6f4"><b style="min-width:0">'+E(x.age)+'</b>'+(x.opp&&x.opp.n?" &middot; "+E((D.club||"Home").replace(/ (rugby|rfc|rufc|football).*$/i,""))+" v "+E(x.opp.n):"")+'</span><span style="display:block;margin-top:2px">'+(x.pitch?E(x.pitch)+" &middot; ":"")+'<span style="color:#ffd166;font-weight:700">'+E(x.ko)+'</span></span></span></button>'});
 h+=info(false);$("app").innerHTML=h;wire($("app"))}
-$("app").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;if(t.id==="mp"){openMap();return}if(t.getAttribute("data-s")){SS=t.getAttribute("data-s");box();return}if(t.getAttribute("data-a")){SA=t.getAttribute("data-a");box();window.scrollTo(0,0)}});
+$("app").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;if(t.id==="mp"){openMap("/api/pitch/map?v="+D.map);return}if(t.id==="sg"){openMap("/api/pitch/safe?v="+D.safe);return}if(t.getAttribute("data-s")){SS=t.getAttribute("data-s");box();return}if(t.getAttribute("data-a")){SA=t.getAttribute("data-a");box();window.scrollTo(0,0)}});
 var M={s:1,x:0,y:0,min:1,w:0,h:0},P={},pd=0,pm0=null,lastTap=0;
 function app(){var i=$("mi");i.style.transform="translate("+M.x+"px,"+M.y+"px) scale("+M.s+")"}
 function clamp(){var vw=innerWidth,vh=innerHeight,w=M.w*M.s,h=M.h*M.s;M.x=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,M.x));M.y=h<=vh?(vh-h)/2:Math.min(0,Math.max(vh-h,M.y))}
 function zoom(f,cx,cy){var ns=Math.min(8,Math.max(M.min,M.s*f));f=ns/M.s;M.x=cx-(cx-M.x)*f;M.y=cy-(cy-M.y)*f;M.s=ns;clamp();app()}
-function openMap(){var i=$("mi");i.onload=function(){M.w=i.naturalWidth;M.h=i.naturalHeight;i.style.width=M.w+"px";i.style.height=M.h+"px";M.min=Math.min(innerWidth/M.w,innerHeight/M.h);M.s=M.min;M.x=0;M.y=0;clamp();app()};i.src="/api/pitch/map?v="+D.map;$("mv").style.display="block";$("mb").style.display="flex";document.body.style.overflow="hidden"}
+function openMap(src){var i=$("mi");i.onload=function(){M.w=i.naturalWidth;M.h=i.naturalHeight;i.style.width=M.w+"px";i.style.height=M.h+"px";M.min=Math.min(innerWidth/M.w,innerHeight/M.h);M.s=M.min;M.x=0;M.y=0;clamp();app()};i.src=src;$("mv").style.display="block";$("mb").style.display="flex";document.body.style.overflow="hidden"}
 function closeMap(){$("mv").style.display="none";$("mb").style.display="none";document.body.style.overflow=""}
 $("cl").onclick=closeMap;$("zi").onclick=function(){zoom(1.5,innerWidth/2,innerHeight/2)};$("zo").onclick=function(){zoom(1/1.5,innerWidth/2,innerHeight/2)};
 var mv=$("mv");

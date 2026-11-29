@@ -84,6 +84,10 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
   const a1=await sv([{n:'Main ground',d:'Clubhouse',u:'50.3900, -3.9100'},{n:'Rutt pitches',d:'',u:'https://maps.app.goo.gl/abc123'},{n:'No link',d:'x',u:''},{n:'Bad',d:'',u:'https://evil.example/maps/x'},{n:'<b>Ok</b>',d:'',u:'https://www.google.com/maps/place/x'},{n:'Bad2',d:'',u:'javascript:alert(1)'},{n:'Sixth',d:'',u:'https://maps.app.goo.gl/six'}]);
   c('ground locations: only named places with a valid Google link are shown, at most five are kept',Array.isArray(a1)&&a1.length===3&&a1[0].n==='Main ground'&&a1[0].u==='50.3900,-3.9100'&&a1[1].u==='https://maps.app.goo.gl/abc123'&&a1[2].n.indexOf('<')<0)
   c('an empty locations list shows nothing',(await sv([])).length===0)}
+ {clock+=2000;const se=async e=>{await rq('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Cookie:club},body:JSON.stringify({pitch:{club:'Test Rugby Club',welcome:'',postcode:'PL21 0LR',safeEmail:e}})});return (await rq('/api/pitch?g='+Math.random()).then(x=>x.json())).safeEmail};
+  c('safeguarding email: a valid address is kept',(await se('safeguarding@club.co.uk'))==='safeguarding@club.co.uk');
+  c('safeguarding email: anything that is not one address is dropped',(await se('a@b.co,c@d.co'))===''&&(await se('x" onclick="y@z.com'))===''&&(await se('javascript:alert(1)'))===''&&(await se('no-at-sign'))==='')
+  c('safeguarding email: can be cleared',(await se(''))==='')}
  {clock+=2000;const big='x'.repeat(700),s2=await rq('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Cookie:club},body:JSON.stringify({pitch:{club:'Test Rugby Club',welcome:'',postcode:'pl21 0lr',rooms:'**Hello**\r\n\r\n\r\n\r\n- Rooms <b>downstairs  \n'+big,parking:'Line one\nLine two'}})}).then(x=>x.json());
   const pb2=await rq('/api/pitch?m=1').then(x=>x.json());
   c('general and parking messages and postcode are in the public data',s2.ok&&typeof pb2.rooms==='string'&&pb2.rooms.indexOf('<')<0&&pb2.rooms.indexOf('\n\n\n')<0&&pb2.rooms.length<=1000&&pb2.rooms.startsWith('**Hello**\n\n- Rooms')&&pb2.parking==='Line one\nLine two'&&pb2.postcode==='PL21 0LR')}
