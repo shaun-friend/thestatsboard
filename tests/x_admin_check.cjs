@@ -13,6 +13,9 @@ c('menu opens System settings only',await p.isVisible('#s-system')&&!(await p.is
 c('system settings has separate cards',JSON.stringify(await p.$$eval('#s-system .og',a=>a.map(e=>e.id)))===JSON.stringify(['og-pitch','og-signin','og-mc','og-bf','og-cnt','og-th']));
 c('save bar hidden at first',!(await p.isVisible('#sbar')));
 c('menu order',JSON.stringify(await p.$$eval('.adn a[data-s]',a=>a.map(x=>x.dataset.s)))===JSON.stringify(['home','teams','paired','pitch','notices','tv','status','data','system']));
+c('system settings: only the Pitch allocation group is on screen at first',await p.isVisible('#og-pitch')&&!(await p.isVisible('#og-signin'))&&!(await p.isVisible('#og-mc'))&&!(await p.isVisible('#og-th')));
+await p.click('#sgb button[data-g="mc"]');await p.waitForTimeout(200);
+c('system settings: choosing Match Centre swaps the group and the hash',await p.isVisible('#og-mc')&&!(await p.isVisible('#og-pitch'))&&(await p.getAttribute('#sgb button[data-g="mc"]','aria-selected'))==='true'&&/#system\/mc/.test(await p.evaluate(()=>location.hash)));
 await p.click('#fa+span');await p.waitForTimeout(100);
 c('unsaved marker after a change',await p.isVisible('#sbar')&&await p.isVisible('#dirty')&&await p.isVisible('#dis'));
 await p.screenshot({path:__dirname+'/x_admin_desktop.png'});

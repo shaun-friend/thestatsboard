@@ -25,6 +25,15 @@ c('tabs: Messages tab shows both messages',(await p.isVisible('#pcr'))&&(await p
 await p.click('#og-pitch .ptb button[data-t="club"]');
 c('tabs: Club tab shows name, welcome and logo',(await p.isVisible('#pcn'))&&(await p.isVisible('#pcw'))&&(await p.$eval('#lgf',e=>!!e)));
 await p.click('#og-pitch .ptb button[data-t="pictures"]');
+c('groups: only the chosen group is on screen',(await p.isVisible('#og-pitch'))&&!(await p.isVisible('#og-signin'))&&!(await p.isVisible('#og-mc'))&&!(await p.isVisible('#og-cnt'))&&!(await p.isVisible('#og-bf'))&&!(await p.isVisible('#og-th')));
+await p.click('#sgb button[data-g="th"]');await p.waitForTimeout(200);
+c('groups: Seasonal theme replaces Pitch allocation',(await p.isVisible('#og-th'))&&!(await p.isVisible('#og-pitch')));
+await p.goto(O+'/admin#system/pitch/pictures');await p.waitForTimeout(600);
+c('groups: a direct link opens that group and tab',(await p.isVisible('#sge'))&&!(await p.isVisible('#og-th')));
+await p.setViewportSize({width:390,height:800});await p.waitForTimeout(300);
+c('groups: on a phone the row scrolls sideways with a fade, not wrapping',await p.$eval('#sgb',e=>e.scrollWidth>e.clientWidth&&e.classList.contains('mf')&&getComputedStyle(e).flexWrap==='nowrap'));
+await p.setViewportSize({width:1200,height:900});await p.waitForTimeout(300);
+c('groups: on a wide screen the row does not scroll',await p.$eval('#sgb',e=>e.scrollWidth<=e.clientWidth+2));
 await p.setInputFiles('#pmapf','/tmp/sg.png');await p.waitForTimeout(1500);
 c('map upload says saved and shows a preview',/Map saved/.test(await p.textContent('#pmapm'))&&!(await p.$eval('#pmapim',e=>e.hidden)));
 c('map upload does not light the unsaved bar',!(await p.isVisible('#sbar')));

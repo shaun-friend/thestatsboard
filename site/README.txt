@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.86.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.3_settingsgroups.zip | v3.86.2
 v3.86.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.2_settingstabs.zip | v3.86.1
 v3.86.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.1_pitchsettings.zip | v3.86.0
 v3.86.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.0_safeguarding.zip | v3.85.4
@@ -468,6 +469,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.86.3 - System settings one group at a time
+- Changed: System settings now shows one group at a time. The On this page links are replaced by a row of group buttons (Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts and reporting, Seasonal theme); only the chosen group is on screen. Pitch allocation opens first.
+- On a wide screen the buttons wrap onto a second row; on a phone the row scrolls sideways with a fade at the edge and the chosen button scrolls into view. The Pitch allocation tabs get the same fade.
+- Links still work and open the right group (and tab): #system/mc, #system/pitch/ground, and the old #screens, #privacy and #access addresses. One Save and the Unsaved changes marker cover every group.
+- Docs: Admin guide, Releases and versions
 
 v3.86.2 - Pitch allocation settings in tabs
 - Changed: the Pitch allocation settings card in System settings is split into four tabs so it is no longer one long list: Club (name, welcome line, logo), Pictures (pitch map, safeguarding image and email), Ground (postcode, locations) and Messages (general message, parking message).
