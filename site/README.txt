@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.86.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.1_pitchsettings.zip | v3.86.0
 v3.86.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.0_safeguarding.zip | v3.85.4
 v3.85.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.4_addstep.zip | v3.85.3
 v3.85.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.3_logofix.zip | v3.85.2
@@ -466,6 +467,16 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.86.1 - Pitch allocation settings in one group
+- Changed: System settings now has one "Pitch allocation settings" card holding everything the allocation screens use: club name, welcome line, club logo, pitch map, safeguarding image and email, ground postcode, locations, general message and parking message. It replaces the separate Club and Ground cards (old #system/club and #system/ground links still open it).
+- New: the pitch map can be uploaded, replaced or removed here (it is still on the fixtures page under Setup too).
+- Fixed: choosing the logo, map or safeguarding image wrongly showed "Unsaved changes" even though the picture had already saved.
+- Fixed: pressing Save on System settings now refreshes the public phone and TV data at once (the email, postcode and messages no longer wait for the cache).
+- Changed, phone view: the pitch map is now its own Pitch map card (under the team's pitch details, above Safeguarding), instead of sitting inside the team card.
+- Fixed, phone view: the page checks for changes quietly and only redraws when the allocations actually changed, and keeps its scroll position (it used to redraw itself every minute).
+- Fixed, TV hold screen: the Welcome to the club heading and the Pitch and changing room allocations line were shown at 16px because the text fitting reset their size. They now show at about 62px and 42px.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.86.0 - Safeguarding image on the parents' phone view
 - New: Admin > System settings > Ground > Safeguarding image. Upload a PNG or JPG (made smaller automatically, saved straight away) or remove it.

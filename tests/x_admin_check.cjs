@@ -10,7 +10,7 @@ c('desktop opens on Overview',await p.isVisible('#s-home')&&!(await p.isVisible(
 c('overview shows visitors and screens',(await p.textContent('#ovp'))==='30'&&(await p.textContent('#ovs'))==='5');
 await p.click('.adn a[data-s="system"]');await p.waitForTimeout(200);
 c('menu opens System settings only',await p.isVisible('#s-system')&&!(await p.isVisible('#s-home'))&&(await p.getAttribute('.adn a[data-s="system"]','class')).includes('on'));
-c('system settings has separate cards',JSON.stringify(await p.$$eval('#s-system .og',a=>a.map(e=>e.id)))===JSON.stringify(['og-club','og-ground','og-signin','og-mc','og-bf','og-cnt','og-th']));
+c('system settings has separate cards',JSON.stringify(await p.$$eval('#s-system .og',a=>a.map(e=>e.id)))===JSON.stringify(['og-pitch','og-signin','og-mc','og-bf','og-cnt','og-th']));
 c('save bar hidden at first',!(await p.isVisible('#sbar')));
 c('menu order',JSON.stringify(await p.$$eval('.adn a[data-s]',a=>a.map(x=>x.dataset.s)))===JSON.stringify(['home','teams','paired','pitch','notices','tv','status','data','system']));
 await p.click('#fa+span');await p.waitForTimeout(100);
@@ -18,7 +18,7 @@ c('unsaved marker after a change',await p.isVisible('#sbar')&&await p.isVisible(
 await p.screenshot({path:__dirname+'/x_admin_desktop.png'});
 // every setting id still exists exactly once
 for(const id of ['hon','ht','hu','ton','tt','tu','fa','fw','fc','fp','fo','fb','fv','fs','pcn','pcw','pcp','lcl','lca','pcr','pck','mon','mpun','mex','mpin','as','am']){c('id '+id,(await p.$$('#'+id)).length===1)}
-c('sections hold the right controls',await p.$('#og-mc #fa')&&await p.$('#s-data #fb')&&await p.$('#og-cnt #fv')&&await p.$('#s-status #mon')&&await p.$('#s-notices #ht')&&await p.$('#og-signin input[name="sd"]')&&await p.$('#og-club #pcn')&&await p.$('#og-ground #pcp')&&await p.$('#og-ground #pck'));
+c('sections hold the right controls',await p.$('#og-mc #fa')&&await p.$('#s-data #fb')&&await p.$('#og-cnt #fv')&&await p.$('#s-status #mon')&&await p.$('#s-notices #ht')&&await p.$('#og-signin input[name="sd"]')&&await p.$('#og-pitch #pcn')&&await p.$('#og-pitch #pcp')&&await p.$('#og-pitch #pck'));
 c('tools links present',(await p.$$eval('.adn a',a=>a.map(x=>x.getAttribute('href')))).filter(h=>['/usage','/docs','/matchday','/?view=teams'].includes(h)).length===4&&!(await p.$$eval('.adn a',a=>a.some(x=>x.getAttribute('href')==='/release-notes'))));
 await p.close();
 // phone
@@ -36,9 +36,9 @@ await p.screenshot({path:__dirname+'/x_admin_phone.png'});
 await p.close();
 ({p,errs}=await open(390,844,'#data'));
 c('deep link opens the section',await p.isVisible('#s-data')&&await p.isVisible('#fb'));
-await p.close();({p,errs}=await open(1280,900,'#system/ground'));c('group link opens System settings at that card',await p.isVisible('#s-system')&&await p.isVisible('#og-ground #pcp'));
+await p.close();({p,errs}=await open(1280,900,'#system/pitch'));c('group link opens System settings at that card',await p.isVisible('#s-system')&&await p.isVisible('#og-pitch #pcp'));
 await p.close();({p,errs}=await open(1280,900,'#privacy'));c('old #privacy address opens the Counts card',await p.isVisible('#s-system')&&await p.isVisible('#og-cnt #fv'));
-await p.close();({p,errs}=await open(1280,900,'#system/ground'));
+await p.close();({p,errs}=await open(1280,900,'#system/pitch'));
 await p.fill('#pcr','**Hi** there'+String.fromCharCode(10)+'- one');
 c('admin: message preview formats and counts',/<b>Hi<\/b>/.test(await p.innerHTML('#pcv'))&&/<li>one<\/li>/.test(await p.innerHTML('#pcv'))&&/of 1,000/.test(await p.textContent('#pcrc'))&&await p.isVisible('#sbar'));
 await p.fill('#pck','');await p.click('button[data-fb="b"][data-t="pck"]');await p.click('button[data-fb="u"][data-t="pcr"]');
