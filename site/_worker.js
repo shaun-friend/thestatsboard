@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.85.3 29-Nov-2026 Fix: an uploaded club logo has its white background removed and margins trimmed.
 //   v3.85.2 29-Nov-2026 Admin Pitch allocation page redesigned: fixtures button first, collapsed TV/phone addresses, Is it ready? checklist.
 //   v3.85.1 29-Nov-2026 Fix: a 0-0 draw in the RFU results list is now counted as played once its day has gone (it was treated as an unplayed placeholder).
 //   v3.85.0 29-Nov-2026 Pitch allocation: uploaded club logo in a dark pill on the TV header and the parents phone view (System settings, Club).
@@ -448,7 +449,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.85.2";
+const VERSION = "v3.85.3";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -497,6 +498,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.85.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.3_logofix.zip | v3.85.2
 v3.85.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.2_pitchadmin.zip | v3.85.1
 v3.85.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.1_zerodraw.zip | v3.85.0
 v3.85.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.0_clublogo.zip | v3.84.7
@@ -917,6 +919,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.85.3 - Uploaded club logo: white background removed
+- Reported (29-Nov-2026): a logo uploaded with a white background showed as white blocks inside the dark pill.
+- Fixed: when a logo is chosen, white or near-white background connected to its edges is made transparent and the empty margins are trimmed, then it is saved as a PNG. White inside the crest is kept.
+- Note: a logo that was already uploaded needs to be uploaded again to be cleaned.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.85.2 - Admin Pitch allocation page redesigned
 - Changed: Admin > Pitch allocation now leads with two status tiles (today, next up), then an Addresses card with a big "Open the fixtures page" button, Copy address and Send instructions on WhatsApp.
@@ -3971,6 +3979,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.85.3", "Fixed: a club logo uploaded with a white background no longer shows white blocks in the dark pill. Upload it again to clean it."],
       ["v3.85.2", "Admin Pitch allocation is clearer: a big Open the fixtures page button, TV and phone addresses tucked away, and an Is it ready? checklist."],
       ["v3.85.1", "Fixed: a 0-0 draw now shows as the last result instead of Result awaited. A 0-0 from the RFU results list is accepted once the game day has passed."],
       ["v3.85.0", "New Club logo setting in System settings. The Pitch and Changing Room TV header and the parents phone view show it in a dark pill, and show nothing there if no logo is uploaded. Fixtures still use the RFU crest."],
@@ -5190,7 +5199,7 @@ ${sw("fm", s.features.contact, "Message form for visitors", "Adds a Message the 
 <div class="og" id="og-club"><div class="oh"><b>Club</b><small>Used on the parents' phone view for the Pitch and Changing Room allocation. <a href="#pitch" style="color:#7fd89a">Pitch allocation</a> needs these.</small></div><div class="ob">
 <div class="nb"><div class="nh"><div><b>Club name</b><small>Shown on the parents' phone view as: Welcome to this name.</small></div></div><input class="in" id="pcn" maxlength="40" autocomplete="off" value="${ea(s.pitch.club)}"></div>
 <div class="nb"><div class="nh"><div><b>Welcome line</b><small>Optional extra line under the welcome heading on the phone view.</small></div></div><input class="in" id="pcw" maxlength="120" autocomplete="off" placeholder="e.g. Please keep the touchlines clear" value="${ea(s.pitch.welcome)}"></div>
-<div class="nb"><div class="nh"><div><b>Club logo</b><small>Shown in a dark pill in the header of the Pitch and Changing Room TV screen and at the top of the parents' phone view. If no logo is uploaded, nothing is shown there. The fixtures keep using the RFU club crest. A PNG with a transparent background looks best. A logo is saved as soon as you choose it, so you do not need to press Save.</small></div></div><div class="lgw"><span class="lgp" id="lgpv" hidden><img id="lgim" alt="Club logo"></span><small id="lgnone">No logo uploaded.</small></div><div class="fbr" style="margin:0"><label class="lgb">Upload logo<input type="file" id="lgf" accept="image/png,image/jpeg" hidden></label><button type="button" class="lgb" id="lgr" hidden>Remove logo</button></div><small id="lgm" style="display:block;margin-top:8px"></small></div>
+<div class="nb"><div class="nh"><div><b>Club logo</b><small>Shown in a dark pill in the header of the Pitch and Changing Room TV screen and at the top of the parents' phone view. If no logo is uploaded, nothing is shown there. The fixtures keep using the RFU club crest. White backgrounds and empty margins are removed automatically. A logo is saved as soon as you choose it, so you do not need to press Save.</small></div></div><div class="lgw"><span class="lgp" id="lgpv" hidden><img id="lgim" alt="Club logo"></span><small id="lgnone">No logo uploaded.</small></div><div class="fbr" style="margin:0"><label class="lgb">Upload logo<input type="file" id="lgf" accept="image/png,image/jpeg" hidden></label><button type="button" class="lgb" id="lgr" hidden>Remove logo</button></div><small id="lgm" style="display:block;margin-top:8px"></small></div>
 </div></div>
 <div class="og" id="og-ground"><div class="oh"><b>Ground</b><small>Used on the parents' phone view: the weather, the places to find us (each with a Google Maps link) and the general and parking messages. The postcode is used for the weather. <a href="#pitch" style="color:#7fd89a">Pitch allocation</a> needs these.</small></div><div class="ob">
 <div class="nb"><div class="nh"><div><b>Ground postcode</b><small>Used for the weather and the Directions button on the phone view before the day (Directions are hidden on the day itself).</small></div></div><input class="in" id="pcp" maxlength="10" autocomplete="off" placeholder="e.g. PL21 0XX" value="${ea(s.pitch.postcode)}"></div>
@@ -5437,9 +5446,15 @@ $("lcl").addEventListener("input",lref);
 $("lca").addEventListener("click",function(){if($("lcl").children.length<5){$("lcl").appendChild(lrow({}));lref();md()}});
 $("lcl").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-lm]");if(!b)return;var r=b.closest(".lcr"),k=b.getAttribute("data-lm");if(k==="rm")r.remove();else if(k==="up"&&r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);else if(k==="dn"&&r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);lref();md()});
 function lgSet(v){var p=$("lgpv"),i=$("lgim");if(v){i.src="/api/pitch/logo?v="+v;p.hidden=false;$("lgnone").hidden=true;$("lgr").hidden=false}else{p.hidden=true;i.removeAttribute("src");$("lgnone").hidden=false;$("lgr").hidden=true}}
-function lgDo(f){var m=$("lgm");m.textContent="Resizing...";var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,480/im.naturalWidth,240/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+function lgClean(c){var w=c.width,h=c.height,g=c.getContext("2d"),id=g.getImageData(0,0,w,h),d=id.data,st=[],x,y,i;
+function bg(p){var o=p*4;return d[o+3]<8||(d[o]>228&&d[o+1]>228&&d[o+2]>228)}
+for(x=0;x<w;x++){st.push(x);st.push((h-1)*w+x)}for(y=0;y<h;y++){st.push(y*w);st.push(y*w+w-1)}
+while(st.length){i=st.pop();if(d[i*4+3]===0||!bg(i))continue;d[i*4+3]=0;x=i%w;y=(i-x)/w;if(x>0)st.push(i-1);if(x<w-1)st.push(i+1);if(y>0)st.push(i-w);if(y<h-1)st.push(i+w)}
+var x0=w,y0=h,x1=-1,y1=-1;for(y=0;y<h;y++)for(x=0;x<w;x++){if(d[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+if(x1<0)return c;g.putImageData(id,0,0);var n=document.createElement("canvas");n.width=x1-x0+1;n.height=y1-y0+1;n.getContext("2d").drawImage(c,x0,y0,n.width,n.height,0,0,n.width,n.height);return n}
+function lgDo(f){var m=$("lgm");m.textContent="Resizing...";var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,480/im.naturalWidth,240/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c=lgClean(c);w=c.width;h=c.height;
 function send(bl){if(!bl){m.textContent="Could not read that picture.";return}fetch("/api/pitch/logo",{method:"POST",headers:{"Content-Type":bl.type},body:bl}).then(function(r){return r.json()}).then(function(j){if(j.ok){lgSet(j.v);m.textContent="Logo saved. Screens and phones pick it up within 2 minutes."}else m.textContent=j.error||"Could not save the logo."}).catch(function(){m.textContent="Could not save. Check your connection."})}
-c.toBlob(function(b){if(b&&b.size>280000){var c2=document.createElement("canvas");c2.width=Math.round(w*0.6);c2.height=Math.round(h*0.6);c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c2.toBlob(send,"image/png")}else send(b)},f.type==="image/png"?"image/png":"image/jpeg",0.9)};im.onerror=function(){m.textContent="That is not a picture I can read."};im.src=u}
+c.toBlob(function(b){if(b&&b.size>280000){var c2=document.createElement("canvas");c2.width=Math.round(w*0.6);c2.height=Math.round(h*0.6);c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c2.toBlob(send,"image/png")}else send(b)},"image/png")};im.onerror=function(){m.textContent="That is not a picture I can read."};im.src=u}
 $("lgf").addEventListener("change",function(e){e.stopPropagation();var f=this.files&&this.files[0];if(f)lgDo(f);this.value=""});
 $("lgr").addEventListener("click",function(){fetch("/api/pitch/logo",{method:"DELETE"}).then(function(){lgSet(0);$("lgm").textContent="Logo removed."})});
 fetch("/api/pitch",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){lgSet(j&&j.logo?j.logo:0)}).catch(function(){});
