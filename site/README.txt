@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.86.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.2_settingstabs.zip | v3.86.1
 v3.86.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.1_pitchsettings.zip | v3.86.0
 v3.86.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.0_safeguarding.zip | v3.85.4
 v3.85.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.4_addstep.zip | v3.85.3
@@ -467,6 +468,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.86.2 - Pitch allocation settings in tabs
+- Changed: the Pitch allocation settings card in System settings is split into four tabs so it is no longer one long list: Club (name, welcome line, logo), Pictures (pitch map, safeguarding image and email), Ground (postcode, locations) and Messages (general message, parking message).
+- Links from the Pitch allocation checklist open the right tab (#system/pitch/club, /pictures, /ground, /messages). One Save still saves every tab together, and the Unsaved changes marker covers all of them.
+- Docs: Admin guide, Releases and versions
 
 v3.86.1 - Pitch allocation settings in one group
 - Changed: System settings now has one "Pitch allocation settings" card holding everything the allocation screens use: club name, welcome line, club logo, pitch map, safeguarding image and email, ground postcode, locations, general message and parking message. It replaces the separate Club and Ground cards (old #system/club and #system/ground links still open it).

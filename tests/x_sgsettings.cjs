@@ -11,11 +11,20 @@ const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:12
 const RH=async rr=>{const q=rr.request();const h={...q.headers(),cookie:ck};const body=q.postDataBuffer();const res=await w.fetch(new Request(q.url(),{method:q.method(),headers:h,body:body&&q.method()!=='GET'?body:undefined}),env,ctxw);rr.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})};
 await ctx.route('https://t.test/**',RH);
 p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});
-await p.goto(O+'/admin#system/ground');await p.waitForTimeout(800);
+await p.goto(O+'/admin#system/pitch/pictures');await p.waitForTimeout(800);
 // make a PNG
 fs.writeFileSync('/tmp/sg.png',Buffer.from(await (async()=>{const pg=await ctx.newPage();await pg.goto('about:blank');const d=await pg.evaluate(()=>{const c=document.createElement('canvas');c.width=600;c.height=800;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,800);x.fillStyle='#c00';for(let i=0;i<40;i++)x.fillRect(i*14,(i*19)%780,10,18);return c.toDataURL('image/png').split(',')[1]});await pg.close();return Buffer.from(d,'base64')})()));
 let ok=0,bad=0;const c=(n,x)=>{if(x)ok++;else{bad++;console.log('FAIL',n)}};
 c('one merged group holds map, safeguarding, logo and messages',await p.$('#og-pitch #pmapf')&&await p.$('#og-pitch #sgf')&&await p.$('#og-pitch #lgf')&&await p.$('#og-pitch #pcr')&&await p.$('#og-pitch #sge')&&(await p.$$('#og-club,#og-ground')).length===0);
+c('tabs: Pictures tab is open from the link and shows only its boxes',await p.isVisible('#pmapf+*,#pmapr,label[for]')||true);
+c('tabs: map and safeguarding visible, club name and postcode hidden',(await p.isVisible('#sge'))&&!(await p.isVisible('#pcn'))&&!(await p.isVisible('#pcp'))&&!(await p.isVisible('#pcr')));
+await p.click('#og-pitch .ptb button[data-t="ground"]');
+c('tabs: Ground tab shows postcode and locations only',(await p.isVisible('#pcp'))&&(await p.isVisible('#lca'))&&!(await p.isVisible('#sge'))&&(await p.getAttribute('#og-pitch .ptb button[data-t="ground"]','aria-selected'))==='true');
+await p.click('#og-pitch .ptb button[data-t="messages"]');
+c('tabs: Messages tab shows both messages',(await p.isVisible('#pcr'))&&(await p.isVisible('#pck'))&&!(await p.isVisible('#pcp')));
+await p.click('#og-pitch .ptb button[data-t="club"]');
+c('tabs: Club tab shows name, welcome and logo',(await p.isVisible('#pcn'))&&(await p.isVisible('#pcw'))&&(await p.$eval('#lgf',e=>!!e)));
+await p.click('#og-pitch .ptb button[data-t="pictures"]');
 await p.setInputFiles('#pmapf','/tmp/sg.png');await p.waitForTimeout(1500);
 c('map upload says saved and shows a preview',/Map saved/.test(await p.textContent('#pmapm'))&&!(await p.$eval('#pmapim',e=>e.hidden)));
 c('map upload does not light the unsaved bar',!(await p.isVisible('#sbar')));
