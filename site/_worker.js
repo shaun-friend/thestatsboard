@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.84.0 29-Nov-2026 Admin: new System settings page grouping the club-wide settings; pages that need a setting link to it.
 //   v3.83.13 28-Nov-2026 Pitch allocation: Save now button (no autosave), new holding page for phones (next day, weather, pitch map, changing room note, Directions before the day).
 //   v3.83.12 28-Nov-2026 Pitch allocation: public list cached at the edge for 2 minutes (was 15).
 //   v3.83.11 28-Nov-2026 Pitch allocation: an hour between games on a pitch, entries collapsed with Edit, New date button and calendar of all days.
@@ -437,8 +438,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.83.13";
-const BUILD_DATE = "28-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.84.0";
+const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -486,6 +487,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.84.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.0_system_settings.zip | v3.83.13
 v3.83.13 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.13_save_now.zip | v3.83.12
 v3.83.12 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.12_cache_2min.zip | v3.83.11
 v3.83.11 | 28-Nov-2026 | RFU_Club_Dashboard_v3.83.11_pitch_hour.zip | v3.83.10
@@ -895,6 +897,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.84.0 - Admin: System settings
+- Owner request (29-Nov-2026): put the club-wide settings in one place, clearly sectioned, with notes and links wherever a feature depends on them.
+- New, Admin: System settings (under Settings and help). Separate cards: Club (name, welcome line), Ground (postcode, changing room note, parking note), Sign-in (how long a PIN sign-in lasts), Match Centre (layout, Win Predictor, walkover colours, around the league strip), TV banner and footer, Counts and reporting, Seasonal theme. A jump bar at the top goes to each card. One Save at the bottom saves the whole page, as before.
+- Moved: the settings above came from Screen settings, Privacy and counts, Club PIN and access and Pitch allocation. Those four menu entries are gone (Screen settings, Privacy and counts and Club PIN and access); the old addresses /admin#screens, #privacy and #access open the matching card. Nothing about how settings are saved or read has changed.
+- New notes: Admin, Pitch allocation says which settings it needs and warns when the ground postcode is not set; the Usage page and the Win Predictor test page link to the matching card.
+- Not moved: Site notices, TV rotation, Paired screens, Our teams, Data sources and Site status stay where they are.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.83.13 - Pitch allocation: Save now and a fuller phone holding page
 - Owner request (28-Nov-2026): fewer settings-store writes, so changes are no longer saved one field at a time.
@@ -3681,17 +3691,15 @@ const DOC_SECTIONS = [
       ["Club set-up: Our teams", "Your teams: friendly name, colour, crest, league and order, used across the whole site. Each team also has a Match day TV page switch (off until you turn it on) and a Stop showing at time (default 6:00pm): see Match Stats."],
       ["Club set-up: Players and sponsors", "One hub with three tabs: Players (every current player once, choose a team, give or take off up to two sponsors, tick several players to give them one sponsor), Sponsors (each sponsor with its players, add, rename or remove) and Admin (Season set-up, backup and logos). Logos, tile colours and backup are on the Logos and backup page."],
       ["Screens and notices: Paired screens", "Screens set up with the quick setup page, with Kick out."],
-      ["Screens and notices: Screen settings", "What appears on the clubhouse TVs and the Match Centre: strips, weather, the credit line, the Match Centre layout and walkover colours."],
+      ["Settings and help: System settings", "The club-wide settings other pages depend on, in separate cards with one Save for the whole page: Club (name and welcome line), Ground (postcode, changing room note, parking note), Sign-in (how long a PIN sign-in lasts), Match Centre (layout, Win Predictor, walkover colours, around the league strip), TV banner and footer, Counts and reporting, and the Seasonal theme. Pages and screens that need a setting say so and link here, for example the Pitch allocation page and the Usage page. The old addresses /admin#screens, #privacy and #access still open the right card."],
       ["Screens and notices: Site notices", "The homepage notice and the TV screen notice."],
       ["Screens and notices: TV rotation", "The pages one rotating TV link plays, with the days each shows."],
       ["Monitoring: RFU feed log", "Times the RFU feed left out a game or answered incompletely."],
       ["Monitoring: Site status", "Maintenance mode and its pun lines."],
       ["Monitoring: Usage", "Visitors and TV screen loads."],
       ["Monitoring: Visitor messages", "Messages visitors have sent from the Message the Stats Board form (shows a count when one is waiting)."],
-      ["Settings and help: Club PIN and access", "How long a PIN sign-in lasts."],
       ["Settings and help: Data sources", "The England Rugby website back-up switch."],
       ["Settings and help: Documentation", "This page."],
-      ["Settings and help: Privacy and counts", "Visit counting, screen-load counting and the default period on the Usage page."],
       ["Settings and help: Win Predictor test", "Checks the Win Predictor against this season's finished games."],
       ["On the test site only", "Probe and Release notes, at the end of Settings and help."]
     ] },
@@ -3883,6 +3891,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.84.0", "Admin has a new System settings page that gathers the club-wide settings (club name, ground, sign-in, features, counts and the seasonal theme) in separate cards, and pages that depend on a setting now link to it."],
       ["v3.83.13", "Pitch allocation: changes are kept together and saved with a Save now button, and the phone page before the day now shows the next day, the weather, the pitch map, a changing room note and Directions."],
       ["v3.83.12", "Pitch allocation: the public list is cached for 2 minutes instead of 15, so a change reaches the screen and phones within about 2 minutes."],
       ["v3.83.11", "Pitch allocation: games on the same pitch must now be at least an hour apart, finished entries stay collapsed with an Edit button, and there is a New date button and a calendar of every day set up."],
@@ -4728,7 +4737,7 @@ function winCheckPage(theme, teams, isDev) {
   const list = JSON.stringify(teams.map(x => ({ name: x.name, team: x.team, competition: x.competition, division: x.division, teamName: x.teamName, league: x.league }))).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Win Predictor test</title>
 <style>${MENU_CSS}.wrap.wcp{max-width:980px}.cd{background:#111719;border:1px solid #26312d;border-radius:16px;padding:14px 18px;margin:14px 0}.cd h2{margin:0 0 4px;font-size:18px}.cd small{color:#91a49a}.kv{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.kv div{background:#0c1113;border:1px solid #26312d;border-radius:12px;padding:8px 12px;min-width:130px}.kv b{display:block;font-size:22px}.kv span{font-size:12px;color:#91a49a}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}th,td{text-align:left;padding:6px 8px;border-top:1px solid #26312d}th{font-size:12px;color:#91a49a;border-top:0}.good{color:#7fd19a}.warn{color:#f0c870}body.light .cd{background:#fff;border-color:#cbd8ce}body.light .kv div{background:#f4f8f5;border-color:#cbd8ce}body.light th,body.light td{border-color:#e0e7e1}.tw{overflow-x:auto}</style></head><body class="${t}">${themeBoot("true")}<div class="wrap wcp"><nav class="mbar"><a class="pill" href="/admin">&lsaquo; Admin</a><button type="button" class="pill tgl">Light mode</button></nav>
-<h1>Win Predictor test</h1><p class="sub">For every finished game this season, the Win Predictor chance is worked out using only the games played before it, then compared with what happened. Nothing here is shown to the public. Brier score: 0 is perfect and 0.25 is what saying 50/50 every time scores, so lower is better.</p>
+<h1>Win Predictor test</h1><p class="sub">For every finished game this season, the Win Predictor chance is worked out using only the games played before it, then compared with what happened. Nothing here is shown to the public. The public switch is under <a href="/admin#system/mc" style="color:#7fd89a">Admin, System settings, Match Centre</a>. Brier score: 0 is perfect and 0.25 is what saying 50/50 every time scores, so lower is better.</p>
 <div id="all" class="cd"><h2>All club teams together</h2><div class="kv" id="tot"><div><b>Loading&hellip;</b></div></div></div><div id="out"></div>
 <p class="ver">${VERSION_LABEL}${isDev ? " &middot; DEV" : ""}</p></div>${themeToggleScript}
 <script>(function(){var T=${list},out=document.getElementById("out"),tot={n:0,fav:0,favN:0,br:0,mae:0},done=0;
@@ -5031,7 +5040,6 @@ ${setup}
 <div class="adt">Screens and notices</div>
 <a href="#paired" data-s="paired">Paired screens</a>
 <a href="#pitch" data-s="pitch">Pitch allocation</a>
-<a href="#screens" data-s="screens">Screen settings</a>
 <a href="#notices" data-s="notices">Site notices</a>
 <a href="#tv" data-s="tv">TV rotation</a>
 <div class="adt">Monitoring</div>
@@ -5040,10 +5048,9 @@ ${setup}
 <a href="/usage">Usage</a>
 <a href="/inbox">Visitor messages<span id="inbm" style="color:#7fd89a"></span></a>
 <div class="adt">Settings and help</div>
-<a href="#access" data-s="access">Club PIN and access</a>
 <a href="#data" data-s="data">Data sources</a>
 <a href="/docs">Documentation</a>
-<a href="#privacy" data-s="privacy">Privacy and counts</a>
+<a href="#system" data-s="system">System settings</a>
 <a href="/winchance">Win Predictor test</a>${isDev ? '\n<a href="/probe">Probe (DEV)</a>' : ""}${isDev ? '\n<a href="/release-notes">Release notes</a>' : ""}</nav><div class="adm">
 <section class="sec" id="s-home"><h1>Overview</h1><p class="sub">What is switched on, and where to change it. Nothing is saved from this page except the Refresh scores button.</p>
 <div class="ovq"><a href="/matchday">Match day</a><a class="s" href="/sponsor-list">Sponsor list</a><a class="s" href="/?view=teams">Link builder</a></div>
@@ -5083,8 +5090,24 @@ ${(() => { const out = []; if (h.on && h.text) out.push("Homepage notice is on: 
 ${sw("fm", s.features.contact, "Message form for visitors", "Adds a Message the Stats Board link on the welcome page and a small Message us link on phone team pages. Visitors write to you, and you read the messages in the <a href=\"/inbox\" style=\"color:#7fd89a\">Inbox</a>. Messages are deleted after 90 days unless you press Keep. Turn this off to stop taking messages.")}
 </div>
 </section>
-<section class="sec" id="s-screens" hidden><h1>Screen settings</h1><p class="sub">What appears on the clubhouse TVs and the Match Centre. Phones are not affected.</p>
+<section class="sec" id="s-system" hidden><h1>System settings</h1><p class="sub">Club-wide settings that other pages and screens depend on. Each group is a separate card. Change what you need, then press Save at the bottom: everything on this page is saved together.</p>
+<div class="rel" style="margin-top:0"><b>On this page:</b> <a href="#system/club">Club</a> &middot; <a href="#system/ground">Ground</a> &middot; <a href="#system/signin">Sign-in</a> &middot; <a href="#system/mc">Match Centre</a> &middot; <a href="#system/bf">TV banner and footer</a> &middot; <a href="#system/cnt">Counts and reporting</a> &middot; <a href="#system/th">Seasonal theme</a></div>
 <div class="sgrp">
+<div class="og" id="og-club"><div class="oh"><b>Club</b><small>Used on the parents' phone view for the Pitch and Changing Room allocation. <a href="#pitch" style="color:#7fd89a">Pitch allocation</a> needs these.</small></div><div class="ob">
+<div class="nb"><div class="nh"><div><b>Club name</b><small>Shown on the parents' phone view as: Welcome to this name.</small></div></div><input class="in" id="pcn" maxlength="40" autocomplete="off" value="${ea(s.pitch.club)}"></div>
+<div class="nb"><div class="nh"><div><b>Welcome line</b><small>Optional extra line under the welcome heading on the phone view.</small></div></div><input class="in" id="pcw" maxlength="120" autocomplete="off" placeholder="e.g. Please keep the touchlines clear" value="${ea(s.pitch.welcome)}"></div>
+</div></div>
+<div class="og" id="og-ground"><div class="oh"><b>Ground</b><small>Used on the parents' phone view before the day: the weather, the changing room note and Find us with Directions. Without the postcode the weather and Directions stay off. <a href="#pitch" style="color:#7fd89a">Pitch allocation</a> needs these.</small></div><div class="ob">
+<div class="nb"><div class="nh"><div><b>Ground postcode</b><small>Used for the weather and the Directions button on the phone view before the day (Directions are hidden on the day itself).</small></div></div><input class="in" id="pcp" maxlength="10" autocomplete="off" placeholder="e.g. PL21 0XX" value="${ea(s.pitch.postcode)}"></div>
+<div class="nb"><div class="nh"><div><b>Changing room note</b><small>Optional. Where the changing rooms are, shown on the phone view while nothing is published yet.</small></div></div><input class="in" id="pcr" maxlength="200" autocomplete="off" placeholder="e.g. Rooms 1 to 5 are behind the clubhouse" value="${ea(s.pitch.rooms)}"></div>
+<div class="nb"><div class="nh"><div><b>Parking note</b><small>Optional. Shown with the Find us details before the day.</small></div></div><input class="in" id="pck" maxlength="160" autocomplete="off" placeholder="e.g. Overflow field open on Sundays" value="${ea(s.pitch.parking)}"></div>
+</div></div>
+<div class="og" id="og-signin"><div class="oh"><b>Sign-in</b><small>How long a device stays signed in with the club PIN. The PIN itself is the CLUB_PIN variable in Cloudflare.</small></div><div class="ob">
+
+<div class="nb"><div class="nh"><div><b>How long a PIN sign-in lasts</b><small>After this many days a device is asked for the club PIN again. Devices already signed in keep the length they were given; changing the PIN signs everyone out at once. Anyone can also use Sign out (bottom of the Links, Documentation and Admin pages).</small></div></div>${seg("sd", String(s.signin.days), [["1", "1 day"], ["7", "7 days"], ["14", "14 days"], ["30", "30 days"]])}</div>
+
+</div></div>
+
 <div class="og" id="og-mc"><div class="oh"><b>Match Centre</b><small>The all-teams screen on the clubhouse TV.</small></div><div class="ob">
 <div class="nb"><div class="nh"><div><b>Match Centre layout</b><small>How the all-teams Match Centre screen is laid out on a TV. Phones always get the stacked cards. With more than four teams, &ldquo;Modern&rdquo; switches to Classic automatically. <a href="/?view=stack&amp;ly=next" target="_blank" rel="noopener" style="color:#7fd89a">Preview Modern</a> &middot; <a href="/?view=stack&amp;ly=classic" target="_blank" rel="noopener" style="color:#7fd89a">Classic</a></small></div></div>${seg("ml", s.matchCentre.layout, [["next", "Modern"], ["classic", "Classic"]])}</div>
 ${sw("fwc", s.features.winchance, "Win Predictor on the next game", "A percentage chance for each side, as a bar wherever the next game is shown (Match Stats, the team page and the Match Centre). Worked out from this and the last two seasons of results. Leave off until you have read the <a href=\"/winchance\" target=\"_blank\" rel=\"noopener\" style=\"color:#7fd89a\">Win Predictor check</a>.")}
@@ -5095,6 +5118,13 @@ ${sw("fa", s.features.around, "&ldquo;Around the league today&rdquo; strip", "Ot
 ${sw("fw", s.features.weather, "Weather on the TV banner", "Forecast for the next game, home or away (Fixtures TV board).")}
 ${sw("fc", s.features.checked, "&ldquo;Last checked&rdquo; feed time", "The small line at the bottom of the Fixtures TV board.")}
 ${sw("fp", s.features.powered, "&ldquo;Powered by The Stats Board&rdquo; line", "The small line at the bottom of team pages and TV screens. Off shows only the version.")}
+</div></div>
+<div class="og" id="og-cnt"><div class="oh"><b>Counts and reporting</b><small>What is counted, and the Usage page default. Nothing identifies a person. The <a href="/usage" style="color:#7fd89a">Usage</a> page needs these.</small></div><div class="ob">
+
+${sw("fv", s.features.count, "Count visits", "Anonymous counts of pages, teams and devices. No cookies, no IP addresses, no typed text. Needs the USAGE binding.")}
+${sw("fs", s.features.screens, "Count clubhouse screen loads", "Adds each TV screen load to the counts, for the screens-per-day chart. Off means screens are not counted at all.")}
+<div class="nb"><div class="nh"><div><b>Default period on the Usage page</b><small>The range shown first. It can still be changed on the page. <a href="/usage" style="color:#7fd89a">See the usage report</a>.</small></div></div>${seg("rd", String(s.reporting.days), [["7", "7 days"], ["14", "14 days"], ["30", "30 days"], ["90", "90 days"]])}</div>
+
 </div></div>
 <div class="og" id="og-th"><div class="oh"><b>Seasonal theme: Snowflake</b><small>Slowly falling snowflakes of mixed sizes, twinkling stars and a thin drift of snow along the bottom, over the normal background. The Stats Board logo turns icy blue and the Home page gets a winter scene. Colours, layout, text sizes and what is shown stay the same.</small></div><div class="ob">
 <div class="nb thx">
@@ -5110,8 +5140,8 @@ ${sw("thp", s.theme.phone, "Show on phones and iPads", "The team pages people op
 ${sw("thh", s.theme.home, "Show on the Home (welcome) page", "The page where visitors pick a team.")}
 <small style="display:block;margin-top:6px">Screens pick the change up within about a minute. On DEV, add <code>&amp;today=2026-12-15</code> to a link to see how Auto looks on another day.</small></div>
 </div></div>
-<div class="rel"><b>Looking for something else?</b> TV page order, page names and dots: <a href="#tv">TV rotation</a> &middot; Homepage and TV notices, visitor message form: <a href="#notices">Site notices</a> &middot; Pairing a screen: <a href="#paired">Paired screens</a></div>
 </div>
+<div class="rel"><b>Looking for something else?</b> TV page order, page names and dots: <a href="#tv">TV rotation</a> &middot; Homepage and TV notices, visitor message form: <a href="#notices">Site notices</a> &middot; Pairing a screen: <a href="#paired">Paired screens</a> &middot; Maintenance mode: <a href="#status">Site status</a> &middot; England Rugby website back-up: <a href="#data">Data sources</a></div>
 </section>
 <section class="sec" id="s-tv" hidden><h1>TV rotation</h1><p class="sub">One link for a clubhouse TV that plays the pages below in turn. Each page builds on its own and fades in only when it is ready. Save before you preview. On a phone the preview shows a shrunk-down TV screen, so you see the TV layout, order and timings.</p>
 <div class="tvl"><div style="flex:1;min-width:220px"><small>Type this into the TV's browser</small><b id="tvlk"></b></div><button type="button" class="tvb" id="tvcp" style="padding:0 16px">Copy link</button><a class="tvpri" id="tvpv" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;padding:0 18px">Preview</a></div>
@@ -5142,26 +5172,10 @@ ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When t
 </div>
 <p class="n" style="margin:10px 2px 0">Today the data comes from the RFU data service. The England Rugby website is only used as a back-up when the data service has nothing. Check the &ldquo;RFU web page&rdquo; row on the Usage page before turning the back-up off.</p>
 </section>
-<section class="sec" id="s-privacy" hidden><h1>Privacy and counts</h1><p class="sub">What is counted, and the Usage page default. Nothing identifies a person.</p>
-<div class="cd">
-${sw("fv", s.features.count, "Count visits", "Anonymous counts of pages, teams and devices. No cookies, no IP addresses, no typed text. Needs the USAGE binding.")}
-${sw("fs", s.features.screens, "Count clubhouse screen loads", "Adds each TV screen load to the counts, for the screens-per-day chart. Off means screens are not counted at all.")}
-<div class="nb"><div class="nh"><div><b>Default period on the Usage page</b><small>The range shown first. It can still be changed on the page. <a href="/usage" style="color:#7fd89a">See the usage report</a>.</small></div></div>${seg("rd", String(s.reporting.days), [["7", "7 days"], ["14", "14 days"], ["30", "30 days"], ["90", "90 days"]])}</div>
-</div>
-</section>
-<section class="sec" id="s-access" hidden><h1>Club PIN and access</h1><p class="sub">Who can see the club pages: the club PIN and how long a sign-in lasts.</p>
-<div class="cd">
-<div class="nb"><div class="nh"><div><b>How long a PIN sign-in lasts</b><small>After this many days a device is asked for the club PIN again. Devices already signed in keep the length they were given; changing the PIN signs everyone out at once. Anyone can also use Sign out (bottom of the Links, Documentation and Admin pages).</small></div></div>${seg("sd", String(s.signin.days), [["1", "1 day"], ["7", "7 days"], ["14", "14 days"], ["30", "30 days"]])}</div>
-</div>
-</section>
 <section class="sec" id="s-pitch" hidden><h1>Pitch allocation</h1><p class="sub">The minis and juniors Pitch and Changing Room allocation: a TV screen, a parents' phone view and a page for the fixtures team.</p>
 <div class="cd"><div class="nb"><div class="nh"><div><b>Addresses</b><small>The TV address goes into the signage system on its own (it is never part of the TV rotation). The phone address is what the QR code opens.</small></div></div>
 <div style="font-size:14px;line-height:1.9;word-break:break-all"><a href="/pitch-and-changing-room-allocation/manage" style="color:#7fd89a">Fixtures team page</a> (sign in with the FIXTURES_PIN variable, or the club PIN)<br><a href="/pitch-and-changing-room-allocation" style="color:#7fd89a">/pitch-and-changing-room-allocation</a> TV screen<br><a href="/pitch-and-changing-room-allocation/phone" style="color:#7fd89a">/pitch-and-changing-room-allocation/phone</a> phone view</div></div>
-<div class="nb"><div class="nh"><div><b>Club name</b><small>Shown on the parents' phone view as: Welcome to this name.</small></div></div><input class="in" id="pcn" maxlength="40" autocomplete="off" value="${ea(s.pitch.club)}"></div>
-<div class="nb"><div class="nh"><div><b>Welcome line</b><small>Optional extra line under the welcome heading on the phone view.</small></div></div><input class="in" id="pcw" maxlength="120" autocomplete="off" placeholder="e.g. Please keep the touchlines clear" value="${ea(s.pitch.welcome)}"></div>
-<div class="nb"><div class="nh"><div><b>Ground postcode</b><small>Used for the weather and the Directions button on the phone view before the day (Directions are hidden on the day itself).</small></div></div><input class="in" id="pcp" maxlength="10" autocomplete="off" placeholder="e.g. PL21 0XX" value="${ea(s.pitch.postcode)}"></div>
-<div class="nb"><div class="nh"><div><b>Changing room note</b><small>Optional. Where the changing rooms are, shown on the phone view while nothing is published yet.</small></div></div><input class="in" id="pcr" maxlength="200" autocomplete="off" placeholder="e.g. Rooms 1 to 5 are behind the clubhouse" value="${ea(s.pitch.rooms)}"></div>
-<div class="nb"><div class="nh"><div><b>Parking note</b><small>Optional. Shown with the Find us details before the day.</small></div></div><input class="in" id="pck" maxlength="160" autocomplete="off" placeholder="e.g. Overflow field open on Sundays" value="${ea(s.pitch.parking)}"></div>
+<div class="nb"><div class="nh"><div><b>Needs System settings</b><small>The club name, welcome line, ground postcode, changing room note and parking note for this feature are managed in <a href="#system/ground" style="color:#7fd89a">System settings</a>. ${s.pitch.postcode ? "The ground postcode is set, so the weather and Directions work on the phone view." : "<b style=\"color:#ffd166\">The ground postcode is not set yet, so the weather and Directions are off on the phone view.</b>"}</small></div><a class="btn" href="#system/ground" style="text-decoration:none;display:inline-flex;align-items:center">Open System settings</a></div>
 <div class="nb"><div class="nh"><div><b>Age groups, pitches, changing rooms and kick-off times</b><small>These lists are edited on the fixtures team page: open Setup, then Edit the lists (or the Edit the lists button above the table).</small></div></div></div>
 <div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
@@ -5280,8 +5294,8 @@ $("tvcp").addEventListener("click",function(){var b=$("tvcp");function done(t){b
 tvDraw();
 (function(){var t=$("pu");if(!t)return;function dl(d){try{return new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}catch(e){return d}}
 fetch("/api/pitch/usage").then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;var h="";j.days.forEach(function(d){h+='<tr style="border-top:1px solid #1d2a27"><td style="padding:6px 8px">'+dl(d.date)+(d.date===j.today?" (today)":"")+'</td><td style="padding:6px 8px">'+(d.pub?d.pub+" games":"-")+'</td><td style="padding:6px 8px">'+d.ph+'</td><td style="padding:6px 8px">'+d.qr+'</td><td style="padding:6px 8px">'+d.tv+'</td></tr>'});t.querySelector("tbody").innerHTML=h||'<tr><td colspan="5" style="padding:8px">No visits counted yet.</td></tr>'}).catch(function(){t.querySelector("tbody").innerHTML='<tr><td colspan="5" style="padding:8px">Could not load.</td></tr>'})})();
-var SECS=["home","teams","notices","screens","tv","pitch","paired","data","privacy","access","status"];
-function route(){var h=location.hash.replace("#","");if(SECS.indexOf(h)<0)h="home";SECS.forEach(function(k){$("s-"+k).hidden=k!==h});[].forEach.call(document.querySelectorAll(".adn a[data-s]"),function(a){var on=a.getAttribute("data-s")===h;a.classList.toggle("on",on);if(on&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}})}
+var SECS=["home","teams","notices","system","tv","pitch","paired","data","status"],OLD={screens:"system/mc",privacy:"system/cnt",access:"system/signin"};
+function route(){var h=location.hash.replace("#",""),gp="";if(OLD[h])h=OLD[h];if(h.indexOf("/")>0){gp=h.slice(h.indexOf("/")+1);h=h.slice(0,h.indexOf("/"))}if(SECS.indexOf(h)<0)h="home";SECS.forEach(function(k){$("s-"+k).hidden=k!==h});[].forEach.call(document.querySelectorAll(".adn a[data-s]"),function(a){var on=a.getAttribute("data-s")===h;a.classList.toggle("on",on);if(on&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}});if(gp){var gg=$("og-"+gp);if(gg&&gg.scrollIntoView)gg.scrollIntoView({block:"start"})}}
 addEventListener("hashchange",route);route();
 var dirty=false;function md(){if(dirty)return;dirty=true;$("sbar").classList.add("show");$("dirty").hidden=false;$("dis").hidden=false}
 $("af").addEventListener("input",md);$("af").addEventListener("change",md);$("dis").addEventListener("click",function(){dirty=false;location.reload()});
@@ -7273,7 +7287,7 @@ ${MENU_CSS}
 .tw{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.tw{grid-template-columns:1fr}}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-top:1px solid #1f2925}tr:first-child td{border-top:0}td.nu{text-align:right;width:60px;font-variant-numeric:tabular-nums}.mu{color:#91a49a}
 .hl{border-color:rgba(224,182,76,.5)}.msg{color:#c9d4ce;line-height:1.5;font-size:14px}
-#sbv{position:static!important;transform:none!important;display:block;text-align:center;margin:22px 0 10px;white-space:normal!important}</style></head><body class="${t}">${themeBoot("true")}<div class="wrap us"><div class="top"><h1>Usage</h1><span><a class="mb" href="/admin" style="color:#7fd89a;font-size:14px">Admin</a> &nbsp; <a class="mb" href="/club-signout" style="color:#7fd89a;font-size:14px">Sign out</a></span></div>
+#sbv{position:static!important;transform:none!important;display:block;text-align:center;margin:22px 0 10px;white-space:normal!important}</style></head><body class="${t}">${themeBoot("true")}<div class="wrap us"><div class="top"><h1>Usage</h1><span><a class="mb" href="/admin" style="color:#7fd89a;font-size:14px">Admin</a> &nbsp; <a class="mb" href="/club-signout" style="color:#7fd89a;font-size:14px">Sign out</a></span></div><p style="margin:0 0 10px;font-size:13px;color:#91a49a">Counting and the default period are set in <a href="/admin#system/cnt" style="color:#7fd89a">Admin, System settings</a>.</p>
 <p class="sub">No cookies and no IP addresses are stored. Screens and calendars are counted apart from people, and known robots are left out.</p>
 <div id="o"><p class="msg">Loading&hellip;</p></div></div>
 <script>(function(){

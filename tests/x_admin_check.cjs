@@ -6,18 +6,19 @@ await p.goto('https://thestatsboard.co.uk/admin'+(hash||''));await p.waitForTime
 // desktop
 let {p,errs}=await open(1280,900);
 c('no page errors',errs.length===0);
-c('desktop opens on Overview',await p.isVisible('#s-home')&&!(await p.isVisible('#s-screens')));
+c('desktop opens on Overview',await p.isVisible('#s-home')&&!(await p.isVisible('#s-system')));
 c('overview shows visitors and screens',(await p.textContent('#ovp'))==='30'&&(await p.textContent('#ovs'))==='5');
-await p.click('.adn a[data-s="screens"]');await p.waitForTimeout(200);
-c('menu opens Screens only',await p.isVisible('#s-screens')&&!(await p.isVisible('#s-home'))&&(await p.getAttribute('.adn a[data-s="screens"]','class')).includes('on'));
+await p.click('.adn a[data-s="system"]');await p.waitForTimeout(200);
+c('menu opens System settings only',await p.isVisible('#s-system')&&!(await p.isVisible('#s-home'))&&(await p.getAttribute('.adn a[data-s="system"]','class')).includes('on'));
+c('system settings has separate cards',JSON.stringify(await p.$$eval('#s-system .og',a=>a.map(e=>e.id)))===JSON.stringify(['og-club','og-ground','og-signin','og-mc','og-bf','og-cnt','og-th']));
 c('save bar hidden at first',!(await p.isVisible('#sbar')));
-c('menu order',JSON.stringify(await p.$$eval('.adn a[data-s]',a=>a.map(x=>x.dataset.s)))===JSON.stringify(['home','teams','paired','pitch','screens','notices','tv','status','access','data','privacy']));
+c('menu order',JSON.stringify(await p.$$eval('.adn a[data-s]',a=>a.map(x=>x.dataset.s)))===JSON.stringify(['home','teams','paired','pitch','notices','tv','status','data','system']));
 await p.click('#fa+span');await p.waitForTimeout(100);
 c('unsaved marker after a change',await p.isVisible('#sbar')&&await p.isVisible('#dirty')&&await p.isVisible('#dis'));
 await p.screenshot({path:__dirname+'/x_admin_desktop.png'});
 // every setting id still exists exactly once
-for(const id of ['hon','ht','hu','ton','tt','tu','fa','fw','fc','fp','fo','fb','fv','fs','mon','mpun','mex','mpin','as','am']){c('id '+id,(await p.$$('#'+id)).length===1)}
-c('sections hold the right controls',await p.$('#s-screens #fa')&&await p.$('#s-data #fb')&&await p.$('#s-privacy #fv')&&await p.$('#s-status #mon')&&await p.$('#s-notices #ht')&&await p.$('#s-access input[name="sd"]'));
+for(const id of ['hon','ht','hu','ton','tt','tu','fa','fw','fc','fp','fo','fb','fv','fs','pcn','pcw','pcp','pcr','pck','mon','mpun','mex','mpin','as','am']){c('id '+id,(await p.$$('#'+id)).length===1)}
+c('sections hold the right controls',await p.$('#og-mc #fa')&&await p.$('#s-data #fb')&&await p.$('#og-cnt #fv')&&await p.$('#s-status #mon')&&await p.$('#s-notices #ht')&&await p.$('#og-signin input[name="sd"]')&&await p.$('#og-club #pcn')&&await p.$('#og-ground #pcp')&&await p.$('#og-ground #pck'));
 c('tools links present',(await p.$$eval('.adn a',a=>a.map(x=>x.getAttribute('href')))).filter(h=>['/usage','/docs','/matchday','/?view=teams'].includes(h)).length===4&&!(await p.$$eval('.adn a',a=>a.some(x=>x.getAttribute('href')==='/release-notes'))));
 await p.close();
 // phone
@@ -35,6 +36,9 @@ await p.screenshot({path:__dirname+'/x_admin_phone.png'});
 await p.close();
 ({p,errs}=await open(390,844,'#data'));
 c('deep link opens the section',await p.isVisible('#s-data')&&await p.isVisible('#fb'));
+await p.close();({p,errs}=await open(1280,900,'#system/ground'));c('group link opens System settings at that card',await p.isVisible('#s-system')&&await p.isVisible('#og-ground #pcp'));
+await p.close();({p,errs}=await open(1280,900,'#privacy'));c('old #privacy address opens the Counts card',await p.isVisible('#s-system')&&await p.isVisible('#og-cnt #fv'));
+await p.close();({p,errs}=await open(1280,900,'#pitch'));c('pitch page says which settings it needs',/Needs System settings/.test(await p.textContent('#s-pitch'))&&!(await p.$('#s-pitch #pcn')));
 
 // Our teams (v3.29): rename, reorder, add (search then league), change league, remove, and Save sends the list
 {
