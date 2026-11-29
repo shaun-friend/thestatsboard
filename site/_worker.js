@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.85.4 29-Nov-2026 Add age group next-step card on the manage page; unused pitch pills removed from the phone view.
 //   v3.85.3 29-Nov-2026 Fix: an uploaded club logo has its white background removed and margins trimmed.
 //   v3.85.2 29-Nov-2026 Admin Pitch allocation page redesigned: fixtures button first, collapsed TV/phone addresses, Is it ready? checklist.
 //   v3.85.1 29-Nov-2026 Fix: a 0-0 draw in the RFU results list is now counted as played once its day has gone (it was treated as an unplayed placeholder).
@@ -449,7 +450,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.85.3";
+const VERSION = "v3.85.4";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -498,6 +499,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.85.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.4_addstep.zip | v3.85.3
 v3.85.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.3_logofix.zip | v3.85.2
 v3.85.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.2_pitchadmin.zip | v3.85.1
 v3.85.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.1_zerodraw.zip | v3.85.0
@@ -919,6 +921,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.85.4 - Clearer Add age group, phone pitch pills removed
+- Changed, manage page: "+ Add age group" is now a "Next step" card with space above the calendar.
+- Changed, phone view: the pitch name pills are removed; the pitch map button still shows when a map is uploaded.
+- Docs: Pitch and changing room allocation, Releases and versions
 
 v3.85.3 - Uploaded club logo: white background removed
 - Reported (29-Nov-2026): a logo uploaded with a white background showed as white blocks inside the dark pill.
@@ -3979,6 +3986,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.85.4", "Add age group is now a clear next step on the manage page, and the unused pitch pills are gone from the parents' phone view."],
       ["v3.85.3", "Fixed: a club logo uploaded with a white background no longer shows white blocks in the dark pill. Upload it again to clean it."],
       ["v3.85.2", "Admin Pitch allocation is clearer: a big Open the fixtures page button, TV and phone addresses tucked away, and an Is it ready? checklist."],
       ["v3.85.1", "Fixed: a 0-0 draw now shows as the last result instead of Result awaited. A 0-0 from the RFU results list is accepted once the game day has passed."],
@@ -12681,7 +12689,7 @@ function box(){var now=ukNow(),ok=PV?D.rows.length>0:D.date&&D.date===now.date&&
 var h='<div class="top">'+lgo()+(ok?'<div class="dt"><small>TODAY</small>'+E(fmtD(D.date))+'</div>':"")+'</div><h1>Welcome to '+E(D.club)+'</h1>'+(D.welcome?'<p>'+E(D.welcome)+'</p>':"");
 if(!ok){var nx=D.next,fut=nx&&nx.date>now.date;h+='<p>Pitch and changing room allocations will appear here as soon as they are published.</p>';
 if(nx){h+='<div class="nx"><small>'+(fut?"NEXT UP":"TODAY")+'</small><b>'+E(fmtD(nx.date))+'</b><div class="pl"><span>'+nx.n+(nx.n===1?" age group":" age groups")+'</span>'+(nx.ko?'<span>First kick-off '+E(nx.ko)+'</span>':"")+'</div>'+(D.wx?'<div class="wx"><i>'+E(D.wx.icon)+'</i><div><b>'+E(D.wx.headline)+', '+D.wx.temp+'&deg;C</b><span>'+D.wx.rain+'% chance of rain &middot; wind '+D.wx.wind+' mph '+E(D.wx.dir)+' &middot; '+E(D.wx.part)+'</span></div></div>':"")+'</div>'}
-if(D.map||(D.pitches&&D.pitches.length)){h+='<div class="card"><small class="lb2">PITCHES AND CHANGING ROOMS</small>'+(D.map?'<button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button>':"")+(D.pitches&&D.pitches.length?'<div class="pc">'+D.pitches.map(function(x){return '<span>'+E(x)+'</span>'}).join("")+'</div>':"")+'</div>'}
+if(D.map){h+='<div class="card"><small class="lb2">PITCH MAP</small><button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button></div>'}
 h+=info(fut);if(fut&&D.postcode&&!(D.locs&&D.locs.length)){h+='<div class="card fd"><div><small class="lb2">FIND US</small><b>'+E(D.club)+', '+E(D.postcode)+'</b></div><a href="'+E(gl(true))+'" target="_blank" rel="noopener">Directions</a></div>'}
 $("app").innerHTML=h;wire($("app"));return}
 h+='<p>Please select your age group from the options below.</p>';
@@ -12810,7 +12818,7 @@ ord.sort(function(a,b){var x=S.rows[a],y=S.rows[b],ka=x.ko||"99:99",kb=y.ko||"99
 ord.forEach(function(i){any=true;rs+=row(S.rows[i],i)});
 h+='<div class="rw" style="justify-content:space-between;margin:0 0 10px"><button type="button" class="bt sm" id="ls">Edit the lists</button><span class="rw" style="gap:6px;align-items:center"><span class="sub" style="margin:0">Sort by</span><button type="button" class="bt sm'+(SORT==="age"?" go":"")+'" data-sort="age">Age group</button><button type="button" class="bt sm'+(SORT==="ko"?" go":"")+'" data-sort="ko">Kick-off</button></span></div>';
 if(any)h+='<table class="tb2"><colgroup><col style="width:12%"><col style="width:21%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:11%"><col style="width:5%"></colgroup><thead><tr><th rowspan="2">Age</th><th rowspan="2">Fixture</th><th rowspan="2">Pitch</th><th colspan="2">Changing room</th><th rowspan="2">KO</th><th rowspan="2"></th></tr><tr><th>Home</th><th>Away</th></tr></thead><tbody>'+rs+"</tbody></table>";
-else h+='<p class="sub">Nothing in this session yet.</p>';h+='<button type="button" class="bt" style="width:100%" id="ad">+ Add age group</button>'+summary()+ovr()+setup()+help()}
+else h+='<p class="sub">Nothing in this session yet.</p>';h+='<div style="margin:22px 0 30px;border:2px solid #7fd89a;border-radius:14px;background:#13201a;padding:14px 16px"><small style="display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:#7fd89a">NEXT STEP</small><b style="display:block;font-size:16px;margin:4px 0 2px">Add an age group to this session</b><span style="display:block;font-size:13px;color:#91a49a;margin-bottom:12px">Choose the age group, pitch, kick-off and changing rooms for each game.</span><button type="button" class="bt" style="width:100%;min-height:48px" id="ad">+ Add age group</button></div>'+summary()+ovr()+setup()+help()}
 else{h+=preview()}
 $("app").innerHTML=h;wire($("app"));bar();if(V==="edit"){var q=$("qq");if(q)qr(q,location.origin+PT+"/phone",120)}}
 function summary(){var L=S.lists,am=[],pm=[];S.rows.slice().sort(function(a,b){return ai(a.age)-ai(b.age)}).forEach(function(r){if(!r.age||!r.ko)return;(sess(r.ko)==="am"?am:pm).push(nm(L.ages,r.age))});if(!am.length&&!pm.length)return"";
