@@ -9,12 +9,12 @@ const env={CLUB_PIN:'1',FIXTURES_PIN:'2',SETTINGS:kv,ENV_LABEL:''};const ctxw={w
 const w=(await import(path.resolve(process.argv[2]))).default;
 const r0=await w.fetch(new Request('https://t.test/pitch-and-changing-room-allocation/unlock',{method:'POST',body:new URLSearchParams({pin:'2'})}),env,ctxw);const ck=r0.headers.get('Set-Cookie').split(';')[0];
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1100,height:900}});const p=await ctx.newPage();
-await p.route('https://t.test/**',async r=>{const q=r.request(),u=new URL(q.url());
+const RH=async r=>{const q=r.request(),u=new URL(q.url());
  if(u.pathname==='/api/crest')return r.fulfill({body:crest,contentType:'image/png'});
  if(u.pathname==='/api/builder/search')return r.fulfill({json:{teams:[{id:'1',name:'Newton Abbot'},{id:'2',name:'Newton Abbot II'},{id:'3',name:'Newton Abbot U16'},{id:'4',name:'Kingsbridge 1XV'}]}});
  const h={...q.headers(),cookie:ck};const body=q.postDataBuffer();
  const res=await w.fetch(new Request(q.url(),{method:q.method(),headers:h,body:body&&q.method()!=='GET'?body:undefined}),env,ctxw);
- r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})});
+ r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})};await p.route('https://t.test/**',RH);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('#ad');
 async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('tr[data-i="'+i+'"] select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home)await p.click('tr[data-i="'+i+'"] input[data-k="home"][value="c'+h+'"] + span');for(const a of away)await p.click('tr[data-i="'+i+'"] input[data-k="away"][value="c'+a+'"] + span')}
@@ -70,6 +70,18 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
 // instructions: top link opens the bottom section, WhatsApp button carries the page link and no PIN
 {c('Need help link is shown under the title',(await p.$$('#hl')).length===1);await p.click('#hl');await p.waitForFunction(()=>document.querySelector('#hp').open);c('Need help opens How to use this page',true);
  const wa=await p.$eval('#hp a[href^="https://wa.me/"]',a=>decodeURIComponent(a.getAttribute('href')));c('WhatsApp message has the manage page link',/\/pitch-and-changing-room-allocation\/manage/.test(wa)&&/Save now/.test(wa));c('WhatsApp message says the PIN is sent separately',/PIN separately/.test(wa)&&!/PIN is /.test(wa))}
+// club logo: upload, public data, pill on the TV and phone, remove
+{const up=await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=300;c.height=120;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,120);x.fillStyle='#2f8f4e';for(let i=0;i<60;i++)x.fillRect(i*5,(i*7)%110,4,9);const bl=await new Promise(r=>c.toBlob(r,'image/png'));const r=await fetch('/api/pitch/logo',{method:'POST',headers:{'Content-Type':'image/png'},body:bl});return r.json()});
+ c('a club logo can be uploaded',up.ok&&up.v>0);
+ const pj=await p.evaluate(()=>fetch('/api/pitch',{cache:'no-store'}).then(r=>r.json()));c('public data says there is a logo',pj.logo===up.v);
+ const ct=await p.evaluate(v=>fetch('/api/pitch/logo?v='+v).then(r=>r.headers.get('content-type')),up.v);c('the logo is served as an image',ct==='image/png');
+ const bad=await p.evaluate(()=>fetch('/api/pitch/logo',{method:'POST',headers:{'Content-Type':'image/png'},body:new Blob([new Uint8Array(500)])}).then(r=>r.status));c('a file that is not a picture is refused',bad===400);
+ const q=await ctx.newPage();await q.route('https://t.test/**',RH);
+ await q.goto('https://t.test/pitch-and-changing-room-allocation');await q.waitForSelector('.lgp img');c('the TV screen shows the logo in a pill',(await q.$$('.lgp img')).length>=1);
+ await q.goto('https://t.test/pitch-and-changing-room-allocation/phone');await q.waitForSelector('.top',{state:'attached'});await q.waitForTimeout(500);c('the phone page shows the logo in a pill',(await q.$$('.top .lgp img')).length===1);
+ const rm=await p.evaluate(()=>fetch('/api/pitch/logo',{method:'DELETE'}).then(r=>r.json()));c('the logo can be removed',rm.ok&&rm.v===0);
+ await q.goto('https://t.test/pitch-and-changing-room-allocation/phone');await q.waitForSelector('.top',{state:'attached'});await q.waitForTimeout(500);c('no logo means no pill on the phone',(await q.$$('.lgp')).length===0);
+ await q.goto('https://t.test/pitch-and-changing-room-allocation');await q.waitForTimeout(800);c('no logo means no pill on the TV',(await q.$$('.lgp')).length===0);await q.close()}
 // several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
 {await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.waitForFunction(()=>/10 Nov/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
