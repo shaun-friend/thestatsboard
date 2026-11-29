@@ -67,6 +67,9 @@ await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p
 await p.click('#bk');await p.waitForSelector('[data-dd]');await p.click('[data-dd]');await p.click('[data-dy]');await p.waitForFunction(()=>/Deleted everything/.test(document.body.innerText));
 const pub2=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
+// instructions: top link opens the bottom section, WhatsApp button carries the page link and no PIN
+{c('Need help link is shown under the title',(await p.$$('#hl')).length===1);await p.click('#hl');await p.waitForFunction(()=>document.querySelector('#hp').open);c('Need help opens How to use this page',true);
+ const wa=await p.$eval('#hp a[href^="https://wa.me/"]',a=>decodeURIComponent(a.getAttribute('href')));c('WhatsApp message has the manage page link',/\/pitch-and-changing-room-allocation\/manage/.test(wa)&&/Save now/.test(wa));c('WhatsApp message says the PIN is sent separately',/PIN separately/.test(wa)&&!/PIN is /.test(wa))}
 // several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
 {await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));

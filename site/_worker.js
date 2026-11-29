@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.84.5 29-Nov-2026 Pitch allocation: fixtures team page has a How to use this page section with a Send on WhatsApp button.
 //   v3.84.4 29-Nov-2026 Pitch allocation: several ground locations (name, description, Google Maps link) as a list in System settings and Where to find us on the phone view.
 //   v3.84.3 29-Nov-2026 Pitch allocation: optional exact ground map link or coordinates; Ground location and Directions search for the club by name when none is set.
 //   v3.84.2 29-Nov-2026 Admin: General message and Parking message boxes and format buttons laid out properly on a phone.
@@ -442,7 +443,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.84.4";
+const VERSION = "v3.84.5";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -491,6 +492,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.84.5 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.5_instructions.zip | v3.84.4
 v3.84.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.4_locations.zip | v3.84.3
 v3.84.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.3_ground_map.zip | v3.84.2
 v3.84.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.2_message_boxes.zip | v3.84.1
@@ -905,6 +907,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.84.5 - Instructions on the fixtures team page
+- Owner request (29-Nov-2026): a way to hand the page to a club volunteer with clear instructions, sent by WhatsApp.
+- New, fixtures team page: a Need help? link under the title jumps to a How to use this page section at the bottom. It lists five plain steps and some good-to-know points.
+- New: a Send these instructions on WhatsApp button opens WhatsApp with the same text and the link to the page already filled in. The PIN is not included; send it separately.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.84.4 - Several ground locations
 - Owner request (29-Nov-2026): an additional Google Maps link, for example for an alternative pitch location, so the club can have several named locations.
@@ -3921,6 +3929,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.84.5", "The fixtures team page now has step-by-step instructions at the bottom, with a Need help? link at the top and a button that sends them on WhatsApp with the page link filled in (the PIN is not included)."],
       ["v3.84.4", "System settings now has a Locations list (up to five places, each with a name, a short description and a Google Maps link), shown to parents as Where to find us. Only places with a name and a link appear."],
       ["v3.84.3", "The Ground location link and Directions can now use an exact map link or coordinates set in System settings, because a postcode only finds the middle of its area. Without one they search for the club name and postcode."],
       ["v3.84.2", "Admin: the General message and Parking message boxes are full width with small format buttons and the character count underneath, so they fit a phone."],
@@ -12634,7 +12643,7 @@ function cal(){if(!CALO)return"";var m=CALM||(S.date||TODAY).slice(0,7),y=+m.sli
 var nmo=new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(first),h='<div id="cal"><div class="hd"><button type="button" data-c="-1" aria-label="Previous month">&lsaquo;</button><span>'+E(nmo)+'</span><button type="button" data-c="1" aria-label="Next month">&rsaquo;</button></div><div class="gr">';
 ["Mo","Tu","We","Th","Fr","Sa","Su"].forEach(function(d){h+="<b>"+d+"</b>"});for(var i=0;i<lead;i++)h+="<i></i>";
 for(var d=1;d<=days;d++){var ds=m+"-"+(d<10?"0":"")+d,wd=(lead+d-1)%7;h+='<button type="button" data-d="'+ds+'" class="'+(wd===6?"su ":"")+(ds===TODAY?"td ":"")+(ds===S.date?"sel":"")+'">'+d+"</button>"}return h+"</div></div>"}
-var OM="",NEWD=false,MOVE=false,SORT="age";
+var OM="",NEWD=false,MOVE=false,SORT="age",HELP=false;
 function ovr(){var m=OM||(S.date||TODAY).slice(0,7),y=+m.slice(0,4),mo=+m.slice(5,7),first=new Date(Date.UTC(y,mo-1,1)),lead=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,mo,0)).getUTCDate(),cnt={};DAYS.forEach(function(d){cnt[d.date]=d.n});
 var nmo=new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(first),h='<div class="cd"><span class="lb" style="margin-top:0">ALL ALLOCATIONS</span><p class="sub" style="margin:4px 0 6px">Green days have allocations set up, with the number of games. Tap any day to open it and edit; a day with nothing starts a new one.</p><div id="ov"><div class="hd"><button type="button" data-o="-1" aria-label="Previous month">&lsaquo;</button><span>'+E(nmo)+'</span><button type="button" data-o="1" aria-label="Next month">&rsaquo;</button></div><div class="gr">';
 ["Mo","Tu","We","Th","Fr","Sa","Su"].forEach(function(d){h+="<b>"+d+"</b>"});for(var i=0;i<lead;i++)h+="<i></i>";
@@ -12659,7 +12668,10 @@ h+='<span class="lb">PITCH MAP</span><div id="mp">'+(MAPV?'<img alt="Pitch map" 
 h+='<span class="lb">SAVED DAYS (SEASON RECORD)</span>';if(DAYS.length){DAYS.forEach(function(d){h+='<div class="li"><span style="flex:1;font-weight:700">'+E(fmtL(d.date))+' <span style="color:#9fb5a8;font-weight:400">&middot; '+d.n+' games</span></span><button type="button" data-ld="'+d.date+'">Load</button><button type="button" data-xd="'+d.date+'"'+(DDC===d.date?' style="border-color:#c0494f;color:#ffb8bc"':"")+'>'+(DDC===d.date?"Sure?":"Delete")+'</button></div>'})}else h+='<p class="sub">Every day you publish is kept here, ready for season reports.</p>';
 h+='<div class="rw" style="margin:6px 0 4px"><a class="bt sm" style="display:inline-flex;align-items:center;color:#e9f3ec;text-decoration:none" href="/api/pitch/season">Download season report (CSV)</a></div>';
 h+='<span class="lb">TOOLS</span><div class="rw"><button type="button" class="bt sm" id="cp"'+(PUB?"":" disabled")+'>Copy last week</button><button type="button" class="bt sm" id="ls">Edit the lists</button></div></details>';return h}
-function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, make your changes, then press Save now to keep them. The TV screen and the parents&rsquo; phones can take up to 2 minutes to show it. Preview shows how it will look.</p>';
+var HS=[["Open the page","Tap the link and type the PIN."],["Choose the Sunday","Under DAY BEING EDITED, tap the date and pick the Sunday. For a date that is not set up yet, tap + New date. To start from last week, open Setup, tap Copy last week, then change what is different."],["Add each age group","Tap + Add age group. Choose the age group, the pitch and the kick-off time. Tick the Home and Away changing rooms, and type the opposition club name and tap it in the list. If two teams share a changing room, tick Shared changing room. Tap Done when a team is finished. Tap Edit to change it later."],["Press Save now","Nothing is kept until you press the green Save now button at the bottom of the screen. When it says Saved, you are finished. There is nothing else to publish."],["Check it","Tap Preview to see what parents will see on their phones, then Back to edit."]],HN=["An amber warning, such as no pitch chosen yet, is only a reminder. You can still save.","A red message means two things clash, for example the same changing room used twice or two games on one pitch less than an hour apart. Fix it, then press Save now again.","Parents phones and the clubhouse TV show changes within about 2 minutes.","Wrong date? Tap Move to another date. Made a mess? Tap Delete this day and start again."];
+function helpTxt(){var n=String.fromCharCode(10),t="*How to set up the pitch and changing room allocations*"+n+n+"Open this link on your phone: "+location.origin+PT+"/manage"+n+"I will send you the PIN separately."+n+n;HS.forEach(function(x,i){t+="*"+(i+1)+". "+x[0]+"*"+n+x[1]+n+n});t+="*Good to know*"+n;HN.forEach(function(x){t+="- "+x+n});t+=n+"Stuck? Message me and I will help.";return t}
+function help(){var h='<details class="cd" id="hp"'+(HELP?" open":"")+'><summary>How to use this page</summary><ol style="padding-left:20px;margin:0 0 10px">';HS.forEach(function(x){h+='<li style="margin:0 0 10px"><b>'+E(x[0])+'.</b> '+E(x[1])+"</li>"});h+='</ol><span class="lb">GOOD TO KNOW</span><ul style="padding-left:20px;margin:0 0 12px">';HN.forEach(function(x){h+='<li style="margin:0 0 6px">'+E(x)+"</li>"});h+='</ul><a class="bt" style="display:flex;align-items:center;justify-content:center;background:#2f9e5b;border-color:#2f9e5b;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(helpTxt())+'">Send these instructions on WhatsApp</a><p class="sub" style="margin:8px 0 0">The message has the link to this page. It does not include the PIN, so send that separately.</p></details>';return h}
+function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, make your changes, then press Save now to keep them. The TV screen and the parents&rsquo; phones can take up to 2 minutes to show it. Preview shows how it will look.'+(V==="edit"?' <b>Need help? <a href="#hp" id="hl" style="color:#7fd89a">Tap here for step-by-step instructions.</a></b>':"")+'</p>';
 h+='<div class="st"><button type="button" data-sv="e" class="'+(V==="edit"?"on":"dn")+'">1 Edit</button><button type="button" data-sv="p" class="'+(V==="preview"?"on":PUBD?"dn":"")+'">2 Preview</button></div>';
 if(V==="edit"){h+=setup();h+='<div class="cd"><span class="lb" style="margin-top:0">DAY BEING EDITED</span><div class="rw" style="gap:8px"><button type="button" class="dtb" id="dt" style="flex:1"><span>'+E(fmtL(S.date))+'</span><span>&#9662;</span></button><button type="button" class="bt sm" id="nd" style="white-space:nowrap">+ New date</button></div>'+(CALO&&NEWD?'<p class="sub" style="margin:8px 0 0">Pick the date for the new allocation. It starts empty, and this day stays as it is.</p>':"")+(CALO&&MOVE?'<p class="sub" style="margin:8px 0 0">Pick the new date for everything set up on '+E(fmtL(S.date))+'. The old date will be empty afterwards.</p>':"")+cal()+(S.rows.length||PUB&&PUB.date===S.date||DAYS.some(function(d){return d.date===S.date})?(DELC?'<div class="er" style="margin-top:10px"><div>Delete everything set up for '+E(fmtL(S.date))+'? This clears the draft, takes it off the screen and phones and removes it from the season record.</div><div class="rw" style="margin-top:8px"><button type="button" class="bt sm" data-dy="1" style="border-color:#c0494f;color:#ffb8bc">Yes, delete the whole day</button><button type="button" class="bt sm" data-dn="1">Cancel</button></div></div>':'<div class="rw" style="margin-top:10px"><button type="button" class="bt sm" data-mv="1">Move to another date</button><button type="button" class="bt sm" data-dd="1" style="color:#ffb8bc">Delete this day</button></div>'):"")+"</div>";
 var am=0,pm=0;S.rows.forEach(function(r){if(r.ko)(sess(r.ko)==="am"?am++:pm++)});
@@ -12669,7 +12681,7 @@ ord.sort(function(a,b){var x=S.rows[a],y=S.rows[b],ka=x.ko||"99:99",kb=y.ko||"99
 ord.forEach(function(i){any=true;rs+=row(S.rows[i],i)});
 h+='<div class="rw" style="justify-content:space-between;margin:0 0 10px"><button type="button" class="bt sm" id="ls">Edit the lists</button><span class="rw" style="gap:6px;align-items:center"><span class="sub" style="margin:0">Sort by</span><button type="button" class="bt sm'+(SORT==="age"?" go":"")+'" data-sort="age">Age group</button><button type="button" class="bt sm'+(SORT==="ko"?" go":"")+'" data-sort="ko">Kick-off</button></span></div>';
 if(any)h+='<table class="tb2"><colgroup><col style="width:12%"><col style="width:21%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:11%"><col style="width:5%"></colgroup><thead><tr><th rowspan="2">Age</th><th rowspan="2">Fixture</th><th rowspan="2">Pitch</th><th colspan="2">Changing room</th><th rowspan="2">KO</th><th rowspan="2"></th></tr><tr><th>Home</th><th>Away</th></tr></thead><tbody>'+rs+"</tbody></table>";
-else h+='<p class="sub">Nothing in this session yet.</p>';h+='<button type="button" class="bt" style="width:100%" id="ad">+ Add age group</button>'+summary()+ovr()}
+else h+='<p class="sub">Nothing in this session yet.</p>';h+='<button type="button" class="bt" style="width:100%" id="ad">+ Add age group</button>'+summary()+ovr()+help()}
 else{h+=preview()}
 $("app").innerHTML=h;wire($("app"));bar();if(V==="edit"){var q=$("qq");if(q)qr(q,location.origin+PT+"/phone",120)}}
 function summary(){var L=S.lists,am=[],pm=[];S.rows.slice().sort(function(a,b){return ai(a.age)-ai(b.age)}).forEach(function(r){if(!r.age||!r.ko)return;(sess(r.ko)==="am"?am:pm).push(nm(L.ages,r.age))});if(!am.length&&!pm.length)return"";
@@ -12689,6 +12701,7 @@ h+='<div class="g"><b>'+E(nm(L.ages,r.age))+'</b><span class="x">'+(r.opp&&r.opp
 function bar(){var b=$("bar"),i=$("bi");b.hidden=false;var bk=ERR.some(function(e){return !e.w}),live=DAYS.some(function(d){return d.date===S.date})&&!bk,st=SAVING||SPEND?"Saving...":MSG?MSG:DIRTY?"Unsaved changes. Press Save now to keep them.":bk?"Saved, not live yet. Fix the problems shown.":!S.date?"Choose the date.":live?"Saved"+(LASTOK?" "+LASTOK:"")+". Screens and phones show it within 2 minutes.":"Saved";
 if(i.getAttribute("data-v")!==V){i.setAttribute("data-v",V);i.innerHTML='<small style="flex:1.4" id="bst"></small><button type="button" class="bt go" id="sv">Save now</button>'+(V==="edit"?'<button type="button" class="bt" id="pr">Preview</button>':'<button type="button" class="bt" id="bk">Back to edit</button>')}
 $("bst").textContent=st;var sb=$("sv");sb.disabled=!DIRTY||!!(SAVING||SPEND);sb.textContent=SAVING||SPEND?"Saving...":DIRTY?"Save now":"Saved"}
+$("app").addEventListener("toggle",function(e){if(e.target.id==="hp")HELP=e.target.open},true);
 window.addEventListener("beforeunload",function(e){if(DIRTY||SAVING){e.preventDefault();e.returnValue=""}});
 function srt(){S.lists.pitches.sort(function(a,b){return a.n.localeCompare(b.n,"en",{numeric:true,sensitivity:"base"})})}
 function lists(){srt();var L=S.lists,h='<div class="ov" id="lov"><div class="pn"><div class="rw" style="justify-content:space-between"><h2 style="margin:0">Edit the lists</h2><button type="button" class="bt sm" data-lx="1">Done</button></div><p class="sub">Rename, reorder, add or delete items. Days already published keep the names they had.</p>';
@@ -12705,7 +12718,7 @@ function doMap(f){var mm=$("mm");mm.textContent="Resizing...";var im=new Image()
 function send(bl){if(!bl){mm.textContent="Could not read that picture.";return}fetch("/api/pitch/map",{method:"POST",headers:{"Content-Type":bl.type},body:bl}).then(function(r){return r.json()}).then(function(j){if(j.ok){MAPV=j.v;mm.textContent="Map saved.";render();var d=document.querySelector("details.cd");if(d)d.open=true}else mm.textContent=j.error||"Could not save the map."}).catch(function(){mm.textContent="Could not save. Check your connection."})}
 c.toBlob(function(b){if(b&&b.size>2300000)c.toBlob(send,"image/jpeg",0.85);else send(b)},f.type==="image/png"?"image/png":"image/jpeg",0.88)};im.onerror=function(){mm.textContent="That is not a picture I can read."};im.src=u}
 var app=$("app");
-app.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;if(t.getAttribute("data-sv")==="e"){if(V!=="edit"){V="edit";window.scrollTo(0,0);render()}return}if(t.getAttribute("data-sv")==="p"){if(V!=="preview"){ERR=vals(S.rows);DIRTY=true;whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()})}return}
+app.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;if(t.id==="hl"){e.preventDefault();HELP=true;var hp=$("hp");if(hp){hp.open=true;hp.scrollIntoView({behavior:"smooth",block:"start"})}return}if(t.getAttribute("data-sv")==="e"){if(V!=="edit"){V="edit";window.scrollTo(0,0);render()}return}if(t.getAttribute("data-sv")==="p"){if(V!=="preview"){ERR=vals(S.rows);DIRTY=true;whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()})}return}
 if(t.id==="dt"){CALO=!CALO;NEWD=false;MOVE=false;render();return}if(t.id==="nd"){CALO=!CALO;NEWD=true;MOVE=false;CALM="";render();return}if(t.getAttribute("data-mv")){CALO=true;MOVE=true;NEWD=false;CALM="";render();return}if(t.getAttribute("data-c")){var m=(CALM||(S.date||TODAY).slice(0,7)),d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+ +t.getAttribute("data-c"),1));CALM=d.toISOString().slice(0,7);render();return}
 if(t.getAttribute("data-sort")){SORT=t.getAttribute("data-sort");render();return}
 if(t.getAttribute("data-o")){var om=(OM||(S.date||TODAY).slice(0,7)),od=new Date(Date.UTC(+om.slice(0,4),+om.slice(5,7)-1+ +t.getAttribute("data-o"),1));OM=od.toISOString().slice(0,7);render();return}
