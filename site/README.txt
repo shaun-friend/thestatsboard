@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
 v3.86.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.3_settingsgroups.zip | v3.86.2
 v3.86.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.2_settingstabs.zip | v3.86.1
 v3.86.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.1_pitchsettings.zip | v3.86.0
@@ -469,6 +470,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.87.0 - Recent changes log, safeguarding email on one line, shorter TV subtitle
+- New: a Recent changes panel on the Admin Pitch allocation page lists the last 50 changes (allocations published, updated, cleared or moved; logo, pitch map and safeguarding image replaced or removed; settings saved), newest first, with the time and which sign-in made it (Club PIN, Fixtures PIN or Admin). It never records a name, a PIN or an address.
+- It uses a Cloudflare D1 database bound to the site with the variable name DB. Without that binding nothing changes: the panel says it is not switched on, and saving works exactly as before. A failure to write the log never blocks a save. The site creates its own table the first time it runs and keeps the latest 500 entries.
+- Changed: on the phone view the Safeguarding email address sits on its own line under Concerned about something?, on one line, and shrinks slightly on narrow phones. It is still a tap-to-email link.
+- Changed: the TV hold screen subtitle now reads just PITCH AND CHANGING ROOM ALLOCATIONS, without the Morning or Afternoon session wording or the until time.
+- Request limit: the log adds up to 3 D1 writes per live change (none on page views, TV or phone). Free D1 allows 100,000 row writes a day.
+- Docs: Admin guide, Releases and versions
 
 v3.86.3 - System settings one group at a time
 - Changed: System settings now shows one group at a time. The On this page links are replaced by a row of group buttons (Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts and reporting, Seasonal theme); only the chosen group is on screen. Pitch allocation opens first.

@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.87.0 29-Nov-2026 Recent changes log (D1, optional), safeguarding email on one line, TV subtitle without session wording.
 //   v3.86.3 29-Nov-2026 System settings: one group at a time with a row of group buttons (wraps on wide screens, scrolls with a fade on phones).
 //   v3.86.2 29-Nov-2026 System settings: Pitch allocation settings split into Club, Pictures, Ground and Messages tabs.
 //   v3.86.1 29-Nov-2026 System settings: one Pitch allocation settings group (map upload moved in); picture uploads no longer light the unsaved bar; Save refreshes the public pitch data.
@@ -454,7 +455,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.86.3";
+const VERSION = "v3.87.0";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -503,6 +504,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
 v3.86.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.3_settingsgroups.zip | v3.86.2
 v3.86.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.2_settingstabs.zip | v3.86.1
 v3.86.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.1_pitchsettings.zip | v3.86.0
@@ -929,6 +931,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.87.0 - Recent changes log, safeguarding email on one line, shorter TV subtitle
+- New: a Recent changes panel on the Admin Pitch allocation page lists the last 50 changes (allocations published, updated, cleared or moved; logo, pitch map and safeguarding image replaced or removed; settings saved), newest first, with the time and which sign-in made it (Club PIN, Fixtures PIN or Admin). It never records a name, a PIN or an address.
+- It uses a Cloudflare D1 database bound to the site with the variable name DB. Without that binding nothing changes: the panel says it is not switched on, and saving works exactly as before. A failure to write the log never blocks a save. The site creates its own table the first time it runs and keeps the latest 500 entries.
+- Changed: on the phone view the Safeguarding email address sits on its own line under Concerned about something?, on one line, and shrinks slightly on narrow phones. It is still a tap-to-email link.
+- Changed: the TV hold screen subtitle now reads just PITCH AND CHANGING ROOM ALLOCATIONS, without the Morning or Afternoon session wording or the until time.
+- Request limit: the log adds up to 3 D1 writes per live change (none on page views, TV or phone). Free D1 allows 100,000 row writes a day.
+- Docs: Admin guide, Releases and versions
 
 v3.86.3 - System settings one group at a time
 - Changed: System settings now shows one group at a time. The On this page links are replaced by a row of group buttons (Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts and reporting, Seasonal theme); only the chosen group is on screen. Pitch allocation opens first.
@@ -4022,6 +4032,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.87.0", "Admin Pitch allocation has a Recent changes panel (needs a D1 database named DB). The phone Safeguarding email sits on one line, and the TV subtitle no longer says Morning or Afternoon session."],
       ["v3.86.3", "System settings shows one group at a time: pick Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts or Seasonal theme from the row of buttons at the top."],
       ["v3.86.2", "The Pitch allocation settings card in System settings now has four tabs: Club, Pictures, Ground and Messages."],
       ["v3.86.1", "System settings has one Pitch allocation settings card (club name, logo, pitch map, safeguarding, ground and messages). Picture uploads no longer show Unsaved changes, and saving settings refreshes the phone and TV straight away."],
@@ -5334,6 +5345,14 @@ ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When t
 <div class="pm" style="border-top:1px solid #2a3a33;padding-top:14px"><b>Parents' phone view</b><small>What the QR code opens. Today's allocations, weather and ground information.</small><div class="pq"><div style="flex:1;min-width:220px"><div class="adr" id="ad-p"></div><div class="pb"><a class="pgh" href="/pitch-and-changing-room-allocation/phone">Open</a><button type="button" class="pgh" data-cp="p">Copy address</button><button type="button" class="pgh" id="qrdl">Download QR code</button></div></div><span id="qrh" class="qrh" role="img" aria-label="QR code for the parents phone view"></span></div></div></div></details></div>
 <div class="nb"><div class="nh"><div><b>Is it ready?</b><small>Everything the screens need. Anything not done shows what is missing and links to where it is set.</small></div></div><div id="rdy"><div class="rd"><small>Loading...</small></div></div></div>
 <div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
+<div class="nb"><div class="nh"><div><b>Recent changes</b><small>The last 50 changes to allocations, pictures and settings, newest first. It shows which sign-in made each change, never a name or an address.</small></div></div><div id="aud"><div class="rd"><small>Loading...</small></div></div></div>
+<script>(function(){var e=document.getElementById("aud");function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+fetch("/api/pitch/audit",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
+if(!j.on){e.innerHTML='<div class="rd"><small>Not switched on. Add a D1 database to this site with the variable name DB and it starts recording.</small></div>';return}
+if(j.error){e.innerHTML='<div class="rd"><small>The log could not be read just now. Reload to try again.</small></div>';return}
+if(!j.items.length){e.innerHTML='<div class="rd"><small>Nothing recorded yet. Changes made from now on will appear here.</small></div>';return}
+var h="";j.items.forEach(function(x){var d=new Date(x.at),t=isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"});
+h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(t)+' &middot; '+H(x.who)+'</small></div></div>'});e.innerHTML=h}).catch(function(){e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})})();</script>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
 <div class="cd" style="overflow-x:auto"><table id="pu" style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;color:#7fd89a"><th style="padding:6px 8px">Date</th><th style="padding:6px 8px">Allocation</th><th style="padding:6px 8px">Phone visits</th><th style="padding:6px 8px">Via QR code</th><th style="padding:6px 8px">TV loads</th></tr></thead><tbody><tr><td colspan="5" style="padding:8px">Loading...</td></tr></tbody></table></div>
 <script>(function(){var $=function(i){return document.getElementById(i)},PT="/pitch-and-changing-room-allocation";
@@ -5960,6 +5979,7 @@ async function adminApi(request, url) {
     } }
   try { await kv.put(SETTINGS_KEY, JSON.stringify(s)); } catch (_) { return J({ ok: false, error: "Could not save to settings storage. Try again." }, 502); }
   SETTINGS_CACHE = { at: Date.now(), v: s }; applyClubTeams(s.club.teams);
+  await auditLog("Admin", "Settings", "Settings saved");
   if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(new URL(request.url).origin + "/api/pitch?edge=1")); } catch (_) {} }
   return J({ ok: true, savedAt: s.savedAt, label: ukStamp(s.savedAt) });
 }
@@ -12347,6 +12367,34 @@ async function ptLoad() {
   const kv = kvOf(); if (!kv) return ptClean(null);
   try { return ptClean(await kv.get(PT_KEY, { type: "json" })); } catch (_) { return ptClean(null); }
 }
+// ---- Audit log (Cloudflare D1). Optional: with no DB binding every function here quietly does nothing. ----
+let AUDIT_READY = false;
+function dbOf() { const d = SITE_ENV && SITE_ENV.DB; return d && typeof d.prepare === "function" ? d : null; }
+async function auditLog(who, kind, text) {
+  const db = dbOf(); if (!db) return;
+  const job = (async () => {
+    try {
+      if (!AUDIT_READY) { await db.prepare("CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, who TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL)").run(); AUDIT_READY = true; }
+      await db.prepare("INSERT INTO audit (at, who, kind, text) VALUES (?, ?, ?, ?)").bind(new Date().toISOString(), String(who).slice(0, 30), String(kind).slice(0, 30), String(text).replace(/[\u0000-\u001f]/g, " ").slice(0, 200)).run();
+      await db.prepare("DELETE FROM audit WHERE id <= (SELECT MAX(id) FROM audit) - 500").run();
+    } catch (_) { /* the log must never get in the way of a save */ }
+  })();
+  if (SITE_CTX && typeof SITE_CTX.waitUntil === "function") SITE_CTX.waitUntil(job); else await job;
+}
+async function auditList() {
+  const db = dbOf(); if (!db) return { on: false, items: [] };
+  try {
+    if (!AUDIT_READY) { await db.prepare("CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, who TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL)").run(); AUDIT_READY = true; }
+    const r = await db.prepare("SELECT at, who, kind, text FROM audit ORDER BY id DESC LIMIT 50").all();
+    return { on: true, items: (r && r.results) || [] };
+  } catch (_) { return { on: true, error: true, items: [] }; }
+}
+async function ptWho(request, env) {
+  const cp = env && typeof env.CLUB_PIN === "string" ? env.CLUB_PIN.trim() : "", fp = env && typeof env.FIXTURES_PIN === "string" ? env.FIXTURES_PIN.trim() : "";
+  if (cp && await checkSession("club", cp, cookieOf(request, CLUB_COOKIE))) return "Club PIN";
+  if (fp && await checkSession("fix", fp, cookieOf(request, PT_COOKIE))) return "Fixtures PIN";
+  return "Test site";
+}
 async function ptSave(doc) { const kv = kvOf(); if (!kv) return false; try { await kv.put(PT_KEY, JSON.stringify(doc)); return true; } catch (_) { return false; } }
 const ptUkDate = () => { const p = {}; for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())) p[x.type] = x.value; return p.year + "-" + p.month + "-" + p.day; };
 // Every published day is kept under its own date, so next week can be set up while this week is still on screen. The public list uses today's day when there is one.
@@ -12498,19 +12546,24 @@ async function pitchRoutes(request, url, label, env) {
     }
     return pinPage(label, "Enter the fixtures team PIN to set the pitch and changing room allocations.", cleanNext(url.searchParams.get("next") || ""), 200, act, H2);
   }
-  const needs = path === PT_PATH + "/manage" || path === "/api/pitch/admin" || path === "/api/pitch/map" || path === "/api/pitch/logo" || path === "/api/pitch/safe" || path === "/api/pitch/usage" || path === "/api/pitch/status" || path === "/api/pitch/season";
+  const needs = path === PT_PATH + "/manage" || path === "/api/pitch/admin" || path === "/api/pitch/map" || path === "/api/pitch/logo" || path === "/api/pitch/safe" || path === "/api/pitch/usage" || path === "/api/pitch/audit" || path === "/api/pitch/status" || path === "/api/pitch/season";
   if (!needs) return null;
   if (!(await ptAuthed(request, env, label))) {
     if (get && path === PT_PATH + "/manage") return new Response(null, { status: 303, headers: { "Location": PT_PATH + "/unlock?next=" + encodeURIComponent(PT_PATH + "/manage"), "Cache-Control": "no-store" } });
     return J({ ok: false, error: "Sign in again." }, 401);
   }
   if (path === PT_PATH + "/manage") return new Response(pitchManagePage(label), { headers: H });
+  const WHO = get ? "" : await ptWho(request, env);
   if (!get) { const origin = request.headers.get("Origin"); if (origin) { let oh = ""; try { oh = new URL(origin).host; } catch (_) { oh = ""; } if (oh !== url.host) return J({ ok: false, error: "Not allowed." }, 403); } }
   const kv = kvOf(); if (!kv) return J({ ok: false, error: "Settings storage is not connected." }, 503);
   if (path === "/api/pitch/season") {
     const h = await ptHistLoad(), lines = ["Date,Session,Age group,Pitch,Home changing room,Away changing room,Kick-off,Opposition,Published"];
     for (const d of Object.keys(h).sort()) for (const r of (h[d].rep || [])) lines.push([d, ptSession(r.ko) === "am" ? "Morning" : "Afternoon", r.age, r.pitch, ptJoin(r.home), ptJoin(r.away), r.ko, r.opp, h[d].at || ""].map(ptCsv).join(","));
     return new Response("\ufeff" + lines.join("\r\n") + "\r\n", { headers: { "Content-Type": "text/csv;charset=utf-8", "Content-Disposition": 'attachment; filename="pitch-allocations.csv"', "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  }
+  if (path === "/api/pitch/audit") {
+    if (!get) return J({ ok: false }, 405);
+    return J({ ok: true, ...(await auditList()) });
   }
   if (path === "/api/pitch/usage") {
     if (!get) return J({ ok: false }, 405);
@@ -12525,7 +12578,7 @@ async function pitchRoutes(request, url, label, env) {
     return J({ ok: true, pin: !!(env && typeof env.FIXTURES_PIN === "string" && env.FIXTURES_PIN.trim()), pitches: doc.lists.pitches.length, rooms: doc.lists.rooms.length, logo: doc.logov > 0 && !!doc.logot, today: { date: td, n: tr ? tr.n : 0, at: tr ? tr.at : "" }, next: fu ? { date: fu.date, n: fu.n } : { date: nd.toISOString().slice(0, 10), n: 0 } });
   }
   if (path === "/api/pitch/map") {
-    if (request.method === "DELETE") { const doc = await ptLoad(); try { await kv.delete(PT_MAP); } catch (_) { /* gone anyway */ } doc.mapv = 0; doc.mapt = ""; await ptSave(doc); return J({ ok: true, v: 0 }); }
+    if (request.method === "DELETE") { const doc = await ptLoad(); try { await kv.delete(PT_MAP); } catch (_) { /* gone anyway */ } doc.mapv = 0; doc.mapt = ""; await ptSave(doc); await auditLog(WHO, "Picture", "Removed the pitch map"); return J({ ok: true, v: 0 }); }
     if (request.method !== "POST") return J({ ok: false }, 405);
     const b = new Uint8Array(await request.arrayBuffer());
     if (b.length < 100) return J({ ok: false, error: "That is not a usable image." }, 400);
@@ -12534,11 +12587,11 @@ async function pitchRoutes(request, url, label, env) {
     if (!t) return J({ ok: false, error: "Use a PNG or JPG picture." }, 400);
     const doc = await ptLoad(); doc.mapv = Date.now() % 100000000000; doc.mapt = t;
     try { await kv.put(PT_MAP, b, { metadata: { t } }); } catch (_) { return J({ ok: false, error: "Could not save the picture. Try again." }, 502); }
-    await ptSave(doc); return J({ ok: true, v: doc.mapv });
+    await ptSave(doc); await auditLog(WHO, "Picture", "Replaced the pitch map"); return J({ ok: true, v: doc.mapv });
   }
   if (path === "/api/pitch/safe") {
     const purge = async () => { if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} } };
-    if (request.method === "DELETE") { const d0 = await ptLoad(); try { await kv.delete(PT_SAFE); } catch (_) { /* gone anyway */ } d0.safev = 0; d0.safet = ""; await ptSave(d0); await purge(); return J({ ok: true, v: 0 }); }
+    if (request.method === "DELETE") { const d0 = await ptLoad(); try { await kv.delete(PT_SAFE); } catch (_) { /* gone anyway */ } d0.safev = 0; d0.safet = ""; await ptSave(d0); await purge(); await auditLog(WHO, "Picture", "Removed the safeguarding image"); return J({ ok: true, v: 0 }); }
     if (request.method !== "POST") return J({ ok: false }, 405);
     const b = new Uint8Array(await request.arrayBuffer());
     if (b.length < 100) return J({ ok: false, error: "That is not a usable image." }, 400);
@@ -12547,11 +12600,11 @@ async function pitchRoutes(request, url, label, env) {
     if (!t) return J({ ok: false, error: "Use a PNG or JPG picture." }, 400);
     const d1 = await ptLoad(); d1.safev = Date.now() % 100000000000; d1.safet = t;
     try { await kv.put(PT_SAFE, b, { metadata: { t } }); } catch (_) { return J({ ok: false, error: "Could not save the picture. Try again." }, 502); }
-    await ptSave(d1); await purge(); return J({ ok: true, v: d1.safev });
+    await ptSave(d1); await purge(); await auditLog(WHO, "Picture", "Replaced the safeguarding image"); return J({ ok: true, v: d1.safev });
   }
   if (path === "/api/pitch/logo") {
     const purge = async () => { if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} } };
-    if (request.method === "DELETE") { const d0 = await ptLoad(); try { await kv.delete(PT_LOGO); } catch (_) { /* gone anyway */ } d0.logov = 0; d0.logot = ""; await ptSave(d0); await purge(); return J({ ok: true, v: 0 }); }
+    if (request.method === "DELETE") { const d0 = await ptLoad(); try { await kv.delete(PT_LOGO); } catch (_) { /* gone anyway */ } d0.logov = 0; d0.logot = ""; await ptSave(d0); await purge(); await auditLog(WHO, "Picture", "Removed the club logo"); return J({ ok: true, v: 0 }); }
     if (request.method !== "POST") return J({ ok: false }, 405);
     const b = new Uint8Array(await request.arrayBuffer());
     if (b.length < 100) return J({ ok: false, error: "That is not a usable image." }, 400);
@@ -12560,7 +12613,7 @@ async function pitchRoutes(request, url, label, env) {
     if (!t) return J({ ok: false, error: "Use a PNG or JPG picture." }, 400);
     const d1 = await ptLoad(); d1.logov = Date.now() % 100000000000; d1.logot = t;
     try { await kv.put(PT_LOGO, b, { metadata: { t } }); } catch (_) { return J({ ok: false, error: "Could not save the logo. Try again." }, 502); }
-    await ptSave(d1); await purge(); return J({ ok: true, v: d1.logov });
+    await ptSave(d1); await purge(); await auditLog(WHO, "Picture", "Replaced the club logo"); return J({ ok: true, v: d1.logov });
   }
   // /api/pitch/admin
   const doc = await ptLoad();
@@ -12574,22 +12627,23 @@ async function pitchRoutes(request, url, label, env) {
     // Writes to the settings store are the scarce thing on the free plan, so a save only writes what actually changed: nothing when nothing changed (Preview and repeat saves are free), one write of the draft, and one of the season record when the live day changed.
     const lists = ptCleanLists(b.lists || doc.lists), before = JSON.stringify([doc.lists, doc.date, doc.rows]);
     doc.lists = lists; doc.date = ptDateOk(b.date); doc.rows = ptCleanRows(b.rows, lists);
-    let dirty = JSON.stringify([doc.lists, doc.date, doc.rows]) !== before, histDirty = false, bump = false;
+    let dirty = JSON.stringify([doc.lists, doc.date, doc.rows]) !== before, histDirty = false, bump = false, act = "";
     // Saving is publishing: a clean day goes live straight away so nobody has to remember a Publish button. A day with a blocking problem stays a draft (the last live version stays on screen).
     const bl = ptValidate(doc.rows, doc.lists).filter(e => !e.w);
     if (doc.date && !bl.length && (doc.rows.length || hist[doc.date])) {
-      if (!doc.rows.length) { delete hist[doc.date]; if (doc.pub && doc.pub.date === doc.date) doc.pub = ptLatest(hist); dirty = histDirty = true; }
+      if (!doc.rows.length) { delete hist[doc.date]; if (doc.pub && doc.pub.date === doc.date) doc.pub = ptLatest(hist); dirty = histDirty = true; act = "Cleared the allocations for " + doc.date; }
       else {
         const rows = doc.rows.map(r => ({ ...r })), rep = ptNamed(doc.rows, doc.lists), prev = hist[doc.date];
         if (!prev || JSON.stringify(prev.rows) !== JSON.stringify(rows) || JSON.stringify(prev.rep) !== JSON.stringify(rep)) {
           const at = new Date().toISOString();
           doc.pub = { date: doc.date, rows, rep, at }; hist[doc.date] = { at, rows, rep };
-          dirty = histDirty = true; bump = !prev || prev.rows.length !== rows.length;
+          dirty = histDirty = true; bump = !prev || prev.rows.length !== rows.length; act = (prev ? "Updated " : "Published ") + rows.length + " game" + (rows.length === 1 ? "" : "s") + " for " + doc.date;
         }
       }
     }
     if (dirty && !(await ptSave(doc))) return J({ ok: false, error: "Could not save. Try again." }, 502);
     if (histDirty && !(await ptHistSave(hist))) return J({ ok: false, error: "Saved, but the season record could not be updated." }, 502);
+    if (act) await auditLog(WHO, "Allocations", act);
     if (bump && doc.pub) await ptBump(request, [], { date: doc.date, n: doc.rows.length });
     if (dirty && typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} }
     return J(out(doc));
@@ -12609,6 +12663,7 @@ async function pitchRoutes(request, url, label, env) {
       delete hist[doc.date]; if (doc.pub && doc.pub.date === doc.date) doc.pub = ptLatest(hist);
       if (!(await ptSave(doc))) return J({ ok: false, error: "Could not publish. Try again." }, 502);
       if (!(await ptHistSave(hist))) return J({ ok: false, error: "Cleared, but the season record could not be saved. Publish again." }, 502);
+      await auditLog(WHO, "Allocations", "Cleared the allocations for " + doc.date);
       return J(out(doc));
     }
     if (errs.length) return J({ ok: false, error: "Fix the problems shown first.", errors: errs }, 422);
@@ -12616,6 +12671,7 @@ async function pitchRoutes(request, url, label, env) {
     if (!(await ptSave(doc))) return J({ ok: false, error: "Could not publish. Try again." }, 502);
     hist[doc.date] = { at: doc.pub.at, rows: doc.pub.rows, rep: ptNamed(doc.pub.rows, doc.lists) };
     if (!(await ptHistSave(hist))) return J({ ok: false, error: "Published, but the season record could not be saved. Publish again." }, 502);
+    await auditLog(WHO, "Allocations", "Published " + doc.rows.length + " game" + (doc.rows.length === 1 ? "" : "s") + " for " + doc.date);
     await ptBump(request, [], { date: doc.date, n: doc.rows.length });
     if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} }
     return J(out(doc));
@@ -12637,6 +12693,7 @@ async function pitchRoutes(request, url, label, env) {
     if (doc.pub && doc.pub.date === from) doc.pub = { ...doc.pub, date: to };
     if (!(await ptSave(doc))) return J({ ok: false, error: "Could not move. Try again." }, 502);
     if (!(await ptHistSave(hist))) return J({ ok: false, error: "Could not move. Try again." }, 502);
+    await auditLog(WHO, "Allocations", "Moved " + from + " to " + to);
     if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} }
     return J(out(doc));
   }
@@ -12720,7 +12777,7 @@ $("hh").textContent=sun?"Pitch and Changing Room allocations will be here soon!"
 $("hs").textContent=sun?"Pop to the club kitchen for a coffee and a bacon roll, then check your phone with this QR code":"Check back later, or use this QR code to check from your phone";
 if(lastQ!=="h"){qr($("hq"),LINK,210);lastQ="h"}$("h3").textContent="WELCOME TO "+String(D.club||"").toUpperCase();fitEl($("h3"));fitEl($("h4"))}
 function list(now){$("hold").style.display="none";$("main").style.display="block";var p=pick(now),rows=p.rows,n=rows.length,two=n>6;
-$("bg").innerHTML=lgo();$("bg").style.display=D.logo?"flex":"none";var li=$("bg").querySelector("img");if(li&&!li.complete)li.onload=function(){fitEl($("h1"));fitEl($("h2"))};$("h1").textContent="WELCOME TO "+String(D.club||"").toUpperCase();$("h2").textContent="PITCH AND CHANGING ROOM ALLOCATIONS "+DOT+" "+(p.s==="am"?"MORNING SESSION UNTIL 12:00":"AFTERNOON SESSION FROM 12:00");$("dv").textContent=fmtD(D.date);
+$("bg").innerHTML=lgo();$("bg").style.display=D.logo?"flex":"none";var li=$("bg").querySelector("img");if(li&&!li.complete)li.onload=function(){fitEl($("h1"));fitEl($("h2"))};$("h1").textContent="WELCOME TO "+String(D.club||"").toUpperCase();$("h2").textContent="PITCH AND CHANGING ROOM ALLOCATIONS";$("dv").textContent=fmtD(D.date);
 if(lastQ!=="l"){qr($("qq"),LINK,122);lastQ="l"}
 var per=two?Math.ceil(n/2):n,hh=two?60:74,rh=Math.min(two?112:108,Math.floor((790-hh*2)/Math.max(per,1))),f=two?0.34:0.5,cs=Math.round(rh*(two?0.4:0.55)),cols=two?[rows.slice(0,per),rows.slice(per)]:[rows],h="",wd=two?[9,39,19,10,10,13]:[11,33,21,11.5,11.5,12];
 cols.forEach(function(cl){h+='<div class="tw"><table><colgroup>';wd.forEach(function(w){h+='<col style="width:'+w+'%">'});h+='</colgroup><thead><tr style="height:'+hh+'px"><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Age</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Fixture</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Pitch</span></th><th colspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Changing room</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">KO</span></th></tr><tr style="height:'+hh+'px"><th style="font-size:'+(two?22:32)+'px"><span class="fit">Home</span></th><th style="font-size:'+(two?22:32)+'px"><span class="fit">Away</span></th></tr></thead><tbody>';
@@ -12779,7 +12836,7 @@ h+='<div class="chips">';ages.forEach(function(a){h+='<button type="button" data
 var r=rows.filter(function(x){return x.age===SA})[0];
 if(r){var rm=roomTxt(r);h+='<div class="card"><h2>'+E(r.age)+'</h2>'+(r.opp&&r.opp.n?'<div class="fxr">'+cr(D.crest,D.club)+'<u>v</u>'+cr(r.opp.id,r.opp.n)+'<b>'+E(r.opp.n)+'</b></div>':"")+'<div class="kv"><div><small>PITCH</small><b>'+E(r.pitch)+'</b></div><div><small>KICK-OFF</small><b>'+E(r.ko)+'</b></div><div><small>'+E((D.club||"Home").replace(/ (rugby|rfc|rufc).*$/i,"").toUpperCase())+' CHANGING ROOM</small><b>'+(rm.h?E(rm.h):"&ndash;")+'</b></div><div><small>'+(r.opp&&r.opp.n?E(r.opp.n.toUpperCase())+' CHANGING ROOM':"AWAY CHANGING ROOM")+'</small><b>'+(rm.a?E(rm.a):"&ndash;")+'</b></div></div>'+'</div>'}
 if(D.map)h+='<div class="card"><small class="lb2">PITCH MAP</small><button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button></div>';
-if(D.safe||D.safeEmail)h+='<div class="card"><small class="lb2">SAFEGUARDING</small>'+(D.safe?'<button type="button" class="mp" id="sg"><img alt="Safeguarding information" src="/api/pitch/safe?v='+D.safe+'"><span>Tap to open and zoom</span></button>':"")+(D.safeEmail?'<div style="margin-top:'+(D.safe?"12":"0")+'px;font-size:15px">Concerned about something? <a href="mailto:'+E(D.safeEmail)+'" style="color:#ffd166;font-weight:700;word-break:break-all">'+E(D.safeEmail)+'</a></div>':"")+'</div>';
+if(D.safe||D.safeEmail)h+='<div class="card"><small class="lb2">SAFEGUARDING</small>'+(D.safe?'<button type="button" class="mp" id="sg"><img alt="Safeguarding information" src="/api/pitch/safe?v='+D.safe+'"><span>Tap to open and zoom</span></button>':"")+(D.safeEmail?'<div style="margin-top:'+(D.safe?"12":"0")+'px;font-size:15px">Concerned about something?</div><div style="margin-top:4px"><a href="mailto:'+E(D.safeEmail)+'" style="color:#ffd166;font-weight:700;white-space:nowrap;font-size:clamp(11px,3.6vw,15px)">'+E(D.safeEmail)+'</a></div>':"")+'</div>';
 h+='<div class="lb">ALL GAMES</div>';rows.forEach(function(x){h+='<button type="button" class="gm" data-a="'+E(x.age)+'"><span class="x"><span style="display:block;color:#f2f6f4"><b style="min-width:0">'+E(x.age)+'</b>'+(x.opp&&x.opp.n?" &middot; "+E((D.club||"Home").replace(/ (rugby|rfc|rufc|football).*$/i,""))+" v "+E(x.opp.n):"")+'</span><span style="display:block;margin-top:2px">'+(x.pitch?E(x.pitch)+" &middot; ":"")+'<span style="color:#ffd166;font-weight:700">'+E(x.ko)+'</span></span></span></button>'});
 h+=info(false);$("app").innerHTML=h;wire($("app"))}
 $("app").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;if(t.id==="mp"){openMap("/api/pitch/map?v="+D.map);return}if(t.id==="sg"){openMap("/api/pitch/safe?v="+D.safe);return}if(t.getAttribute("data-s")){SS=t.getAttribute("data-s");box();return}if(t.getAttribute("data-a")){SA=t.getAttribute("data-a");box();window.scrollTo(0,0)}});
