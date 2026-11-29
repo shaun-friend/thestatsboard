@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.84.7 29-Nov-2026 Pitch allocation: Setup moved to the bottom of the fixtures team page.
 //   v3.84.6 29-Nov-2026 Pitch allocation TV: our club name shown beside our crest in the fixture column.
 //   v3.84.5 29-Nov-2026 Pitch allocation: fixtures team page has a How to use this page section with a Send on WhatsApp button.
 //   v3.84.4 29-Nov-2026 Pitch allocation: several ground locations (name, description, Google Maps link) as a list in System settings and Where to find us on the phone view.
@@ -444,7 +445,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.84.6";
+const VERSION = "v3.84.7";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -493,6 +494,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.84.7 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.7_setuplast.zip | v3.84.6
 v3.84.6 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.6_clubname.zip | v3.84.5
 v3.84.5 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.5_instructions.zip | v3.84.4
 v3.84.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.4_locations.zip | v3.84.3
@@ -909,6 +911,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.84.7 - Setup moved to the bottom of the fixtures team page
+- Owner request (29-Nov-2026): Setup is used rarely, so it should not sit above the day being edited.
+- Changed, fixtures team page: the Setup section (links, QR code, pitch map, saved days and tools) now sits near the bottom, above How to use this page. The date and age groups are the first things on the page.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.84.6 - Club name on the TV fixture column
 - Owner request (29-Nov-2026): the TV screen fixture column should also say our own team name, not just the crest.
@@ -3936,6 +3943,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.84.7", "On the fixtures team page, Setup (links, QR code, pitch map and tools) now sits near the bottom, so the date and age groups come first."],
       ["v3.84.6", "The Pitch and Changing Room TV screen now shows our own club name next to our crest in each fixture, for example Ivybridge v Tavistock."],
       ["v3.84.5", "The fixtures team page now has step-by-step instructions at the bottom, with a Need help? link at the top and a button that sends them on WhatsApp with the page link filled in (the PIN is not included)."],
       ["v3.84.4", "System settings now has a Locations list (up to five places, each with a name, a short description and a Google Maps link), shown to parents as Where to find us. Only places with a name and a link appear."],
@@ -12682,7 +12690,7 @@ function helpTxt(){var n=String.fromCharCode(10),t="*How to set up the pitch and
 function help(){var h='<details class="cd" id="hp"'+(HELP?" open":"")+'><summary>How to use this page</summary><ol style="padding-left:20px;margin:0 0 10px">';HS.forEach(function(x){h+='<li style="margin:0 0 10px"><b>'+E(x[0])+'.</b> '+E(x[1])+"</li>"});h+='</ol><span class="lb">GOOD TO KNOW</span><ul style="padding-left:20px;margin:0 0 12px">';HN.forEach(function(x){h+='<li style="margin:0 0 6px">'+E(x)+"</li>"});h+='</ul><a class="bt" style="display:flex;align-items:center;justify-content:center;background:#2f9e5b;border-color:#2f9e5b;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(helpTxt())+'">Send these instructions on WhatsApp</a><p class="sub" style="margin:8px 0 0">The message has the link to this page. It does not include the PIN, so send that separately.</p></details>';return h}
 function render(){var L=S.lists,h='<h1>Pitch and changing room allocation</h1><p class="sub">Set the pitches and changing rooms for the minis and juniors, make your changes, then press Save now to keep them. The TV screen and the parents&rsquo; phones can take up to 2 minutes to show it. Preview shows how it will look.'+(V==="edit"?' <b>Need help? <a href="#hp" id="hl" style="color:#7fd89a">Tap here for step-by-step instructions.</a></b>':"")+'</p>';
 h+='<div class="st"><button type="button" data-sv="e" class="'+(V==="edit"?"on":"dn")+'">1 Edit</button><button type="button" data-sv="p" class="'+(V==="preview"?"on":PUBD?"dn":"")+'">2 Preview</button></div>';
-if(V==="edit"){h+=setup();h+='<div class="cd"><span class="lb" style="margin-top:0">DAY BEING EDITED</span><div class="rw" style="gap:8px"><button type="button" class="dtb" id="dt" style="flex:1"><span>'+E(fmtL(S.date))+'</span><span>&#9662;</span></button><button type="button" class="bt sm" id="nd" style="white-space:nowrap">+ New date</button></div>'+(CALO&&NEWD?'<p class="sub" style="margin:8px 0 0">Pick the date for the new allocation. It starts empty, and this day stays as it is.</p>':"")+(CALO&&MOVE?'<p class="sub" style="margin:8px 0 0">Pick the new date for everything set up on '+E(fmtL(S.date))+'. The old date will be empty afterwards.</p>':"")+cal()+(S.rows.length||PUB&&PUB.date===S.date||DAYS.some(function(d){return d.date===S.date})?(DELC?'<div class="er" style="margin-top:10px"><div>Delete everything set up for '+E(fmtL(S.date))+'? This clears the draft, takes it off the screen and phones and removes it from the season record.</div><div class="rw" style="margin-top:8px"><button type="button" class="bt sm" data-dy="1" style="border-color:#c0494f;color:#ffb8bc">Yes, delete the whole day</button><button type="button" class="bt sm" data-dn="1">Cancel</button></div></div>':'<div class="rw" style="margin-top:10px"><button type="button" class="bt sm" data-mv="1">Move to another date</button><button type="button" class="bt sm" data-dd="1" style="color:#ffb8bc">Delete this day</button></div>'):"")+"</div>";
+if(V==="edit"){h+='<div class="cd"><span class="lb" style="margin-top:0">DAY BEING EDITED</span><div class="rw" style="gap:8px"><button type="button" class="dtb" id="dt" style="flex:1"><span>'+E(fmtL(S.date))+'</span><span>&#9662;</span></button><button type="button" class="bt sm" id="nd" style="white-space:nowrap">+ New date</button></div>'+(CALO&&NEWD?'<p class="sub" style="margin:8px 0 0">Pick the date for the new allocation. It starts empty, and this day stays as it is.</p>':"")+(CALO&&MOVE?'<p class="sub" style="margin:8px 0 0">Pick the new date for everything set up on '+E(fmtL(S.date))+'. The old date will be empty afterwards.</p>':"")+cal()+(S.rows.length||PUB&&PUB.date===S.date||DAYS.some(function(d){return d.date===S.date})?(DELC?'<div class="er" style="margin-top:10px"><div>Delete everything set up for '+E(fmtL(S.date))+'? This clears the draft, takes it off the screen and phones and removes it from the season record.</div><div class="rw" style="margin-top:8px"><button type="button" class="bt sm" data-dy="1" style="border-color:#c0494f;color:#ffb8bc">Yes, delete the whole day</button><button type="button" class="bt sm" data-dn="1">Cancel</button></div></div>':'<div class="rw" style="margin-top:10px"><button type="button" class="bt sm" data-mv="1">Move to another date</button><button type="button" class="bt sm" data-dd="1" style="color:#ffb8bc">Delete this day</button></div>'):"")+"</div>";
 var am=0,pm=0;S.rows.forEach(function(r){if(r.ko)(sess(r.ko)==="am"?am++:pm++)});
 h+='<div class="tb"><button type="button" data-t="am"'+(TAB==="am"?' class="on"':"")+">Morning ("+am+')</button><button type="button" data-t="pm"'+(TAB==="pm"?' class="on"':"")+">Afternoon ("+pm+")</button></div>";
 var any=false,rs="",ord=[];S.rows.forEach(function(r,i){if(!r.ko||sess(r.ko)===TAB)ord.push(i)});
@@ -12690,7 +12698,7 @@ ord.sort(function(a,b){var x=S.rows[a],y=S.rows[b],ka=x.ko||"99:99",kb=y.ko||"99
 ord.forEach(function(i){any=true;rs+=row(S.rows[i],i)});
 h+='<div class="rw" style="justify-content:space-between;margin:0 0 10px"><button type="button" class="bt sm" id="ls">Edit the lists</button><span class="rw" style="gap:6px;align-items:center"><span class="sub" style="margin:0">Sort by</span><button type="button" class="bt sm'+(SORT==="age"?" go":"")+'" data-sort="age">Age group</button><button type="button" class="bt sm'+(SORT==="ko"?" go":"")+'" data-sort="ko">Kick-off</button></span></div>';
 if(any)h+='<table class="tb2"><colgroup><col style="width:12%"><col style="width:21%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:11%"><col style="width:5%"></colgroup><thead><tr><th rowspan="2">Age</th><th rowspan="2">Fixture</th><th rowspan="2">Pitch</th><th colspan="2">Changing room</th><th rowspan="2">KO</th><th rowspan="2"></th></tr><tr><th>Home</th><th>Away</th></tr></thead><tbody>'+rs+"</tbody></table>";
-else h+='<p class="sub">Nothing in this session yet.</p>';h+='<button type="button" class="bt" style="width:100%" id="ad">+ Add age group</button>'+summary()+ovr()+help()}
+else h+='<p class="sub">Nothing in this session yet.</p>';h+='<button type="button" class="bt" style="width:100%" id="ad">+ Add age group</button>'+summary()+ovr()+setup()+help()}
 else{h+=preview()}
 $("app").innerHTML=h;wire($("app"));bar();if(V==="edit"){var q=$("qq");if(q)qr(q,location.origin+PT+"/phone",120)}}
 function summary(){var L=S.lists,am=[],pm=[];S.rows.slice().sort(function(a,b){return ai(a.age)-ai(b.age)}).forEach(function(r){if(!r.age||!r.ko)return;(sess(r.ko)==="am"?am:pm).push(nm(L.ages,r.age))});if(!am.length&&!pm.length)return"";

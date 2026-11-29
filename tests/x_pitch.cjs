@@ -71,7 +71,7 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
 {c('Need help link is shown under the title',(await p.$$('#hl')).length===1);await p.click('#hl');await p.waitForFunction(()=>document.querySelector('#hp').open);c('Need help opens How to use this page',true);
  const wa=await p.$eval('#hp a[href^="https://wa.me/"]',a=>decodeURIComponent(a.getAttribute('href')));c('WhatsApp message has the manage page link',/\/pitch-and-changing-room-allocation\/manage/.test(wa)&&/Save now/.test(wa));c('WhatsApp message says the PIN is sent separately',/PIN separately/.test(wa)&&!/PIN is /.test(wa))}
 // several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
-{await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
+{await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.waitForFunction(()=>/10 Nov/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
  await p.click('#nd');await p.waitForSelector('#cal');c('New date explains it starts empty',/starts empty/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);
@@ -79,7 +79,7 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  c('the calendar at the bottom marks the day that is set up',(await p.$$('#ov button.has')).length===1);
  await p.click('#ov button.has');await p.waitForSelector('tr.cl');c('tapping a marked day opens it',(await p.$$('tr.cl')).length===1);
  await p.click('#ov button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);c('tapping an empty day starts a new one',true)}
-{await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
+{await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.waitForFunction(()=>/11 Nov/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
  await p.click('#ad');await p.waitForSelector('tr.cl');c('three rooms read 1, 2 & 3 and two read 4 & 5',/Home 1, 2 & 3/.test(await p.innerText('tr.cl'))&&/Away 4 & 5/.test(await p.innerText('tr.cl')));
  await p.click('button[data-del="1"]');
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
