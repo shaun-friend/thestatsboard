@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.84.3 29-Nov-2026 Pitch allocation: optional exact ground map link or coordinates; Ground location and Directions search for the club by name when none is set.
 //   v3.84.2 29-Nov-2026 Admin: General message and Parking message boxes and format buttons laid out properly on a phone.
 //   v3.84.1 29-Nov-2026 Pitch allocation phone view: general and parking messages and a small ground location link at all times; messages take line breaks and simple formatting.
 //   v3.84.0 29-Nov-2026 Admin: new System settings page grouping the club-wide settings; pages that need a setting link to it.
@@ -440,7 +441,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.84.2";
+const VERSION = "v3.84.3";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -489,6 +490,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.84.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.3_ground_map.zip | v3.84.2
 v3.84.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.2_message_boxes.zip | v3.84.1
 v3.84.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.1_phone_messages.zip | v3.84.0
 v3.84.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.0_system_settings.zip | v3.83.13
@@ -901,6 +903,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.84.3 - Exact ground location
+- Reported (29-Nov-2026): the postcode only took the phone to a general area (the middle of the postcode, which in a rural area can be a mile or more away).
+- New, Admin, System settings, Ground: an optional Ground map link. Paste a Google Maps share link for the ground or exact coordinates such as 50.3900,-3.9100. Only coordinates and https Google Maps links are accepted.
+- Changed, phone view: the Ground location link and the Directions button use that link or those coordinates. When none is set they search for the club name and postcode together, which finds the club better than the bare postcode. The postcode is still used for the weather.
+- Docs: Admin guide, Releases and versions
 
 v3.84.2 - Admin: message boxes on a phone
 - Fixed, Admin, System settings, Ground: the General message and Parking message boxes were narrow and white and the B, List and Link buttons were huge on a phone. The boxes are now full width in the Admin style (light version too), the buttons are small, the character count sits under each box and the preview is labelled.
@@ -3705,7 +3713,7 @@ const DOC_SECTIONS = [
       ["Club set-up: Our teams", "Your teams: friendly name, colour, crest, league and order, used across the whole site. Each team also has a Match day TV page switch (off until you turn it on) and a Stop showing at time (default 6:00pm): see Match Stats."],
       ["Club set-up: Players and sponsors", "One hub with three tabs: Players (every current player once, choose a team, give or take off up to two sponsors, tick several players to give them one sponsor), Sponsors (each sponsor with its players, add, rename or remove) and Admin (Season set-up, backup and logos). Logos, tile colours and backup are on the Logos and backup page."],
       ["Screens and notices: Paired screens", "Screens set up with the quick setup page, with Kick out."],
-      ["Settings and help: System settings", "The club-wide settings other pages depend on, in separate cards with one Save for the whole page: Club (name and welcome line), Ground (postcode, a general message and a parking message; both keep line breaks and allow **bold**, - bullets and web links, with a preview), Sign-in (how long a PIN sign-in lasts), Match Centre (layout, Win Predictor, walkover colours, around the league strip), TV banner and footer, Counts and reporting, and the Seasonal theme. Pages and screens that need a setting say so and link here, for example the Pitch allocation page and the Usage page. The old addresses /admin#screens, #privacy and #access still open the right card."],
+      ["Settings and help: System settings", "The club-wide settings other pages depend on, in separate cards with one Save for the whole page: Club (name and welcome line), Ground (postcode, an optional ground map link or coordinates for an exact Ground location and Directions, a general message and a parking message; both keep line breaks and allow **bold**, - bullets and web links, with a preview), Sign-in (how long a PIN sign-in lasts), Match Centre (layout, Win Predictor, walkover colours, around the league strip), TV banner and footer, Counts and reporting, and the Seasonal theme. Pages and screens that need a setting say so and link here, for example the Pitch allocation page and the Usage page. The old addresses /admin#screens, #privacy and #access still open the right card."],
       ["Screens and notices: Site notices", "The homepage notice and the TV screen notice."],
       ["Screens and notices: TV rotation", "The pages one rotating TV link plays, with the days each shows."],
       ["Monitoring: RFU feed log", "Times the RFU feed left out a game or answered incompletely."],
@@ -3905,6 +3913,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.84.3", "The Ground location link and Directions can now use an exact map link or coordinates set in System settings, because a postcode only finds the middle of its area. Without one they search for the club name and postcode."],
       ["v3.84.2", "Admin: the General message and Parking message boxes are full width with small format buttons and the character count underneath, so they fit a phone."],
       ["v3.84.1", "The parents' phone view now always shows the club's general message and parking message, plus a small Ground location link. Both messages take line breaks, bold, bullets and links, and the general message is longer (1,000 characters)."],
       ["v3.84.0", "Admin has a new System settings page that gathers the club-wide settings (club name, ground, sign-in, features, counts and the seasonal theme) in separate cards, and pages that depend on a setting now link to it."],
@@ -4316,7 +4325,7 @@ const SETTINGS_DEFAULT = () => ({
   theme: { mode: "auto", from: { d: 10, m: 12 }, to: { d: 2, m: 1 }, tv: true, phone: true, home: true, tvAnim: false },
   maintenance: { on: false, pun: "random", extra: "", lines: MAINT_LINES_DEFAULT.slice() },
   club: { teams: TEAMS_DEFAULT.map(t => ({ ...t })), saved: false },
-  pitch: { club: "Ivybridge Rugby Club", welcome: "", postcode: "", rooms: "", parking: "" },
+  pitch: { club: "Ivybridge Rugby Club", welcome: "", postcode: "", map: "", rooms: "", parking: "" },
   tv: { items: [], order: ["all", ...TEAMS_DEFAULT.map(t => String(t.team))], off: [], theme: "dark", name: false, dots: false, prog: false, auto: false, seen: TEAMS_DEFAULT.map(t => String(t.team)) },
   savedAt: ""
 });
@@ -4827,7 +4836,7 @@ function cleanSettings(raw) {
     if (Array.isArray(m.lines)) { const seen = new Set(), out = []; for (const x of m.lines) { const l = txt(x, 100).replace(/[<>]/g, ""); if (l && !seen.has(l) && out.length < 20) { seen.add(l); out.push(l); } } d.maintenance.lines = out; }
     const pk = typeof m.pun === "string" ? txt(m.pun, 100).replace(/[<>]/g, "") : "random";
     d.maintenance.pun = pk === "random" || pk === "none" || d.maintenance.lines.includes(pk) ? pk : "random"; }
-  { const pc = r.pitch && typeof r.pitch === "object" ? r.pitch : {}; d.pitch.club = txt(pc.club, 40).replace(/[<>]/g, "") || d.pitch.club; d.pitch.welcome = txt(pc.welcome, 120).replace(/[<>]/g, ""); d.pitch.postcode = txt(pc.postcode, 10).replace(/[^A-Za-z0-9 ]/g, "").toUpperCase(); d.pitch.rooms = mtx(pc.rooms, 1000); d.pitch.parking = mtx(pc.parking, 500); }
+  { const pc = r.pitch && typeof r.pitch === "object" ? r.pitch : {}; d.pitch.club = txt(pc.club, 40).replace(/[<>]/g, "") || d.pitch.club; d.pitch.welcome = txt(pc.welcome, 120).replace(/[<>]/g, ""); d.pitch.postcode = txt(pc.postcode, 10).replace(/[^A-Za-z0-9 ]/g, "").toUpperCase(); d.pitch.map = ptMapLink(pc.map); d.pitch.rooms = mtx(pc.rooms, 1000); d.pitch.parking = mtx(pc.parking, 500); }
   d.tv = cleanTv(r.tv, ids);
   if (clubT) d.club = { teams: clubT, saved: true };
   d.savedAt = typeof r.savedAt === "string" ? r.savedAt.slice(0, 40) : "";
@@ -5118,6 +5127,7 @@ ${sw("fm", s.features.contact, "Message form for visitors", "Adds a Message the 
 </div></div>
 <div class="og" id="og-ground"><div class="oh"><b>Ground</b><small>Used on the parents' phone view: the weather and Find us with Directions before the day, a small Ground location link at all times, and the general and parking messages. Without the postcode the weather, Directions and the location link stay off. <a href="#pitch" style="color:#7fd89a">Pitch allocation</a> needs these.</small></div><div class="ob">
 <div class="nb"><div class="nh"><div><b>Ground postcode</b><small>Used for the weather and the Directions button on the phone view before the day (Directions are hidden on the day itself).</small></div></div><input class="in" id="pcp" maxlength="10" autocomplete="off" placeholder="e.g. PL21 0XX" value="${ea(s.pitch.postcode)}"></div>
+<div class="nb"><div class="nh"><div><b>Ground map link</b><small>Optional but recommended. A postcode often only finds the middle of its area, so the Ground location link and Directions can land in the wrong place. In Google Maps open the ground, press Share and paste the link here, or paste exact coordinates such as 50.3900,-3.9100.</small></div></div><input class="in" id="pcm" maxlength="300" autocomplete="off" placeholder="e.g. https://maps.app.goo.gl/..." value="${ea(s.pitch.map)}"></div>
 <div class="nb"><div class="nh"><div><b>General message</b><small>Shown on the parents' phone view at all times, with or without allocations. For anything parents should know: where the changing rooms are, bar opening, pitch changes. Up to 1,000 characters.</small></div></div><div class="fbr"><button type="button" data-fb="b" data-t="pcr"><b>B</b></button><button type="button" data-fb="l" data-t="pcr">&bull; List</button><button type="button" data-fb="u" data-t="pcr">Link</button></div><textarea class="fta" id="pcr" rows="6" maxlength="1000">${ea(s.pitch.rooms)}</textarea><small class="fct" id="pcrc"></small></div>
 <div class="nb"><div class="nh"><div><b>Parking message</b><small>Shown on the parents' phone view at all times. Up to 500 characters.</small></div></div><div class="fbr"><button type="button" data-fb="b" data-t="pck"><b>B</b></button><button type="button" data-fb="l" data-t="pck">&bull; List</button><button type="button" data-fb="u" data-t="pck">Link</button></div><textarea class="fta" id="pck" rows="3" maxlength="500">${ea(s.pitch.parking)}</textarea><small class="fct" id="pckc"></small></div>
 <div class="nb"><div class="nh"><div><b>Formatting</b><small>Press Enter for a new line. **bold** makes text bold. Start a line with - for a bullet. Web addresses (https://...) become links. Nothing else is allowed, so the messages always look tidy.</small></div></div><small style="display:block;margin:12px 0 6px;font-weight:700">As parents see it</small><div id="pcv" style="margin:0 0 14px"></div></div>
@@ -5352,7 +5362,7 @@ fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function
 try{ovGames();ovSp();ovTv()}catch(e){}
 $("as").addEventListener("click",function(){sync();var b=$("as"),m=$("am");b.disabled=true;m.textContent="Saving...";
 var teams=[].map.call(document.querySelectorAll(".tc:checked"),function(e){return e.value});
-var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,wocolour:$("fo").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,rooms:$("pcr").value,parking:$("pck").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
+var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,wocolour:$("fo").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,map:$("pcm").value,rooms:$("pcr").value,parking:$("pck").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
 fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(j){b.disabled=false;m.style.color="";if(j&&j.ok){dirty=false;$("dirty").hidden=true;$("dis").hidden=true;setTimeout(function(){if(!dirty)$("sbar").classList.remove("show")},5000);wasOn=$("mon").checked;$("mpin").value="";pv();m.textContent="Saved "+j.label+" UK time. Screens update within about a minute."}else{if(j&&j.needPin){$("mpr").hidden=false;$("mpin").focus()}m.style.color="#f09595";m.textContent=(j&&j.error)||"Sorry, that did not save. Try again."}}).catch(function(){b.disabled=false;m.style.color="#f09595";m.textContent="Sorry, that did not save. Check your connection."})});
 })();</script>
 </body></html>`;
@@ -12163,9 +12173,16 @@ async function ptNextInfo(o, hs, td, s, doc) {
     if (w && w.status === "ok") o.wx = { headline: w.headline, icon: w.icon, temp: w.temp, rain: w.rain, wind: w.wind, dir: w.dirName, part: first && first < "12:00" ? "morning" : "afternoon" };
   } catch (_) { /* no weather line */ }
 }
+// Ground map link: either "latitude,longitude" or an https Google Maps link. Anything else is dropped. Used for the Ground location link and Directions, because a postcode only finds the middle of its area.
+function ptMapLink(x) {
+  const t = String(x || "").trim().slice(0, 300);
+  if (/^-?\d{1,3}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?$/.test(t)) return t.replace(/\s+/g, "");
+  try { const u = new URL(t); if (u.protocol === "https:" && ["maps.app.goo.gl", "goo.gl", "www.google.com", "google.com", "maps.google.com", "www.google.co.uk", "google.co.uk"].includes(u.hostname) && (u.hostname.includes("goo.gl") || u.pathname.indexOf("/maps") === 0)) return u.href.slice(0, 300); } catch (_) { /* not a link */ }
+  return "";
+}
 function ptPublic(doc, s) {
   const L = doc.lists, nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; };
-  const pc = s.pitch || {}, o = { v: VERSION, club: pc.club || "Ivybridge Rugby Club", welcome: pc.welcome || "", crest: String((TEAMS[0] && TEAMS[0].team) || "11039"), postcode: pc.postcode || "", rooms: pc.rooms || "", parking: pc.parking || "", powered: s.features.powered !== false, map: doc.mapv > 0 ? doc.mapv : 0, date: "", rows: [], today: ptUkDate() };
+  const pc = s.pitch || {}, o = { v: VERSION, club: pc.club || "Ivybridge Rugby Club", welcome: pc.welcome || "", crest: String((TEAMS[0] && TEAMS[0].team) || "11039"), postcode: pc.postcode || "", gloc: pc.map || "", rooms: pc.rooms || "", parking: pc.parking || "", powered: s.features.powered !== false, map: doc.mapv > 0 ? doc.mapv : 0, date: "", rows: [], today: ptUkDate() };
   if (doc.pub) {
     o.date = doc.pub.date; o.at = doc.pub.at;
     if (doc.pub.rep) o.rows = doc.pub.rep.map(r => ({ age: r.age, pitch: r.pitch, home: r.home, away: r.away, ko: r.ko, opp: { id: r.oppId, n: r.opp } }));
@@ -12494,14 +12511,15 @@ ${PT_CREST_CSS}</style></head><body><div class="w" id="app"><p>Loading...</p></d
 <script>(function(){${PT_COMMON}
 function inl(s){var p=s.split("**"),o="",i,t;for(i=0;i<p.length;i++){t=p[i].split(" ").map(function(w){return(w.indexOf("http://")===0||w.indexOf("https://")===0)&&w.length>9?'<a href="'+E(w)+'" target="_blank" rel="noopener">'+E(w)+'</a>':E(w)}).join(" ");o+=i%2?"<b>"+t+"</b>":t}return o}
 function fm(t){var L=String(t).split(String.fromCharCode(10)),o="",ul=false,i,l;for(i=0;i<L.length;i++){l=L[i];if(l.indexOf("- ")===0){if(!ul){o+="<ul>";ul=true}o+="<li>"+inl(l.slice(2))+"</li>"}else{if(ul){o+="</ul>";ul=false}if(l.trim())o+="<p>"+inl(l)+"</p>"}}if(ul)o+="</ul>";return o}
-function info(fut){var x="";if(D.rooms)x+='<div class="card"><small class="lb2">CLUB MESSAGE</small><div class="fm">'+fm(D.rooms)+'</div></div>';if(D.parking)x+='<div class="card"><small class="lb2">PARKING</small><div class="fm">'+fm(D.parking)+'</div></div>';if(D.postcode&&!fut)x+='<p class="gl"><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.postcode)+'" target="_blank" rel="noopener">&#128205; Ground location &middot; '+E(D.postcode)+'</a></p>';return x}
+function gl(dir){var g=D.gloc||"";if(g.indexOf("https://")===0)return g;var q=g||(D.club+" "+D.postcode);return dir?"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(q):"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)}
+function info(fut){var x="";if(D.rooms)x+='<div class="card"><small class="lb2">CLUB MESSAGE</small><div class="fm">'+fm(D.rooms)+'</div></div>';if(D.parking)x+='<div class="card"><small class="lb2">PARKING</small><div class="fm">'+fm(D.parking)+'</div></div>';if((D.postcode||D.gloc)&&!fut)x+='<p class="gl"><a href="'+E(gl(false))+'" target="_blank" rel="noopener">&#128205; Ground location'+(D.postcode?' &middot; '+E(D.postcode):"")+'</a></p>';return x}
 var D=null,SS="",SA="",PV=location.search.indexOf("preview=1")>=0,FS=(/ps=(am|pm)/.exec(location.search)||[])[1]||"";
 function box(){var now=ukNow(),ok=PV?D.rows.length>0:D.date&&D.date===now.date&&D.rows.length;
 var h='<div class="top">'+cr(D.crest,D.club)+(ok?'<div class="dt"><small>TODAY</small>'+E(fmtD(D.date))+'</div>':"")+'</div><h1>Welcome to '+E(D.club)+'</h1>'+(D.welcome?'<p>'+E(D.welcome)+'</p>':"");
 if(!ok){var nx=D.next,fut=nx&&nx.date>now.date;h+='<p>Pitch and changing room allocations will appear here as soon as they are published.</p>';
 if(nx){h+='<div class="nx"><small>'+(fut?"NEXT UP":"TODAY")+'</small><b>'+E(fmtD(nx.date))+'</b><div class="pl"><span>'+nx.n+(nx.n===1?" age group":" age groups")+'</span>'+(nx.ko?'<span>First kick-off '+E(nx.ko)+'</span>':"")+'</div>'+(D.wx?'<div class="wx"><i>'+E(D.wx.icon)+'</i><div><b>'+E(D.wx.headline)+', '+D.wx.temp+'&deg;C</b><span>'+D.wx.rain+'% chance of rain &middot; wind '+D.wx.wind+' mph '+E(D.wx.dir)+' &middot; '+E(D.wx.part)+'</span></div></div>':"")+'</div>'}
 if(D.map||(D.pitches&&D.pitches.length)){h+='<div class="card"><small class="lb2">PITCHES AND CHANGING ROOMS</small>'+(D.map?'<button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button>':"")+(D.pitches&&D.pitches.length?'<div class="pc">'+D.pitches.map(function(x){return '<span>'+E(x)+'</span>'}).join("")+'</div>':"")+'</div>'}
-h+=info(fut);if(fut&&D.postcode){h+='<div class="card fd"><div><small class="lb2">FIND US</small><b>'+E(D.club)+', '+E(D.postcode)+'</b></div><a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(D.club+" "+D.postcode)+'" target="_blank" rel="noopener">Directions</a></div>'}
+h+=info(fut);if(fut&&(D.postcode||D.gloc)){h+='<div class="card fd"><div><small class="lb2">FIND US</small><b>'+E(D.club)+', '+E(D.postcode)+'</b></div><a href="'+E(gl(true))+'" target="_blank" rel="noopener">Directions</a></div>'}
 $("app").innerHTML=h;wire($("app"));return}
 h+='<p>Please select your age group from the options below.</p>';
 var am=D.rows.filter(function(r){return sess(r.ko)==="am"}),pm=D.rows.filter(function(r){return sess(r.ko)==="pm"});

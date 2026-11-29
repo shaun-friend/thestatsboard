@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.84.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.3_ground_map.zip | v3.84.2
 v3.84.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.2_message_boxes.zip | v3.84.1
 v3.84.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.1_phone_messages.zip | v3.84.0
 v3.84.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.0_system_settings.zip | v3.83.13
@@ -455,6 +456,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.84.3 - Exact ground location
+- Reported (29-Nov-2026): the postcode only took the phone to a general area (the middle of the postcode, which in a rural area can be a mile or more away).
+- New, Admin, System settings, Ground: an optional Ground map link. Paste a Google Maps share link for the ground or exact coordinates such as 50.3900,-3.9100. Only coordinates and https Google Maps links are accepted.
+- Changed, phone view: the Ground location link and the Directions button use that link or those coordinates. When none is set they search for the club name and postcode together, which finds the club better than the bare postcode. The postcode is still used for the weather.
+- Docs: Admin guide, Releases and versions
 
 v3.84.2 - Admin: message boxes on a phone
 - Fixed, Admin, System settings, Ground: the General message and Parking message boxes were narrow and white and the B, List and Link buttons were huge on a phone. The boxes are now full width in the Admin style (light version too), the buttons are small, the character count sits under each box and the preview is labelled.

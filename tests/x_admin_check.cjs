@@ -17,7 +17,7 @@ await p.click('#fa+span');await p.waitForTimeout(100);
 c('unsaved marker after a change',await p.isVisible('#sbar')&&await p.isVisible('#dirty')&&await p.isVisible('#dis'));
 await p.screenshot({path:__dirname+'/x_admin_desktop.png'});
 // every setting id still exists exactly once
-for(const id of ['hon','ht','hu','ton','tt','tu','fa','fw','fc','fp','fo','fb','fv','fs','pcn','pcw','pcp','pcr','pck','mon','mpun','mex','mpin','as','am']){c('id '+id,(await p.$$('#'+id)).length===1)}
+for(const id of ['hon','ht','hu','ton','tt','tu','fa','fw','fc','fp','fo','fb','fv','fs','pcn','pcw','pcp','pcm','pcr','pck','mon','mpun','mex','mpin','as','am']){c('id '+id,(await p.$$('#'+id)).length===1)}
 c('sections hold the right controls',await p.$('#og-mc #fa')&&await p.$('#s-data #fb')&&await p.$('#og-cnt #fv')&&await p.$('#s-status #mon')&&await p.$('#s-notices #ht')&&await p.$('#og-signin input[name="sd"]')&&await p.$('#og-club #pcn')&&await p.$('#og-ground #pcp')&&await p.$('#og-ground #pck'));
 c('tools links present',(await p.$$eval('.adn a',a=>a.map(x=>x.getAttribute('href')))).filter(h=>['/usage','/docs','/matchday','/?view=teams'].includes(h)).length===4&&!(await p.$$eval('.adn a',a=>a.some(x=>x.getAttribute('href')==='/release-notes'))));
 await p.close();

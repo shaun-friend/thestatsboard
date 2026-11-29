@@ -117,5 +117,11 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  const fh=await p.$$eval('.fm',a=>a.map(e=>e.innerHTML).join('|'));
  c('messages are formatted',/<b>Welcome<\/b>/.test(fh)&&/<li>Hot drinks<\/li>/.test(fh)&&/<a href="https:\/\/example.com\/map"/.test(fh)&&/<p>Line one<\/p><p>javascript:alert\(1\)<\/p>/.test(fh)&&fh.indexOf('<img')<0&&!/href="javascript/.test(fh));
  await p.unroute('**/api/pitch')}
+{// Ground map link is used for Directions and the Ground location link
+ const j=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();j.postcode='PL21 0LR';j.gloc='50.3900,-3.9100';j.next.date='2099-01-01';
+ await p.route('**/api/pitch',r=>r.fulfill({json:j}));await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.fd a',{timeout:20000});
+ c('Directions use the exact ground location',(await p.getAttribute('.fd a','href')).indexOf('destination=50.3900%2C-3.9100')>0);
+ j.next.date=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'});await p.unroute('**/api/pitch');await p.route('**/api/pitch',r=>r.fulfill({json:j}));await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.gl a',{timeout:20000});
+ c('Ground location link uses the exact location',(await p.getAttribute('.gl a','href')).indexOf('query=50.3900%2C-3.9100')>0);await p.unroute('**/api/pitch')}
 c('no page errors',errs.length===0);if(errs.length)console.log(errs);
 await b.close();console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0)})();
