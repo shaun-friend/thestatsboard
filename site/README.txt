@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.85.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.1_zerodraw.zip | v3.85.0
 v3.85.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.0_clublogo.zip | v3.84.7
 v3.84.7 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.7_setuplast.zip | v3.84.6
 v3.84.6 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.6_clubname.zip | v3.84.5
@@ -461,6 +462,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.85.1 - 0-0 draws now counted
+- Reported (29-Nov-2026): the 1XV drew 0-0 with Nailsea & Backwell on 28-Nov. The RFU Match Centre showed the result (Full time) but the site kept showing Result awaited and the previous game as the last result.
+- Cause: the RFU lists a game that has no result yet as 0-0, so the site treated every 0-0 as unplayed.
+- Fixed: a 0-0 in the RFU results list is now accepted as a real draw once the game's day (UK) has gone. A game marked void or as a walkover is never counted, and a 0-0 on the day itself still reads as not played. This applies to the last result, the league table the site works out, Win Predictor and the head-to-head records.
+- Not changed: a 0-0 that only appears in the fixtures list (not in the results list) still reads as Result awaited, because a postponed game can look the same there.
+- Docs: How the data works, Releases and versions
 
 v3.85.0 - Club logo for the Pitch and Changing Room screens
 - Owner request (29-Nov-2026): the RFU crest is not good enough quality for the header, so the club can upload its own logo.

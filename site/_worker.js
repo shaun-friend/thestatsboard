@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.85.1 29-Nov-2026 Fix: a 0-0 draw in the RFU results list is now counted as played once its day has gone (it was treated as an unplayed placeholder).
 //   v3.85.0 29-Nov-2026 Pitch allocation: uploaded club logo in a dark pill on the TV header and the parents phone view (System settings, Club).
 //   v3.84.7 29-Nov-2026 Pitch allocation: Setup moved to the bottom of the fixtures team page.
 //   v3.84.6 29-Nov-2026 Pitch allocation TV: our club name shown beside our crest in the fixture column.
@@ -446,7 +447,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.85.0";
+const VERSION = "v3.85.1";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -495,6 +496,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.85.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.1_zerodraw.zip | v3.85.0
 v3.85.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.0_clublogo.zip | v3.84.7
 v3.84.7 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.7_setuplast.zip | v3.84.6
 v3.84.6 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.6_clubname.zip | v3.84.5
@@ -913,6 +915,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.85.1 - 0-0 draws now counted
+- Reported (29-Nov-2026): the 1XV drew 0-0 with Nailsea & Backwell on 28-Nov. The RFU Match Centre showed the result (Full time) but the site kept showing Result awaited and the previous game as the last result.
+- Cause: the RFU lists a game that has no result yet as 0-0, so the site treated every 0-0 as unplayed.
+- Fixed: a 0-0 in the RFU results list is now accepted as a real draw once the game's day (UK) has gone. A game marked void or as a walkover is never counted, and a 0-0 on the day itself still reads as not played. This applies to the last result, the league table the site works out, Win Predictor and the head-to-head records.
+- Not changed: a 0-0 that only appears in the fixtures list (not in the results list) still reads as Result awaited, because a postponed game can look the same there.
+- Docs: How the data works, Releases and versions
 
 v3.85.0 - Club logo for the Pitch and Changing Room screens
 - Owner request (29-Nov-2026): the RFU crest is not good enough quality for the header, so the club can upload its own logo.
@@ -3873,6 +3882,7 @@ const DOC_SECTIONS = [
     { dl: [
       ["Where it comes from", "The public England Rugby (RFU) fixtures and results feed. Clubs enter results there; the Stats Board shows what the feed holds. Grounds come from the RFU match record, which also gives the map position. Forecasts come from Open-Meteo; postcodes.io and Open-Meteo's place search are only used when the record has no map position."],
       ["How fresh it is", "Live results are treated as fresh for 30 minutes on Saturdays and Sundays and for a day on other days (Admin, Overview, Refresh scores now fetches them again on demand). When they go out of date the previous copy is shown straight away (for up to six times that long, so up to an hour at weekends) while the site refreshes it in the background, so nobody waits; after that, or when there is no copy, the page waits for RFU (4 to 8 seconds at most). Postcodes and place lookups are kept for 30 days, the list of a team's competitions for 12 hours, a game's venue for 24 hours (a refused venue lookup is not tried again for 6 hours), the season list for a day and forecasts for 3 hours. On the live site, finished pages are also kept for 2 minutes. Fixtures TV boards reload themselves at the same pace; other screens reload hourly."],
+      ["A 0-0 score", "The RFU lists a game that has no result yet as 0-0. So a 0-0 on the day of the game still reads as not played. From the next day, a 0-0 that is in the RFU results list counts as a real draw. A game marked void or as a walkover is never counted. A 0-0 seen only in the fixtures list stays as Result awaited, because a postponed game can look the same."],
       ["Last checked", "The small line on the Fixtures board is when the Stats Board last read the feed. It is not a time supplied by the RFU, which is why it says checked and not updated."],
       ["If the feed is down", "The last good copy is kept for up to 7 days and shown meanwhile, so a screen carries on instead of going blank."],
       ["Seasons", "A link with no season follows the RFU season dates and moves on by itself each year. Between seasons a notice says the new fixtures are not published yet. A link with season=2025-2026 stays on that season."],
@@ -3952,6 +3962,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.85.1", "Fixed: a 0-0 draw now shows as the last result instead of Result awaited. A 0-0 from the RFU results list is accepted once the game day has passed."],
       ["v3.85.0", "New Club logo setting in System settings. The Pitch and Changing Room TV header and the parents phone view show it in a dark pill, and show nothing there if no logo is uploaded. Fixtures still use the RFU crest."],
       ["v3.84.7", "On the fixtures team page, Setup (links, QR code, pitch map and tools) now sits near the bottom, so the date and age groups come first."],
       ["v3.84.6", "The Pitch and Changing Room TV screen now shows our own club name next to our crest in each fixture, for example Ivybridge v Tavistock."],
@@ -10666,7 +10677,7 @@ html{font-size:15px;scroll-behavior:smooth}body{height:auto;overflow:visible;dis
         const hs = num(h?.score), as = num(a?.score);
         if (hs === null || as === null) continue;
         // 0-0 is treated as an unplayed placeholder everywhere else in this file.
-        if (hs === 0 && as === 0) continue;
+        if (hs === 0 && as === 0 && !zzDraw(match)) continue;
 
         const resultKey = [
           match.date || "",
@@ -10787,7 +10798,7 @@ html{font-size:15px;scroll-behavior:smooth}body{height:auto;overflow:visible;dis
             for (const mm of resultObjects) {
               const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score);
               if (hs === null || as === null) { unscored.push(mm); continue; }
-              if (hs === 0 && as === 0) { unscored.push(mm); continue; }
+              if (hs === 0 && as === 0 && !zzDraw(mm)) { unscored.push(mm); continue; }
               const k = [mm.date || "", teamIdOf(mm.homeTeam) || teamNameOf(mm.homeTeam), teamIdOf(mm.awayTeam) || teamNameOf(mm.awayTeam), hs, as].join("|");
               if (seen.has(k)) dupes.push(mm); else seen.add(k);
             }
@@ -10858,7 +10869,7 @@ html{font-size:15px;scroll-behavior:smooth}body{height:auto;overflow:visible;dis
       const completed = uniqueResults.filter(m => {
         if (walkoverInfo(m)) return true;
         const hs=num(m.homeTeam?.score), as=num(m.awayTeam?.score);
-        return hs !== null && as !== null && !(hs === 0 && as === 0);
+        return hs !== null && as !== null && (!(hs === 0 && as === 0) || zzDraw(m));
       }).sort((a,b) => (dateOf(b)?.getTime() || 0) - (dateOf(a)?.getTime() || 0));
       const uniqueFixtures = [...new Map(fixtureObjects.filter(belongsToSelectedTeam).map(m => [matchKey(m),m])).values()];
       const upcoming = uniqueFixtures.filter(m => {
@@ -11001,7 +11012,7 @@ html{font-size:15px;scroll-behavior:smooth}body{height:auto;overflow:visible;dis
         const key = ["v40", season, competition, division, idHome, idAway, resultObjects.length].join("|");
         const hit = WC_CACHE.get(key); if (hit && Date.now() - hit.at < 86400000) return hit.v;
         { const sh = await sharedGet("wp|" + key); if (sh && sh.ok) { WC_CACHE.set(key, { at: Date.now(), v: sh.v }); return sh.v; } }
-        const toGame = (mm, wt) => { if (walkoverInfo(mm)) return null; const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); if (hs === null || as === null || (hs === 0 && as === 0)) return null; return { h: String(teamIdOf(mm.homeTeam)), a: String(teamIdOf(mm.awayTeam)), hs, as, w: wt, ts: Date.parse(mm.date || mm.time || ""), k: matchKey(mm), hn: String((mm.homeTeam && mm.homeTeam.name) || "").slice(0, 40), an: String((mm.awayTeam && mm.awayTeam.name) || "").slice(0, 40) }; };
+        const toGame = (mm, wt) => { if (walkoverInfo(mm)) return null; const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); if (hs === null || as === null || (hs === 0 && as === 0 && !zzDraw(mm))) return null; return { h: String(teamIdOf(mm.homeTeam)), a: String(teamIdOf(mm.awayTeam)), hs, as, w: wt, ts: Date.parse(mm.date || mm.time || ""), k: matchKey(mm), hn: String((mm.homeTeam && mm.homeTeam.name) || "").slice(0, 40), an: String((mm.awayTeam && mm.awayTeam.name) || "").slice(0, 40) }; };
         const seen = new Set(), games = []; let priorOk = 0;
         for (const mm of resultObjects) { const g = toGame(mm, 1); if (g && !seen.has(g.k)) { seen.add(g.k); games.push(g); } }
         const mS = /^(\d{4})-(\d{4})$/.exec(String(season));
@@ -11226,7 +11237,7 @@ html.${p} .foot{flex-direction:column;gap:4px;font-size:10px;margin-top:0}
           const seenC = new Set(), gsC = [];
           for (const mm of resultObjects) {
             if (walkoverInfo(mm)) continue;
-            const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); if (hs === null || as === null || (hs === 0 && as === 0)) continue;
+            const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); if (hs === null || as === null || (hs === 0 && as === 0 && !zzDraw(mm))) continue;
             const k = matchKey(mm); if (seenC.has(k)) continue; seenC.add(k);
             gsC.push({ h: String(teamIdOf(mm.homeTeam)), a: String(teamIdOf(mm.awayTeam)), hs, as, ts: dateOf(mm) ? dateOf(mm).getTime() : NaN });
           }
@@ -11406,7 +11417,7 @@ html.${p} .foot{flex-direction:column;gap:4px;font-size:10px;margin-top:0}
         }
         // v30r/v30s: every league meeting between two sides: this season plus the previous five (league games only). Used by Match Stats and the Opposition report.
         const h2hFor = async (idMe, idOpp, meLabel, oppLabel, nextFx) => {
-          const playedOk = mm => { const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); return hs !== null && as !== null && !(hs === 0 && as === 0); };
+          const playedOk = mm => { const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); return hs !== null && as !== null && (!(hs === 0 && as === 0) || zzDraw(mm)); };
           const league = [...new Map(resultObjects.filter(mm => playedOk(mm) || walkoverInfo(mm)).map(mm => [matchKey(mm), mm])).values()];
           const displayTeamName = meLabel;
           const NOT_LEAGUE = /\b(cup|plate|vase|trophy|shield|bowl|friendly|friendlies|festival|sevens|7s|tens|10s)\b/i;
@@ -11484,7 +11495,7 @@ html.${p} .foot{flex-direction:column;gap:4px;font-size:10px;margin-top:0}
           const jsonOut = o => url.searchParams.get("frag") === "gd"
             ? new Response(o && o.status === "ok" && o.difficulty && o.opp ? gdBlockHtml({ df: o.difficulty, opp: o.opp, venue: o.venue }) : "", {headers: {"Content-Type":"text/html;charset=utf-8"}})
             : new Response(JSON.stringify(o), {headers: {"Content-Type":"application/json;charset=utf-8"}});
-          const playedOk = mm => { const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); return hs !== null && as !== null && !(hs === 0 && as === 0); };
+          const playedOk = mm => { const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); return hs !== null && as !== null && (!(hs === 0 && as === 0) || zzDraw(mm)); };
           const league = [...new Map(resultObjects.filter(playedOk).map(mm => [matchKey(mm), mm])).values()]
             .sort((a, b) => (dateOf(b)?.getTime() || 0) - (dateOf(a)?.getTime() || 0));
           // Same list plus walkovers (they count as played games but have no score).
@@ -11606,7 +11617,7 @@ html.${p} .foot{flex-direction:column;gap:4px;font-size:10px;margin-top:0}
             bonus: oppRow ? { tb: oppRow.tb, lb: oppRow.lb, bp: oppRow.bp } : null });
         }
         if (url.searchParams.get("detail") === "match" && next && nextSide) {
-          const playedOk = mm => { const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); return hs !== null && as !== null && !(hs === 0 && as === 0); };
+          const playedOk = mm => { const hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score); return hs !== null && as !== null && (!(hs === 0 && as === 0) || zzDraw(mm)); };
           const league = [...new Map(resultObjects.filter(mm => playedOk(mm) || walkoverInfo(mm)).map(mm => [matchKey(mm), mm])).values()]
             .sort((a, b) => (dateOf(b)?.getTime() || 0) - (dateOf(a)?.getTime() || 0));
           const profile = (id, row, label) => {
@@ -12871,6 +12882,16 @@ function pageTtlFor(view, now) {
 // v3.30.6: how a stored page is treated. A page is fresh for the rest of the London day Monday to Friday (no games, nothing changes) and for 30 minutes
 // at weekends; at weekends an older copy from the same day (up to 6 hours old) is shown at once while a new one is built in the background.
 // A copy from an earlier London day is never shown, because words such as Today, Tomorrow and This Saturday would be wrong.
+// v3.85.1: the RFU lists a game with no result yet as 0-0, so 0-0 was always treated as unplayed. A real 0-0 draw is now
+// accepted from the RFU results list once the game's day (UK) has gone, unless the game is marked void or a walkover.
+function zzDraw(m) {
+  if (!m || !m.homeTeam || !m.awayTeam) return false;
+  const h = m.homeTeam.score, a = m.awayTeam.score;
+  if (h === null || h === undefined || h === "" || a === null || a === undefined || a === "" || Number(h) !== 0 || Number(a) !== 0) return false;
+  const t = String(m.time || "").trim().toUpperCase(); if (t === "V" || t === "HWO" || t === "AWO") return false;
+  const d = new Date(m.date || m.fixtureDate || m.matchDate || m.startDate || m.kickoffDate || m.kickOffDate || "");
+  return !Number.isNaN(d.getTime()) && londonDay(d.getTime()) < londonDay(Date.now());
+}
 function londonDay(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Europe/London" }); }
 function pageState(builtAt, now, hold) {
   if (!Number.isFinite(builtAt) || londonDay(builtAt) !== londonDay(now)) return "old";
