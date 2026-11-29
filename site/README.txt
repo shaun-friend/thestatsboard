@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.84.6 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.6_clubname.zip | v3.84.5
 v3.84.5 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.5_instructions.zip | v3.84.4
 v3.84.4 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.4_locations.zip | v3.84.3
 v3.84.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.3_ground_map.zip | v3.84.2
@@ -458,6 +459,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.84.6 - Club name on the TV fixture column
+- Owner request (29-Nov-2026): the TV screen fixture column should also say our own team name, not just the crest.
+- Changed, TV screen: each fixture now reads crest, Ivybridge, v, opposition, crest (the club name with Rugby Club, RFC and similar endings left off). With more than four games the fixture column is wider and the crests smaller so both names stay readable.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.84.5 - Instructions on the fixtures team page
 - Owner request (29-Nov-2026): a way to hand the page to a club volunteer with clear instructions, sent by WhatsApp.
