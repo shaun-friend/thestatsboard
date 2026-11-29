@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.88.0 29-Nov-2026 Audit log moves to its own Admin section.
 //   v3.87.1 29-Nov-2026 Recent changes panel collapsed by default.
 //   v3.87.0 29-Nov-2026 Recent changes log (D1, optional), safeguarding email on one line, TV subtitle without session wording.
 //   v3.86.3 29-Nov-2026 System settings: one group at a time with a row of group buttons (wraps on wide screens, scrolls with a fade on phones).
@@ -456,7 +457,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.87.1";
+const VERSION = "v3.88.0";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -505,6 +506,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
 v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
 v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
 v3.86.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.3_settingsgroups.zip | v3.86.2
@@ -933,6 +935,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.88.0 - Audit log has its own Admin section
+- Changed: the Recent changes list moves off the Pitch allocation page into its own Audit log section in the Admin menu (under Monitoring, next to Site status). It lists the last 50 changes to allocations, pictures and settings, newest first, with the time and which sign-in made each one. Address: /admin#audit.
+- Nothing else changes: it still needs the DB (D1) binding and is quietly off without it.
+- Docs: Admin guide, Releases and versions
 
 v3.87.1 - Recent changes panel is collapsed
 - Changed: the Recent changes panel on the Admin Pitch allocation page is now collapsed. The header line shows only the latest change and how many are recorded; Show opens the full list (last 50, scrolls inside the panel) and Hide closes it again.
@@ -4038,6 +4045,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.88.0", "The change log now has its own Audit log section in the Admin menu, under Monitoring."],
       ["v3.87.1", "The Recent changes panel on the Admin Pitch allocation page is collapsed: it shows the latest change, and Show opens the full list."],
       ["v3.87.0", "Admin Pitch allocation has a Recent changes panel (needs a D1 database named DB). The phone Safeguarding email sits on one line, and the TV subtitle no longer says Morning or Afternoon session."],
       ["v3.86.3", "System settings shows one group at a time: pick Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts or Seasonal theme from the row of buttons at the top."],
@@ -5212,6 +5220,7 @@ ${setup}
 <a href="#notices" data-s="notices">Site notices</a>
 <a href="#tv" data-s="tv">TV rotation</a>
 <div class="adt">Monitoring</div>
+<a href="#audit" data-s="audit">Audit log</a>
 <a href="/feedlog">RFU feed log</a>
 <a href="#status" data-s="status">Site status</a>
 <a href="/usage">Usage</a>
@@ -5338,6 +5347,16 @@ function row(x){var d=document.createElement("div");d.className="nb";var h=docum
 s.textContent=(x.shows||"")+" - paired "+when(x.at)+(x.k?" - kicked out "+when(x.k):"");l.appendChild(n);l.appendChild(s);var b=document.createElement("button");b.className="btn";b.style.cssText="flex:none;width:auto;padding:10px 22px";b.type="button";b.textContent=x.k?"Remove":"Kick out";b.onclick=function(){act(x.id,x.k?"remove":"kick",b)};h.appendChild(l);h.appendChild(b);d.appendChild(h);return d}
 function load(){fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var p=$("pl");p.textContent="";var a=j.screens||[];if(!a.length){var e=document.createElement("p");e.className="n";e.textContent="No screens have been paired yet. Open /setup on a TV to pair one.";p.appendChild(e);return}a.forEach(function(x){p.appendChild(row(x))})}).catch(function(){$("pn")&&($("pn").textContent="Could not load the list.")})}
 load();addEventListener("hashchange",function(){if(location.hash==="#paired")load()})})()</script></section>
+<section class="sec" id="s-audit" hidden><h1>Audit log</h1><p class="sub">The last 50 changes to pitch allocations, pictures and settings, newest first. Each line shows the time and which sign-in made the change (Club PIN, Fixtures PIN or Admin), never a name, a PIN or an address.</p>
+<div class="cd"><div id="aud"><div class="rd"><small>Loading...</small></div></div></div>
+<script>(function(){var e=document.getElementById("aud");function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function FT(x){var d=new Date(x.at);return isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
+function load(){fetch("/api/pitch/audit",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
+if(!j.on){e.innerHTML='<div class="rd"><small>Not switched on. Add a D1 database to this site with the variable name DB and it starts recording.</small></div>';return}
+if(j.error){e.innerHTML='<div class="rd"><small>The log could not be read just now. Reload to try again.</small></div>';return}
+if(!j.items.length){e.innerHTML='<div class="rd"><small>Nothing recorded yet. Changes made from now on will appear here.</small></div>';return}
+var h="";j.items.forEach(function(x){h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(FT(x))+' &middot; '+H(x.who)+'</small></div></div>'});e.innerHTML=h}).catch(function(){e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})}
+load();addEventListener("hashchange",function(){if(location.hash==="#audit")load()})})()</script></section>
 <section class="sec" id="s-data" hidden><h1>Data sources</h1><p class="sub">Where the site gets its information.</p>
 <div class="cd">
 ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When the RFU data service has no league table, ground or team list, the site asks the englandrugby.com website instead. Turn this off to use the data service only: a table or ground it cannot supply is then left blank. Check the RFU web page row on the Usage page first.")}
@@ -5352,15 +5371,6 @@ ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When t
 <div class="pm" style="border-top:1px solid #2a3a33;padding-top:14px"><b>Parents' phone view</b><small>What the QR code opens. Today's allocations, weather and ground information.</small><div class="pq"><div style="flex:1;min-width:220px"><div class="adr" id="ad-p"></div><div class="pb"><a class="pgh" href="/pitch-and-changing-room-allocation/phone">Open</a><button type="button" class="pgh" data-cp="p">Copy address</button><button type="button" class="pgh" id="qrdl">Download QR code</button></div></div><span id="qrh" class="qrh" role="img" aria-label="QR code for the parents phone view"></span></div></div></div></details></div>
 <div class="nb"><div class="nh"><div><b>Is it ready?</b><small>Everything the screens need. Anything not done shows what is missing and links to where it is set.</small></div></div><div id="rdy"><div class="rd"><small>Loading...</small></div></div></div>
 <div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
-<div class="nb"><details id="audd"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Recent changes</b><small id="audl" style="display:block">Loading...</small></div><span id="audc" style="color:#7fd89a;font-weight:700;white-space:nowrap">Show &#9662;</span></summary><p class="sub" style="margin:10px 0 6px">The last 50 changes to allocations, pictures and settings, newest first. It shows which sign-in made each change, never a name or an address.</p><div id="aud" style="max-height:340px;overflow-y:auto"><div class="rd"><small>Loading...</small></div></div></details></div>
-<script>(function(){var e=document.getElementById("aud"),dd=document.getElementById("audd"),lb=document.getElementById("audl"),ch=document.getElementById("audc");dd.addEventListener("toggle",function(){ch.innerHTML=dd.open?"Hide &#9652;":"Show &#9662;"});function ST(t){lb.textContent=t}function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-fetch("/api/pitch/audit",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
-if(!j.on){ST("Not switched on");e.innerHTML='<div class="rd"><small>Add a D1 database to this site with the variable name DB and it starts recording.</small></div>';return}
-if(j.error){ST("Could not be read just now");e.innerHTML='<div class="rd"><small>The log could not be read just now. Reload to try again.</small></div>';return}
-if(!j.items.length){ST("Nothing recorded yet");e.innerHTML='<div class="rd"><small>Nothing recorded yet. Changes made from now on will appear here.</small></div>';return}
-function FT(x){var d=new Date(x.at);return isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}ST("Latest: "+j.items[0].text+" ("+FT(j.items[0])+"). "+j.items.length+" recorded.");
-var h="";j.items.forEach(function(x){var d=new Date(x.at),t=isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"});
-h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(t)+' &middot; '+H(x.who)+'</small></div></div>'});e.innerHTML=h}).catch(function(){ST("Could not load");e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})})();</script>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
 <div class="cd" style="overflow-x:auto"><table id="pu" style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;color:#7fd89a"><th style="padding:6px 8px">Date</th><th style="padding:6px 8px">Allocation</th><th style="padding:6px 8px">Phone visits</th><th style="padding:6px 8px">Via QR code</th><th style="padding:6px 8px">TV loads</th></tr></thead><tbody><tr><td colspan="5" style="padding:8px">Loading...</td></tr></tbody></table></div>
 <script>(function(){var $=function(i){return document.getElementById(i)},PT="/pitch-and-changing-room-allocation";
@@ -5504,7 +5514,7 @@ $("tvcp").addEventListener("click",function(){var b=$("tvcp");function done(t){b
 tvDraw();
 (function(){var t=$("pu");if(!t)return;function dl(d){try{return new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}catch(e){return d}}
 fetch("/api/pitch/usage").then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;var h="";j.days.forEach(function(d){h+='<tr style="border-top:1px solid #1d2a27"><td style="padding:6px 8px">'+dl(d.date)+(d.date===j.today?" (today)":"")+'</td><td style="padding:6px 8px">'+(d.pub?d.pub+" games":"-")+'</td><td style="padding:6px 8px">'+d.ph+'</td><td style="padding:6px 8px">'+d.qr+'</td><td style="padding:6px 8px">'+d.tv+'</td></tr>'});t.querySelector("tbody").innerHTML=h||'<tr><td colspan="5" style="padding:8px">No visits counted yet.</td></tr>'}).catch(function(){t.querySelector("tbody").innerHTML='<tr><td colspan="5" style="padding:8px">Could not load.</td></tr>'})})();
-var SG="pitch",SECS=["home","teams","notices","system","tv","pitch","paired","data","status"],OLD={screens:"system/mc",privacy:"system/cnt",access:"system/signin"};
+var SG="pitch",SECS=["home","teams","notices","system","tv","pitch","paired","data","status","audit"],OLD={screens:"system/mc",privacy:"system/cnt",access:"system/signin"};
 function route(){var h=location.hash.replace("#",""),gp="";if(OLD[h])h=OLD[h];if(h.indexOf("/")>0){gp=h.slice(h.indexOf("/")+1);h=h.slice(0,h.indexOf("/"))}var tb="";if(gp.indexOf("/")>0){tb=gp.slice(gp.indexOf("/")+1);gp=gp.slice(0,gp.indexOf("/"))}if(gp==="club"||gp==="ground"){tb=gp;gp="pitch"}if(gp==="pitch"&&tb)ptTab(tb);if(SECS.indexOf(h)<0)h="home";SECS.forEach(function(k){$("s-"+k).hidden=k!==h});[].forEach.call(document.querySelectorAll(".adn a[data-s]"),function(a){var on=a.getAttribute("data-s")===h;a.classList.toggle("on",on);if(on&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}});if(h==="system")sgShow(gp||SG)}
 addEventListener("hashchange",route);route();
 function EH(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}

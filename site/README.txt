@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
 v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
 v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
 v3.86.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.3_settingsgroups.zip | v3.86.2
@@ -471,6 +472,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.88.0 - Audit log has its own Admin section
+- Changed: the Recent changes list moves off the Pitch allocation page into its own Audit log section in the Admin menu (under Monitoring, next to Site status). It lists the last 50 changes to allocations, pictures and settings, newest first, with the time and which sign-in made each one. Address: /admin#audit.
+- Nothing else changes: it still needs the DB (D1) binding and is quietly off without it.
+- Docs: Admin guide, Releases and versions
 
 v3.87.1 - Recent changes panel is collapsed
 - Changed: the Recent changes panel on the Admin Pitch allocation page is now collapsed. The header line shows only the latest change and how many are recorded; Show opens the full list (last 50, scrolls inside the panel) and Hide closes it again.
