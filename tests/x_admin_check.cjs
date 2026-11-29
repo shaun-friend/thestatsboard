@@ -52,7 +52,7 @@ await p.click('#lcl .lcr:nth-child(1) [data-lm="rm"]');
 c('admin: remove deletes a place',(await p.$$('#lcl .lcr')).length===1);
 for(let i=0;i<6;i++)await p.click('#lca').catch(()=>{});
 c('admin: at most five places',(await p.$$('#lcl .lcr')).length===5&&await p.$eval('#lca',b=>b.disabled));
-await p.close();({p,errs}=await open(1280,900,'#pitch'));c('pitch page says which settings it needs',/Needs System settings/.test(await p.textContent('#s-pitch'))&&!(await p.$('#s-pitch #pcn')));
+await p.close();({p,errs}=await open(1280,900,'#pitch'));await p.waitForTimeout(600);{const tx=await p.textContent('#s-pitch');c('pitch page has fixtures button, collapsed TV/phone and checklist',/Open the fixtures page/.test(tx)&&/Is it ready\?/.test(tx)&&/Send instructions on WhatsApp/.test(tx)&&!(await p.$eval('#pmo',e=>e.open))&&!!(await p.$('#pwa'))&&!/Needs System settings/.test(tx));}
 
 // Our teams (v3.29): rename, reorder, add (search then league), change league, remove, and Save sends the list
 {

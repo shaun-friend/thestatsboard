@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.85.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.2_pitchadmin.zip | v3.85.1
 v3.85.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.1_zerodraw.zip | v3.85.0
 v3.85.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.85.0_clublogo.zip | v3.84.7
 v3.84.7 | 29-Nov-2026 | RFU_Club_Dashboard_v3.84.7_setuplast.zip | v3.84.6
@@ -462,6 +463,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.85.2 - Admin Pitch allocation page redesigned
+- Changed: Admin > Pitch allocation now leads with two status tiles (today, next up), then an Addresses card with a big "Open the fixtures page" button, Copy address and Send instructions on WhatsApp.
+- The TV screen and parents' phone addresses (with the QR code and a Download QR code button) sit in a collapsed section, as they are rarely needed.
+- New: an "Is it ready?" checklist (fixtures PIN, pitches and changing rooms, postcode, general message, club logo, locations) with a Done / Not set label and a link to where each is set.
+- New: /api/pitch/status (fixtures team or club PIN) feeds the tiles and checklist.
+- Docs: Admin guide, Pitch and changing room allocation, Releases and versions
 
 v3.85.1 - 0-0 draws now counted
 - Reported (29-Nov-2026): the 1XV drew 0-0 with Nailsea & Backwell on 28-Nov. The RFU Match Centre showed the result (Full time) but the site kept showing Result awaited and the previous game as the last result.
