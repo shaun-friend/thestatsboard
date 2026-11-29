@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.87.1 29-Nov-2026 Recent changes panel collapsed by default.
 //   v3.87.0 29-Nov-2026 Recent changes log (D1, optional), safeguarding email on one line, TV subtitle without session wording.
 //   v3.86.3 29-Nov-2026 System settings: one group at a time with a row of group buttons (wraps on wide screens, scrolls with a fade on phones).
 //   v3.86.2 29-Nov-2026 System settings: Pitch allocation settings split into Club, Pictures, Ground and Messages tabs.
@@ -455,7 +456,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.87.0";
+const VERSION = "v3.87.1";
 const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -504,6 +505,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
 v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
 v3.86.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.3_settingsgroups.zip | v3.86.2
 v3.86.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.2_settingstabs.zip | v3.86.1
@@ -931,6 +933,10 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.87.1 - Recent changes panel is collapsed
+- Changed: the Recent changes panel on the Admin Pitch allocation page is now collapsed. The header line shows only the latest change and how many are recorded; Show opens the full list (last 50, scrolls inside the panel) and Hide closes it again.
+- Docs: Admin guide, Releases and versions
 
 v3.87.0 - Recent changes log, safeguarding email on one line, shorter TV subtitle
 - New: a Recent changes panel on the Admin Pitch allocation page lists the last 50 changes (allocations published, updated, cleared or moved; logo, pitch map and safeguarding image replaced or removed; settings saved), newest first, with the time and which sign-in made it (Club PIN, Fixtures PIN or Admin). It never records a name, a PIN or an address.
@@ -4032,6 +4038,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.87.1", "The Recent changes panel on the Admin Pitch allocation page is collapsed: it shows the latest change, and Show opens the full list."],
       ["v3.87.0", "Admin Pitch allocation has a Recent changes panel (needs a D1 database named DB). The phone Safeguarding email sits on one line, and the TV subtitle no longer says Morning or Afternoon session."],
       ["v3.86.3", "System settings shows one group at a time: pick Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts or Seasonal theme from the row of buttons at the top."],
       ["v3.86.2", "The Pitch allocation settings card in System settings now has four tabs: Club, Pictures, Ground and Messages."],
@@ -5345,14 +5352,15 @@ ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When t
 <div class="pm" style="border-top:1px solid #2a3a33;padding-top:14px"><b>Parents' phone view</b><small>What the QR code opens. Today's allocations, weather and ground information.</small><div class="pq"><div style="flex:1;min-width:220px"><div class="adr" id="ad-p"></div><div class="pb"><a class="pgh" href="/pitch-and-changing-room-allocation/phone">Open</a><button type="button" class="pgh" data-cp="p">Copy address</button><button type="button" class="pgh" id="qrdl">Download QR code</button></div></div><span id="qrh" class="qrh" role="img" aria-label="QR code for the parents phone view"></span></div></div></div></details></div>
 <div class="nb"><div class="nh"><div><b>Is it ready?</b><small>Everything the screens need. Anything not done shows what is missing and links to where it is set.</small></div></div><div id="rdy"><div class="rd"><small>Loading...</small></div></div></div>
 <div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
-<div class="nb"><div class="nh"><div><b>Recent changes</b><small>The last 50 changes to allocations, pictures and settings, newest first. It shows which sign-in made each change, never a name or an address.</small></div></div><div id="aud"><div class="rd"><small>Loading...</small></div></div></div>
-<script>(function(){var e=document.getElementById("aud");function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+<div class="nb"><details id="audd"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Recent changes</b><small id="audl" style="display:block">Loading...</small></div><span id="audc" style="color:#7fd89a;font-weight:700;white-space:nowrap">Show &#9662;</span></summary><p class="sub" style="margin:10px 0 6px">The last 50 changes to allocations, pictures and settings, newest first. It shows which sign-in made each change, never a name or an address.</p><div id="aud" style="max-height:340px;overflow-y:auto"><div class="rd"><small>Loading...</small></div></div></details></div>
+<script>(function(){var e=document.getElementById("aud"),dd=document.getElementById("audd"),lb=document.getElementById("audl"),ch=document.getElementById("audc");dd.addEventListener("toggle",function(){ch.innerHTML=dd.open?"Hide &#9652;":"Show &#9662;"});function ST(t){lb.textContent=t}function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 fetch("/api/pitch/audit",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
-if(!j.on){e.innerHTML='<div class="rd"><small>Not switched on. Add a D1 database to this site with the variable name DB and it starts recording.</small></div>';return}
-if(j.error){e.innerHTML='<div class="rd"><small>The log could not be read just now. Reload to try again.</small></div>';return}
-if(!j.items.length){e.innerHTML='<div class="rd"><small>Nothing recorded yet. Changes made from now on will appear here.</small></div>';return}
+if(!j.on){ST("Not switched on");e.innerHTML='<div class="rd"><small>Add a D1 database to this site with the variable name DB and it starts recording.</small></div>';return}
+if(j.error){ST("Could not be read just now");e.innerHTML='<div class="rd"><small>The log could not be read just now. Reload to try again.</small></div>';return}
+if(!j.items.length){ST("Nothing recorded yet");e.innerHTML='<div class="rd"><small>Nothing recorded yet. Changes made from now on will appear here.</small></div>';return}
+function FT(x){var d=new Date(x.at);return isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}ST("Latest: "+j.items[0].text+" ("+FT(j.items[0])+"). "+j.items.length+" recorded.");
 var h="";j.items.forEach(function(x){var d=new Date(x.at),t=isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"});
-h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(t)+' &middot; '+H(x.who)+'</small></div></div>'});e.innerHTML=h}).catch(function(){e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})})();</script>
+h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(t)+' &middot; '+H(x.who)+'</small></div></div>'});e.innerHTML=h}).catch(function(){ST("Could not load");e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})})();</script>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
 <div class="cd" style="overflow-x:auto"><table id="pu" style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;color:#7fd89a"><th style="padding:6px 8px">Date</th><th style="padding:6px 8px">Allocation</th><th style="padding:6px 8px">Phone visits</th><th style="padding:6px 8px">Via QR code</th><th style="padding:6px 8px">TV loads</th></tr></thead><tbody><tr><td colspan="5" style="padding:8px">Loading...</td></tr></tbody></table></div>
 <script>(function(){var $=function(i){return document.getElementById(i)},PT="/pitch-and-changing-room-allocation";

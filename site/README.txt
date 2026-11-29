@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
 v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
 v3.86.3 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.3_settingsgroups.zip | v3.86.2
 v3.86.2 | 29-Nov-2026 | RFU_Club_Dashboard_v3.86.2_settingstabs.zip | v3.86.1
@@ -470,6 +471,10 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.87.1 - Recent changes panel is collapsed
+- Changed: the Recent changes panel on the Admin Pitch allocation page is now collapsed. The header line shows only the latest change and how many are recorded; Show opens the full list (last 50, scrolls inside the panel) and Hide closes it again.
+- Docs: Admin guide, Releases and versions
 
 v3.87.0 - Recent changes log, safeguarding email on one line, shorter TV subtitle
 - New: a Recent changes panel on the Admin Pitch allocation page lists the last 50 changes (allocations published, updated, cleared or moved; logo, pitch map and safeguarding image replaced or removed; settings saved), newest first, with the time and which sign-in made it (Club PIN, Fixtures PIN or Admin). It never records a name, a PIN or an address.

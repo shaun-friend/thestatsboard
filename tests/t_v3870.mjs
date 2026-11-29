@@ -48,7 +48,7 @@ fail=false;
 // settings save logs
 {const n=rows.length;const r=await on('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Cookie:club},body:JSON.stringify({})});c('settings save ok',r.status===200);await new Promise(z=>setTimeout(z,20));c('settings save logged',rows[rows.length-1].who==='Admin'&&rows[rows.length-1].text==='Settings saved')}
 // admin page has the panel; client scripts parse; no template leftovers
-{const t=await (await on('/admin',{headers:{Cookie:club}})).text();c('admin has Recent changes',/Recent changes/.test(t)&&/id="aud"/.test(t));for(const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new vm.Script(m[1])}catch(e){c('admin script syntax '+e.message,false)}}}
+{const t=await (await on('/admin',{headers:{Cookie:club}})).text();c('admin has collapsed Recent changes',/Recent changes/.test(t)&&/id="aud"/.test(t)&&/<details id="audd">/.test(t));for(const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new vm.Script(m[1])}catch(e){c('admin script syntax '+e.message,false)}}}
 // phone: email on its own line, one line
 {const d=JSON.parse(store['pitch:data']||'{}');}
 {const t=await (await on(U+'/phone')).text();c('phone email on own line',/Concerned about something\?<\/div><div style="margin-top:4px"><a href="mailto:/.test(t)&&/white-space:nowrap/.test(t)&&!/word-break:break-all/.test(t.split('Concerned about something')[1]||''));
