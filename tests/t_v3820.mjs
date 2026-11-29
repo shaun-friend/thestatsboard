@@ -80,6 +80,9 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
 {const a=await rq('/admin',{headers:{Cookie:club}}).then(x=>x.text());c('admin card',/id="pcn"/.test(a)&&/id="pcw"/.test(a)&&/FIXTURES_PIN/.test(a));
  clock+=2000;const s=await rq('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Cookie:club},body:JSON.stringify({pitch:{club:'Test Rugby Club',welcome:'Hello <b>all'}})}).then(x=>x.json());c('admin saves',s.ok);
  clock+=2000;const pb=await rq('/api/pitch').then(x=>x.json());c('club name and welcome in payload',pb.club==='Test Rugby Club'&&pb.welcome==='Hello b all'.replace('b all','b all')||pb.welcome.indexOf('<')<0)}
+ {clock+=2000;const big='x'.repeat(700),s2=await rq('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Cookie:club},body:JSON.stringify({pitch:{club:'Test Rugby Club',welcome:'',postcode:'pl21 0lr',rooms:'**Hello**\r\n\r\n\r\n\r\n- Rooms <b>downstairs  \n'+big,parking:'Line one\nLine two'}})}).then(x=>x.json());
+  const pb2=await rq('/api/pitch?m=1').then(x=>x.json());
+  c('general and parking messages and postcode are in the public data',s2.ok&&typeof pb2.rooms==='string'&&pb2.rooms.indexOf('<')<0&&pb2.rooms.indexOf('\n\n\n')<0&&pb2.rooms.length<=1000&&pb2.rooms.startsWith('**Hello**\n\n- Rooms')&&pb2.parking==='Line one\nLine two'&&pb2.postcode==='PL21 0LR')}
 // v3.83.0: usage by day, Admin section, tabular edit page, previews
 {await new Promise(r=>setTimeout(r,50));
  const u0=await rq('/api/pitch/usage',{headers:{Cookie:fix}}).then(x=>x.json());const b0=u0.days.find(d=>d.date===u0.today)||{ph:0,qr:0,tv:0};

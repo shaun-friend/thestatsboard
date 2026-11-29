@@ -38,6 +38,11 @@ await p.close();
 c('deep link opens the section',await p.isVisible('#s-data')&&await p.isVisible('#fb'));
 await p.close();({p,errs}=await open(1280,900,'#system/ground'));c('group link opens System settings at that card',await p.isVisible('#s-system')&&await p.isVisible('#og-ground #pcp'));
 await p.close();({p,errs}=await open(1280,900,'#privacy'));c('old #privacy address opens the Counts card',await p.isVisible('#s-system')&&await p.isVisible('#og-cnt #fv'));
+await p.close();({p,errs}=await open(1280,900,'#system/ground'));
+await p.fill('#pcr','**Hi** there'+String.fromCharCode(10)+'- one');
+c('admin: message preview formats and counts',/<b>Hi<\/b>/.test(await p.innerHTML('#pcv'))&&/<li>one<\/li>/.test(await p.innerHTML('#pcv'))&&/of 1,000/.test(await p.textContent('#pcrc'))&&await p.isVisible('#sbar'));
+await p.fill('#pck','');await p.click('button[data-fb="b"][data-t="pck"]');await p.click('button[data-fb="u"][data-t="pcr"]');
+c('admin: toolbar buttons insert formatting',(await p.inputValue('#pck'))==='****'&&(await p.inputValue('#pcr')).endsWith('https://'));
 await p.close();({p,errs}=await open(1280,900,'#pitch'));c('pitch page says which settings it needs',/Needs System settings/.test(await p.textContent('#s-pitch'))&&!(await p.$('#s-pitch #pcn')));
 
 // Our teams (v3.29): rename, reorder, add (search then league), change league, remove, and Save sends the list

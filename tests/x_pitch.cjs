@@ -111,5 +111,11 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
   await p.unroute('**/api/pitch');await p.route('**/api/pitch',r=>r.fulfill({json:j}));await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.nx',{timeout:20000});return await p.innerText('body')};
  let tx=await mk('2099-01-01');c('Directions show before the day',/Directions/.test(tx)&&/PL21 0AA/.test(tx)&&/Overflow field open/.test(tx)&&/Rooms behind the clubhouse/.test(tx));
  tx=await mk(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'}));c('Directions hidden on the day',!/Directions/.test(tx)&&/TODAY/.test(tx));await p.unroute('**/api/pitch')}
+{// messages: line breaks, bold, bullets and links; nothing else becomes markup
+ const j=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();j.postcode='PL21 0LR';j.rooms='**Welcome**'+String.fromCharCode(10)+'- Hot drinks'+String.fromCharCode(10)+'- See https://example.com/map now <img src=x>';j.parking='Line one'+String.fromCharCode(10)+'javascript:alert(1)';j.next.date='2099-01-01';
+ await p.route('**/api/pitch',r=>r.fulfill({json:j}));await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.fm',{timeout:20000});
+ const fh=await p.$$eval('.fm',a=>a.map(e=>e.innerHTML).join('|'));
+ c('messages are formatted',/<b>Welcome<\/b>/.test(fh)&&/<li>Hot drinks<\/li>/.test(fh)&&/<a href="https:\/\/example.com\/map"/.test(fh)&&/<p>Line one<\/p><p>javascript:alert\(1\)<\/p>/.test(fh)&&fh.indexOf('<img')<0&&!/href="javascript/.test(fh));
+ await p.unroute('**/api/pitch')}
 c('no page errors',errs.length===0);if(errs.length)console.log(errs);
 await b.close();console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0)})();
