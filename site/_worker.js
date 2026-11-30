@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.90.0 30-Nov-2026 Visitor messages use D1 when bound (settings store fallback and one-time copy across).
 //   v3.89.0 30-Nov-2026 Usage counts, feed log, PIN lockouts and message limits use D1 when bound (settings store fallback).
 //   v3.88.0 29-Nov-2026 Audit log moves to its own Admin section.
 //   v3.87.1 29-Nov-2026 Recent changes panel collapsed by default.
@@ -458,7 +459,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.89.0";
+const VERSION = "v3.90.0";
 const BUILD_DATE = "30-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -507,6 +508,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
 v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
 v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
 v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
@@ -937,6 +939,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.90.0 - Visitor messages move to D1
+- Changed: visitor messages are stored in the D1 database when the DB binding is present, so sending, opening, marking done, keeping and deleting a message no longer write to the settings store, and the Inbox list (and the envelope count at the top of Admin, which loads it on every Admin visit) no longer uses the settings store's daily list allowance. Messages still expire after 90 days unless kept.
+- Messages already in the settings store are copied across the first times the Inbox is opened (up to 30 per visit), then the copy is marked finished. Deleting a message removes it from both places so it cannot come back.
+- Safe fallback: with no DB binding, or if D1 is unavailable, messages use the settings store exactly as before.
+- Request limit: opening the Inbox is one D1 read (plus up to 30 settings-store reads on the visits that copy old messages across).
+- Docs: Admin guide, Releases and versions
 
 v3.89.0 - Usage counts, feed log, PIN lockouts and message limits move to D1
 - Changed: four things that used to cost a settings-store (KV) write now use the D1 database when the DB binding is present: the pitch allocation usage counts (one row per day and kind, added to with an atomic update instead of rewriting a 90-day JSON), the RFU feed log (latest 80 entries), the wrong-PIN lockout counters, and the visitor message hourly limits. Counts, limits, lockout steps and the 10-minute de-duplication of feed log lines work exactly as before.
@@ -4055,6 +4064,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.90.0", "Visitor messages are kept in the D1 database when it is connected (existing messages are copied across automatically), so the Inbox no longer uses up the settings store allowance."],
       ["v3.89.0", "Fewer settings-store writes: pitch usage counts, the feed log, PIN lockout counters and message limits now use the D1 database when it is connected, and fall back to the old way if not."],
       ["v3.88.0", "The change log now has its own Audit log section in the Admin menu, under Monitoring."],
       ["v3.87.1", "The Recent changes panel on the Admin Pitch allocation page is collapsed: it shows the latest change, and Show opens the full list."],
@@ -6038,9 +6048,40 @@ function msgFrom(v, host) {
 }
 function msgMeta(m) { return { r: m.r, at: m.at, s: m.s, k: m.k ? 1 : 0, sn: m.text.slice(0, 80), d: m.dc || "" }; }
 async function msgSave(kv, m) {
+  try {
+    const db = await dbReady();
+    if (db) {
+      const x = msgMeta(m);
+      await db.prepare("INSERT INTO msgs (id, at, r, s, k, sn, d, exp, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET s = excluded.s, k = excluded.k, exp = excluded.exp, body = excluded.body").bind(m.id, m.at, x.r, x.s, x.k, x.sn, x.d, m.k ? 0 : Number(m.exp) || 0, JSON.stringify(m)).run();
+      return;
+    }
+  } catch (_) { /* fall back to the settings store below */ }
+  if (!kv) throw new Error("no storage");
   const o = { metadata: msgMeta(m) };
   if (!m.k) o.expiration = m.exp;
   await kv.put(m.id, JSON.stringify(m), o);
+}
+async function msgGet(kv, id) {
+  try {
+    const db = await dbReady();
+    if (db) { const r = await db.prepare("SELECT body FROM msgs WHERE id = ?").bind(id).all(); if (r.results && r.results[0]) return JSON.parse(r.results[0].body); }
+  } catch (_) { /* try the settings store */ }
+  if (!kv) return null;
+  try { return await kv.get(id, { type: "json" }); } catch (_) { return null; }
+}
+// Messages that were saved in the settings store before D1 was connected are copied across, a few at a time (each page load stays under the 50-request limit), until none are left.
+async function msgImport(db, kv) {
+  if (!kv || typeof kv.list !== "function") return;
+  try {
+    const done = await db.prepare("SELECT v FROM meta WHERE k = ?").bind("msgs_imported").all();
+    if (done.results && done.results[0]) return;
+    const l = await kv.list({ prefix: MSG_PREFIX, limit: 1000 }), have = new Set(((await db.prepare("SELECT id FROM msgs").all()).results || []).map(x => x.id));
+    const todo = (l.keys || []).filter(k => !have.has(k.name)).slice(0, 30);
+    const st = [];
+    await Promise.all(todo.map(async k => { try { const m = await kv.get(k.name, { type: "json" }); if (m && m.id === k.name && m.text) { const x = msgMeta(m); st.push(db.prepare("INSERT OR IGNORE INTO msgs (id, at, r, s, k, sn, d, exp, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.at, x.r, x.s, x.k, x.sn, x.d, m.k ? 0 : Number(m.exp) || 0, JSON.stringify(m))); } } catch (_) { /* next time */ } }));
+    if (st.length) await db.batch(st);
+    if ((l.keys || []).length - have.size - todo.length <= 0 && l.list_complete !== false) await db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES (?, ?)").bind("msgs_imported", new Date().toISOString()).run();
+  } catch (_) { /* tried again on the next visit to the Inbox */ }
 }
 async function msgIpHash(request) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("msg|" + (request.headers.get("CF-Connecting-IP") || "")));
@@ -6051,7 +6092,7 @@ async function contactApi(request, url) {
   const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: H });
   if (request.method !== "POST") return J({ ok: false, error: "Use the message form." }, 405);
   const kv = kvOf();
-  if (!kv || typeof kv.list !== "function") return J({ ok: false, error: "Messages are not available right now." }, 503);
+  if (!dbOf() && (!kv || typeof kv.list !== "function")) return J({ ok: false, error: "Messages are not available right now." }, 503);
   if ((await siteSettings()).features.contact === false) return J({ ok: false, error: "Messages are switched off." }, 403);
   const origin = request.headers.get("Origin");
   if (origin) { let oh = ""; try { oh = new URL(origin).host; } catch (_) { oh = ""; } if (oh !== url.host) return J({ ok: false, error: "Not allowed." }, 403); }
@@ -6077,6 +6118,7 @@ async function contactApi(request, url) {
   const m = { id, at: new Date(now).toISOString(), r, text, email, dv: dev.full, dc: dev.c, from: msgFrom(b.from, url.host), s: "new", k: 0, exp: Math.floor(now / 1000) + MSG_DAYS * 86400 };
   try {
     await msgSave(kv, m);
+    if (Math.random() < 0.1) { try { const db = await dbReady(); if (db) await db.prepare("DELETE FROM msgs WHERE k = 0 AND exp < ?").bind(Math.floor(now / 1000)).run(); } catch (_) { /* tidied next time */ } }
   } catch (_) { return J({ ok: false, error: "Sorry, that did not send. Please try again." }, 502); }
   try { // a limit counter that cannot be saved never loses a message that was already stored
     if (rdb) {
@@ -6094,16 +6136,26 @@ async function inboxApi(request, url) {
   const H = { "Content-Type": "application/json;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: H });
   const kv = kvOf();
-  if (!kv || typeof kv.list !== "function") return J({ ok: false, error: "Settings storage is not connected (no SETTINGS binding)." }, 503);
+  if (!dbOf() && (!kv || typeof kv.list !== "function")) return J({ ok: false, error: "Settings storage is not connected (no SETTINGS binding)." }, 503);
   if (request.method === "GET") {
     const id = url.searchParams.get("msg");
     if (id) {
       if (!MSG_ID_RE.test(id)) return J({ ok: false, error: "Not found." }, 404);
-      let m = null; try { m = await kv.get(id, { type: "json" }); } catch (_) { m = null; }
+      const m = await msgGet(kv, id);
       if (!m || m.id !== id) return J({ ok: false, error: "That message has gone." }, 404);
       if (m.s === "new") { m.s = "read"; try { await msgSave(kv, m); } catch (_) { /* still shown */ } }
       return J({ ok: true, m });
     }
+    let db = null; try { db = await dbReady(); } catch (_) { db = null; }
+    if (db) {
+      try {
+        await msgImport(db, kv);
+        const r = await db.prepare("SELECT id, r, at, s, k, sn, d FROM msgs WHERE k = 1 OR exp > ? ORDER BY at DESC, id ASC LIMIT 101").bind(Math.floor(Date.now() / 1000)).all(), rows = r.results || [];
+        const items = rows.slice(0, 100).map(x => ({ id: x.id, r: x.r || "other", at: x.at || "", s: x.s || "new", k: x.k ? 1 : 0, sn: x.sn || "", d: x.d || "" }));
+        return J({ ok: true, items, news: items.filter(x => x.s === "new").length, more: rows.length > 100 });
+      } catch (_) { /* fall back to the settings store below */ }
+    }
+    if (!kv || typeof kv.list !== "function") return J({ ok: false, error: "Could not read the messages. Try again." }, 502);
     let l = null; try { l = await kv.list({ prefix: MSG_PREFIX, limit: 100 }); } catch (_) { return J({ ok: false, error: "Could not read the messages. Try again." }, 502); }
     // The list normally carries what the Inbox needs in each key's metadata. If a key has none (or an incomplete copy), read the message itself (at most 30 of them, to stay inside the 50-request limit).
     const keys = l.keys || [], need = keys.filter(k => !(k.metadata && k.metadata.at && k.metadata.r && typeof k.metadata.sn === "string")).slice(0, 30), fill = {};
@@ -6118,8 +6170,15 @@ async function inboxApi(request, url) {
   let b = null; try { b = JSON.parse(await request.text()); } catch (_) { b = null; }
   if (!b || typeof b.id !== "string" || !MSG_ID_RE.test(b.id)) return J({ ok: false, error: "That did not look right. Reload the page." }, 400);
   const act = b.act;
-  if (act === "delete") { try { await kv.delete(b.id); } catch (_) { return J({ ok: false, error: "Could not delete. Try again." }, 502); } return J({ ok: true }); }
-  let m = null; try { m = await kv.get(b.id, { type: "json" }); } catch (_) { m = null; }
+  if (act === "delete") {
+    let gone = false;
+    try { const db = await dbReady(); if (db) { await db.prepare("DELETE FROM msgs WHERE id = ?").bind(b.id).run(); gone = true; } } catch (_) { gone = false; }
+    // A copy still in the settings store (not yet copied across, or D1 unavailable) goes too, or it would come back.
+    if (kv && typeof kv.delete === "function") { try { await kv.delete(b.id); gone = true; } catch (_) { /* expires on its own */ } }
+    if (!gone) return J({ ok: false, error: "Could not delete. Try again." }, 502);
+    return J({ ok: true });
+  }
+  const m = await msgGet(kv, b.id);
   if (!m || m.id !== b.id) return J({ ok: false, error: "That message has gone." }, 404);
   if (act === "done") m.s = "done"; else if (act === "undone") m.s = "read";
   else if (act === "keep") m.k = 1;
@@ -12430,7 +12489,7 @@ async function ptLoad() {
   try { return ptClean(await kv.get(PT_KEY, { type: "json" })); } catch (_) { return ptClean(null); }
 }
 // ---- Cloudflare D1 (optional). With no DB binding every function here quietly does nothing and the older settings-store code runs instead. ----
-// Tables: audit (change log), pt_use (pitch usage counts per day), feedlog (feed problems), locks (PIN lockouts), rate (visitor message limits).
+// Tables: audit (change log), pt_use (pitch usage counts per day), feedlog (feed problems), locks (PIN lockouts), rate (visitor message limits), msgs (visitor messages), meta (one-off markers such as finished imports).
 let DB_READY = false;
 function dbOf() { const d = SITE_ENV && SITE_ENV.DB; return d && typeof d.prepare === "function" ? d : null; }
 async function dbReady() {
@@ -12443,7 +12502,10 @@ async function dbReady() {
       mk("CREATE TABLE IF NOT EXISTS pt_use (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, k))"),
       mk("CREATE TABLE IF NOT EXISTS feedlog (id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT NOT NULL, kind TEXT NOT NULL, team TEXT NOT NULL, detail TEXT NOT NULL)"),
       mk("CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL, s INTEGER NOT NULL, u INTEGER NOT NULL, exp INTEGER NOT NULL)"),
-      mk("CREATE TABLE IF NOT EXISTS rate (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)")
+      mk("CREATE TABLE IF NOT EXISTS rate (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)"),
+      mk("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
+      mk("CREATE TABLE IF NOT EXISTS msgs (id TEXT PRIMARY KEY, at TEXT NOT NULL, r TEXT NOT NULL, s TEXT NOT NULL, k INTEGER NOT NULL, sn TEXT NOT NULL, d TEXT NOT NULL, exp INTEGER NOT NULL, body TEXT NOT NULL)"),
+      mk("CREATE INDEX IF NOT EXISTS msgs_at ON msgs (at)")
     ]);
     DB_READY = true;
     // First run: bring the existing usage counts across from the settings store (rows already there are left alone).

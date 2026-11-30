@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
 v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
 v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
 v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
@@ -473,6 +474,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.90.0 - Visitor messages move to D1
+- Changed: visitor messages are stored in the D1 database when the DB binding is present, so sending, opening, marking done, keeping and deleting a message no longer write to the settings store, and the Inbox list (and the envelope count at the top of Admin, which loads it on every Admin visit) no longer uses the settings store's daily list allowance. Messages still expire after 90 days unless kept.
+- Messages already in the settings store are copied across the first times the Inbox is opened (up to 30 per visit), then the copy is marked finished. Deleting a message removes it from both places so it cannot come back.
+- Safe fallback: with no DB binding, or if D1 is unavailable, messages use the settings store exactly as before.
+- Request limit: opening the Inbox is one D1 read (plus up to 30 settings-store reads on the visits that copy old messages across).
+- Docs: Admin guide, Releases and versions
 
 v3.89.0 - Usage counts, feed log, PIN lockouts and message limits move to D1
 - Changed: four things that used to cost a settings-store (KV) write now use the D1 database when the DB binding is present: the pitch allocation usage counts (one row per day and kind, added to with an atomic update instead of rewriting a 90-day JSON), the RFU feed log (latest 80 entries), the wrong-PIN lockout counters, and the visitor message hourly limits. Counts, limits, lockout steps and the 10-minute de-duplication of feed log lines work exactly as before.

@@ -97,7 +97,7 @@ c('counters in D1, not the settings store',db.q('select count(*) n from rate')[0
 {const r=await send(on,'3.3.3.3');c('overall hourly limit refuses',r.status===429)}
 clock+=3*3600e3;{const r=await send(on,'3.3.3.3');c('limit resets after the hour',r.status===200)}
 // a counter that cannot be saved never loses a stored message
-{const before=Object.keys(store).filter(k=>k.startsWith('msg:')).length;db.raw.exec('drop table rate');const r=await send(on,'2.2.2.2');c('message stored even if counter fails',r.status===200&&Object.keys(store).filter(k=>k.startsWith('msg:')).length===before+1)}
+{const cnt=()=>db.q('select count(*) n from msgs')[0].n,before=cnt();db.raw.exec('drop table rate');const r=await send(on,'2.2.2.2');c('message stored even if counter fails',r.status===200&&cnt()===before+1)}
 // no binding: old counters
 {const r=await send(off,'1.1.1.1');c('no binding: message accepted',r.status===200);c('no binding: counter in settings store',Object.keys(store).some(k=>k.startsWith('mrl:')))}
 fs.unlinkSync(ex);
