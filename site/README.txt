@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.91.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.91.0_d1pitch.zip | v3.90.1
 v3.90.1 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.1_auditfilters.zip | v3.90.0
 v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
 v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
@@ -475,6 +476,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.91.0 - Pitch allocation data moves to D1
+- Changed: the pitch allocation draft (the lists, the day being edited and the published copy) and the season record now live in the D1 database when the DB binding is present. The season record is one row per published day, so publishing, updating, moving or deleting a day writes only that day's row; the draft is one row that is only written when something actually changed. Autosaving on the fixtures page no longer uses the settings store at all.
+- Existing data is copied across the first time it is read: the draft when the fixtures page or the phone view first loads, the season record on the first load of the history. The 150-day limit on the season record is unchanged.
+- Pictures (logo, pitch map, safeguarding image) stay in the settings store: they are rarely written and too big for a database row.
+- Safe fallback: with no DB binding, or if D1 is unavailable at the moment of a save, the old settings-store keys are used, so publishing still works on a Sunday morning. If that ever happens, publish the day again once D1 is back so the database has it.
+- Docs: Admin guide, Releases and versions
 
 v3.90.1 - Audit log filters
 - New: the Audit log section can be filtered by type (Allocations, Pictures, Settings) and by a From and To date (London days, so a change just after midnight in summer time lands on the right day), with a Clear button. The list shows 50 at a time with Show more.

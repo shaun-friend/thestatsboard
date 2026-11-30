@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.91.0 30-Nov-2026 Pitch allocation draft and season record use D1 when bound (row per day; settings store fallback and one-time copy across).
 //   v3.90.1 30-Nov-2026 Audit log filters (type, dates), paging, keeps 2,000.
 //   v3.90.0 30-Nov-2026 Visitor messages use D1 when bound (settings store fallback and one-time copy across).
 //   v3.89.0 30-Nov-2026 Usage counts, feed log, PIN lockouts and message limits use D1 when bound (settings store fallback).
@@ -460,7 +461,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.90.1";
+const VERSION = "v3.91.0";
 const BUILD_DATE = "30-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -509,6 +510,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.91.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.91.0_d1pitch.zip | v3.90.1
 v3.90.1 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.1_auditfilters.zip | v3.90.0
 v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
 v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
@@ -941,6 +943,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.91.0 - Pitch allocation data moves to D1
+- Changed: the pitch allocation draft (the lists, the day being edited and the published copy) and the season record now live in the D1 database when the DB binding is present. The season record is one row per published day, so publishing, updating, moving or deleting a day writes only that day's row; the draft is one row that is only written when something actually changed. Autosaving on the fixtures page no longer uses the settings store at all.
+- Existing data is copied across the first time it is read: the draft when the fixtures page or the phone view first loads, the season record on the first load of the history. The 150-day limit on the season record is unchanged.
+- Pictures (logo, pitch map, safeguarding image) stay in the settings store: they are rarely written and too big for a database row.
+- Safe fallback: with no DB binding, or if D1 is unavailable at the moment of a save, the old settings-store keys are used, so publishing still works on a Sunday morning. If that ever happens, publish the day again once D1 is back so the database has it.
+- Docs: Admin guide, Releases and versions
 
 v3.90.1 - Audit log filters
 - New: the Audit log section can be filtered by type (Allocations, Pictures, Settings) and by a From and To date (London days, so a change just after midnight in summer time lands on the right day), with a Clear button. The list shows 50 at a time with Show more.
@@ -4072,6 +4081,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.91.0", "The pitch allocation draft and the season record are kept in the D1 database when it is connected (existing data is copied across automatically). Saving on the fixtures page no longer uses the settings store."],
       ["v3.90.1", "The Audit log can be filtered by type and by date, and shows more on request."],
       ["v3.90.0", "Visitor messages are kept in the D1 database when it is connected (existing messages are copied across automatically), so the Inbox no longer uses up the settings store allowance."],
       ["v3.89.0", "Fewer settings-store writes: pitch usage counts, the feed log, PIN lockout counters and message limits now use the D1 database when it is connected, and fall back to the old way if not."],
@@ -12498,11 +12508,11 @@ function ptValidate(rows, lists) {
 }
 const ptSortRows = (rows, lists) => rows.slice().sort((a, b) => (lists.ages.findIndex(x => x.id === a.age) - lists.ages.findIndex(x => x.id === b.age)) || (a.ko < b.ko ? -1 : a.ko > b.ko ? 1 : 0));
 async function ptLoad() {
-  const kv = kvOf(); if (!kv) return ptClean(null);
-  try { return ptClean(await kv.get(PT_KEY, { type: "json" })); } catch (_) { return ptClean(null); }
+  if (!kvOf() && !dbOf()) return ptClean(null);
+  try { return ptClean(await docGet(PT_KEY)); } catch (_) { return ptClean(null); }
 }
 // ---- Cloudflare D1 (optional). With no DB binding every function here quietly does nothing and the older settings-store code runs instead. ----
-// Tables: audit (change log), pt_use (pitch usage counts per day), feedlog (feed problems), locks (PIN lockouts), rate (visitor message limits), msgs (visitor messages), meta (one-off markers such as finished imports).
+// Tables: audit (change log), pt_use (pitch usage counts per day), feedlog (feed problems), locks (PIN lockouts), rate (visitor message limits), msgs (visitor messages), meta (one-off markers such as finished imports), docs (small JSON documents by key, copied from the settings store the first time each is read), pt_hist (one row per published pitch day).
 let DB_READY = false;
 function dbOf() { const d = SITE_ENV && SITE_ENV.DB; return d && typeof d.prepare === "function" ? d : null; }
 async function dbReady() {
@@ -12519,6 +12529,8 @@ async function dbReady() {
       mk("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
       mk("CREATE TABLE IF NOT EXISTS msgs (id TEXT PRIMARY KEY, at TEXT NOT NULL, r TEXT NOT NULL, s TEXT NOT NULL, k INTEGER NOT NULL, sn TEXT NOT NULL, d TEXT NOT NULL, exp INTEGER NOT NULL, body TEXT NOT NULL)"),
       mk("CREATE INDEX IF NOT EXISTS msgs_at ON msgs (at)"),
+      mk("CREATE TABLE IF NOT EXISTS docs (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
+      mk("CREATE TABLE IF NOT EXISTS pt_hist (day TEXT PRIMARY KEY, at TEXT NOT NULL, rows TEXT NOT NULL, rep TEXT NOT NULL)"),
       mk("CREATE INDEX IF NOT EXISTS audit_at ON audit (at)"),
       mk("CREATE INDEX IF NOT EXISTS audit_kind ON audit (kind, id)")
     ]);
@@ -12570,13 +12582,37 @@ async function auditList(q) {
     return { on: true, items: rows.slice(0, 50), more: rows.length > 50 };
   } catch (_) { return { on: true, error: true, items: [] }; }
 }
+// Small JSON documents that used to live under one settings-store key each. In D1 an edit is one row write; the first read of a key that is not in D1 yet copies it across from the settings store.
+async function docGet(key) {
+  try {
+    const db = await dbReady();
+    if (db) {
+      const r = await db.prepare("SELECT v FROM docs WHERE k = ?").bind(key).all();
+      if (r.results && r.results[0]) return JSON.parse(r.results[0].v);
+      const kv = kvOf();
+      if (kv) { const v = await kv.get(key, { type: "json" }); if (v != null) { await db.prepare("INSERT OR IGNORE INTO docs (k, v) VALUES (?, ?)").bind(key, JSON.stringify(v)).run(); return v; } }
+      return null;
+    }
+  } catch (_) { /* try the settings store */ }
+  const kv = kvOf(); if (!kv) return null;
+  try { return await kv.get(key, { type: "json" }); } catch (_) { return null; }
+}
+async function docPut(key, val) {
+  const txt = JSON.stringify(val);
+  try {
+    const db = await dbReady();
+    if (db) { await db.prepare("INSERT INTO docs (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v WHERE docs.v <> excluded.v").bind(key, txt).run(); return true; }
+  } catch (_) { /* fall back to the settings store */ }
+  const kv = kvOf(); if (!kv) return false;
+  try { await kv.put(key, txt); return true; } catch (_) { return false; }
+}
 async function ptWho(request, env) {
   const cp = env && typeof env.CLUB_PIN === "string" ? env.CLUB_PIN.trim() : "", fp = env && typeof env.FIXTURES_PIN === "string" ? env.FIXTURES_PIN.trim() : "";
   if (cp && await checkSession("club", cp, cookieOf(request, CLUB_COOKIE))) return "Club PIN";
   if (fp && await checkSession("fix", fp, cookieOf(request, PT_COOKIE))) return "Fixtures PIN";
   return "Test site";
 }
-async function ptSave(doc) { const kv = kvOf(); if (!kv) return false; try { await kv.put(PT_KEY, JSON.stringify(doc)); return true; } catch (_) { return false; } }
+async function ptSave(doc) { if (!kvOf() && !dbOf()) return false; return docPut(PT_KEY, doc); }
 const ptUkDate = () => { const p = {}; for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())) p[x.type] = x.value; return p.year + "-" + p.month + "-" + p.day; };
 // Every published day is kept under its own date, so next week can be set up while this week is still on screen. The public list uses today's day when there is one.
 const ptLatest = h => { const k = Object.keys(h).sort().pop(); return k ? { date: k, rows: h[k].rows, rep: h[k].rep, at: h[k].at } : null; };
@@ -12668,13 +12704,53 @@ function ptNamed(rows, L) {
   return ptSortRows(rows, L).map(r => ({ age: nm(L.ages, r.age), pitch: nm(L.pitches, r.pitch), home: r.home.map(x => nm(L.rooms, x)), away: r.away.map(x => nm(L.rooms, x)), ko: r.ko, opp: r.opp.n || "", oppId: r.opp.id || "" }));
 }
 const ptCleanRep = a => Array.isArray(a) ? a.slice(0, PT_ROWS_MAX).map(r => ({ age: ptTxt(r && r.age, PT_CAP.age), pitch: ptTxt(r && r.pitch, PT_CAP.pitch), home: (Array.isArray(r && r.home) ? r.home : []).slice(0, 8).map(x => ptTxt(x, PT_CAP.room)), away: (Array.isArray(r && r.away) ? r.away : []).slice(0, 8).map(x => ptTxt(x, PT_CAP.room)), ko: ptKoOk(r && r.ko), opp: ptTxt(r && r.opp, PT_CAP.opp), oppId: /^\d{1,9}$/.test(String(r && r.oppId || "")) ? String(r.oppId) : "" })) : null;
+const HIST_BASE = new WeakMap(); // for each loaded record: the text of each day as loaded, so a save writes only the days that changed
+let HIST_IMPORTED = false;
+async function ptHistImport(db) {
+  if (HIST_IMPORTED) return;
+  const done = await db.prepare("SELECT v FROM meta WHERE k = ?").bind("pt_hist_imported").all();
+  if (!(done.results && done.results[0])) {
+    const kv = kvOf(), n = await db.prepare("SELECT COUNT(*) AS n FROM pt_hist").all();
+    if (kv && !(n.results && n.results[0] && n.results[0].n > 0)) {
+      const h = await kv.get(PT_HIST, { type: "json" }), st = [];
+      if (h && typeof h === "object" && !Array.isArray(h)) for (const d of Object.keys(h)) { const e = h[d]; if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e && Array.isArray(e.rows)) st.push(db.prepare("INSERT OR IGNORE INTO pt_hist (day, at, rows, rep) VALUES (?, ?, ?, ?)").bind(d, String(e.at || ""), JSON.stringify(e.rows), JSON.stringify(Array.isArray(e.rep) ? e.rep : []))); }
+      for (let a = 0; a < st.length; a += 50) await db.batch(st.slice(a, a + 50));
+    }
+    await db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES (?, ?)").bind("pt_hist_imported", new Date().toISOString()).run();
+  }
+  HIST_IMPORTED = true;
+}
 async function ptHistLoad() {
+  try {
+    const db = await dbReady();
+    if (db) {
+      await ptHistImport(db);
+      const r = await db.prepare("SELECT day, at, rows, rep FROM pt_hist ORDER BY day").all(), h = {}, base = {};
+      for (const x of (r.results || [])) { const e = { at: x.at, rows: JSON.parse(x.rows), rep: JSON.parse(x.rep) }; h[x.day] = e; base[x.day] = JSON.stringify(e); }
+      HIST_BASE.set(h, base); return h;
+    }
+  } catch (_) { /* try the settings store */ }
   const kv = kvOf(); if (!kv) return {};
   try { const h = await kv.get(PT_HIST, { type: "json" }); return h && typeof h === "object" && !Array.isArray(h) ? h : {}; } catch (_) { return {}; }
 }
 async function ptHistSave(h) {
-  const kv = kvOf(); if (!kv) return false;
   const keys = Object.keys(h).sort(); while (keys.length > 150) delete h[keys.shift()];
+  try {
+    const db = await dbReady();
+    if (db) {
+      let base = HIST_BASE.get(h);
+      if (!base) { base = {}; for (const x of ((await db.prepare("SELECT day FROM pt_hist").all()).results || [])) base[x.day] = ""; }
+      const st = [], now = {};
+      for (const d of Object.keys(h)) {
+        const e = { at: h[d].at, rows: h[d].rows, rep: h[d].rep }, js = JSON.stringify(e); now[d] = js;
+        if (js !== base[d]) st.push(db.prepare("INSERT INTO pt_hist (day, at, rows, rep) VALUES (?, ?, ?, ?) ON CONFLICT (day) DO UPDATE SET at = excluded.at, rows = excluded.rows, rep = excluded.rep").bind(d, String(e.at || ""), JSON.stringify(e.rows || []), JSON.stringify(e.rep || [])));
+      }
+      for (const d of Object.keys(base)) if (!(d in h)) st.push(db.prepare("DELETE FROM pt_hist WHERE day = ?").bind(d));
+      for (let a = 0; a < st.length; a += 50) await db.batch(st.slice(a, a + 50));
+      HIST_BASE.set(h, now); return true;
+    }
+  } catch (_) { /* fall back to the settings store */ }
+  const kv = kvOf(); if (!kv) return false;
   try { await kv.put(PT_HIST, JSON.stringify(h)); return true; } catch (_) { return false; }
 }
 const ptHistList = h => Object.keys(h).sort().reverse().map(d => ({ date: d, n: Array.isArray(h[d].rep) ? h[d].rep.length : 0, at: String(h[d].at || "") }));
