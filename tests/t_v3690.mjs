@@ -14,7 +14,7 @@ const SHEETS={
  '103':[P(1530430,'Wesley','Vermigle',OUR),P(777,'New','Lad',OUR),P(1313523,'Adam','Lilley',OUR),P(902,'Other','Three',OPP)]};
 let games=[{id:'103',status:'done',iso:'2026-10-24T14:00:00Z',oppName:'Okehampton'},{id:'101',status:'done',iso:'2026-09-05T14:00:00Z',oppName:'Exmouth'},{id:'102',status:'done',iso:'2026-09-19T14:00:00Z',oppName:'Plympton'},{id:'104',status:'upcoming',iso:'2026-12-05T14:00:00Z'},{id:'105',status:'done',wo:true,iso:'2026-11-01T14:00:00Z'}];
 let sheetMiss=new Set(),sheetCalls=[];
-const ctx={Response,URL,URLSearchParams,Request,JSON,String,Array,Set,Map,Object,Number,Math,parseInt,Promise,Uint32Array,crypto:globalThis.crypto,Date,kvOf:()=>kv,siteSettings:async()=>({}),
+const ctx={Response,URL,URLSearchParams,Request,JSON,String,Array,Set,Map,Object,Number,Math,parseInt,Promise,Uint32Array,crypto:globalThis.crypto,Date,kvOf:()=>kv,dbOf:()=>null,docGet:async k=>{const v=await kv.get(k,{type:'json'});return typeof v==='string'?JSON.parse(v):v},docSet:async(k,v)=>{await kv.put(k,JSON.stringify(v))},docSetText:async(k,t)=>{await kv.put(k,t)},siteSettings:async()=>({}),
  TEAMS:[{team:'11039',name:'Ivybridge 1XV',competition:'1',division:'2',teamName:'Ivybridge',league:'L'},{team:'11063',name:'The Vandals',competition:'1',division:'3',teamName:'Vandals',league:'L'}],
  ADDR_RULES:{season:v=>/^20\d\d-20\d\d$/.test(v)},dateSeasonName:()=>'2026-2027',todayIso:()=>'2026-11-19',seasonName:y=>y+'-'+(y+1),
  cachedText:async()=>({ok:true,text:JSON.stringify(SQUAD)}),

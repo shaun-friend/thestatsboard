@@ -15,6 +15,8 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.93.0 30-Nov-2026 Changes saved while D1 was down are copied back when it recovers; audit filters no longer light the Save bar.
+//   v3.92.0 30-Nov-2026 Sponsors, season links, scores marker, called-off games, paired screens and pairing codes use D1 when bound.
 //   v3.91.0 30-Nov-2026 Pitch allocation draft and season record use D1 when bound (row per day; settings store fallback and one-time copy across).
 //   v3.90.1 30-Nov-2026 Audit log filters (type, dates), paging, keeps 2,000.
 //   v3.90.0 30-Nov-2026 Visitor messages use D1 when bound (settings store fallback and one-time copy across).
@@ -461,7 +463,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.91.0";
+const VERSION = "v3.93.0";
 const BUILD_DATE = "30-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -510,6 +512,8 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.93.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.93.0_d1syncback.zip | v3.92.0
+v3.92.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.92.0_d1sponsors.zip | v3.91.0
 v3.91.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.91.0_d1pitch.zip | v3.90.1
 v3.90.1 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.1_auditfilters.zip | v3.90.0
 v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
@@ -943,6 +947,19 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.93.0 - Changes saved while D1 was down are copied back; audit filters no longer light the Save bar
+- New: if D1 is unavailable at the moment of a save, the change is still saved (in the settings store) and a note is left. When D1 answers again, the changes are copied back into it automatically: documents (sponsors, season links, the pitch draft and so on), published pitch days (a newer copy already in D1 is never overwritten) and visitor messages. The copy that saved the change does this on its next request (within 30 seconds); other copies of the site check every 5 minutes. If the copy fails, the note stays and it tries again.
+- Not copied back: the small counters (usage counts, wrong-PIN counters, message limits, feed log lines) written while D1 was down, because losing a few counts is harmless.
+- Fixed: changing the Type, From or To filter on the Audit log no longer lights the Unsaved changes bar and Save button. Those filters are not settings.
+- Docs: Admin guide, Releases and versions
+
+v3.92.0 - Sponsors, season links, scores marker, called-off games and paired screens move to D1
+- Changed: with the DB binding present, these now live in the D1 database instead of the settings store: the sponsors list, each season's sponsor links (which player has which sponsor), the Refresh scores marker, the games called off list, the paired screens list and the screen pairing codes (which still expire after 5 minutes). Each is copied across from the settings store the first time it is read, so nothing needs re-entering.
+- Result: adding, renaming or removing a sponsor, linking players, pairing or kicking out a screen, refreshing scores and calling a game off no longer write to the settings store.
+- Stays in the settings store: Admin settings (read on every page and written only when you press Save), the pictures, sponsor logos and the signing secret.
+- Safe fallback: with no DB binding, or if D1 is unavailable at the moment of a save, the settings store is used as before.
+- Docs: Admin guide, Releases and versions
 
 v3.91.0 - Pitch allocation data moves to D1
 - Changed: the pitch allocation draft (the lists, the day being edited and the published copy) and the season record now live in the D1 database when the DB binding is present. The season record is one row per published day, so publishing, updating, moving or deleting a day writes only that day's row; the draft is one row that is only written when something actually changed. Autosaving on the fixtures page no longer uses the settings store at all.
@@ -4081,6 +4098,8 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.93.0", "If the D1 database is ever unavailable during a save, the change is kept and copied back automatically when it recovers. The Audit log filters no longer show the Save button."],
+      ["v3.92.0", "Sponsors, sponsor links, called-off games, paired screens and pairing codes are kept in the D1 database when it is connected (existing data is copied across automatically)."],
       ["v3.91.0", "The pitch allocation draft and the season record are kept in the D1 database when it is connected (existing data is copied across automatically). Saving on the fixtures page no longer uses the settings store."],
       ["v3.90.1", "The Audit log can be filtered by type and by date, and shows more on request."],
       ["v3.90.0", "Visitor messages are kept in the D1 database when it is connected (existing messages are copied across automatically), so the Inbox no longer uses up the settings store allowance."],
@@ -4541,7 +4560,7 @@ function spTvGroups(item, teams) {
 async function spTvSlides(kv, season, item, teams) {
   const groups = spTvGroups(item, teams);
   let sponsors = [], rec = null;
-  try { sponsors = cleanSponsors(await kv.get(SPONSOR_KEY, { type: "json" })); rec = await splinkRead(kv, season); } catch (_) { return groups.map(g => ({ n: g.n, slides: [] })); }
+  try { sponsors = cleanSponsors(await docGet(SPONSOR_KEY)); rec = await splinkRead(kv, season); } catch (_) { return groups.map(g => ({ n: g.n, slides: [] })); }
   const byId = new Map(sponsors.map(x => [x.id, x])), altOf = {};
   for (const tk of Object.keys(rec.t)) for (const no of Object.keys(rec.t[tk])) for (const a of (rec.t[tk][no].a || [])) altOf[a] = no;
   return groups.map(g => {
@@ -5046,9 +5065,9 @@ function cleanSettings(raw) {
 const SCORES_KEY = "scores-refresh";
 let SCORES_AT = 0, SCORES_READ = 0;
 async function scoresAtLoad() {
-  const kv = kvOf(); if (!kv) return SCORES_AT;
+  if (!kvOf() && !dbOf()) return SCORES_AT;
   if (SCORES_READ && Date.now() - SCORES_READ < 20000) return SCORES_AT;
-  try { const v = await kv.get(SCORES_KEY, { type: "json" }); SCORES_AT = Number(v && v.t) || 0; } catch (_) { /* keep the last time */ }
+  try { const v = await docGet(SCORES_KEY); SCORES_AT = Number(v && v.t) || 0; } catch (_) { /* keep the last time */ }
   SCORES_READ = Date.now(); return SCORES_AT;
 }
 let SETTINGS_CACHE = { at: 0, v: null };
@@ -5617,7 +5636,7 @@ $("sgf").addEventListener("change",function(e){e.stopPropagation();var f=this.fi
 $("sgr").addEventListener("click",function(){fetch("/api/pitch/safe",{method:"DELETE"}).then(function(){sgSet(0);$("sgm").textContent="Image removed."})});
 fetch("/api/pitch",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){lgSet(j&&j.logo?j.logo:0);sgSet(j&&j.safe?j.safe:0);mpSet(j&&j.map?j.map:0)}).catch(function(){});
 var dirty=false;function md(){if(dirty)return;dirty=true;$("sbar").classList.add("show");$("dirty").hidden=false;$("dis").hidden=false}
-$("af").addEventListener("input",function(e){if(!(e.target&&e.target.type==="file"))md()});$("af").addEventListener("change",function(e){if(!(e.target&&e.target.type==="file"))md()});$("dis").addEventListener("click",function(){dirty=false;location.reload()});
+function mdOk(e){var t=e.target;return !(t&&(t.type==="file"||(t.closest&&t.closest("#s-audit"))))}$("af").addEventListener("input",function(e){if(mdOk(e))md()});$("af").addEventListener("change",function(e){if(mdOk(e))md()});$("dis").addEventListener("click",function(){dirty=false;location.reload()});
 addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue=""}});
 try{fetch("/api/usage?days=7",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var pd=(j.perDay||[]).slice(-1)[0],td=(j.tvDay||[]).slice(-1)[0];if(pd)$("ovp").textContent=pd.people;if(td)$("ovs").textContent=td.screens}).catch(function(){})}catch(e){}
 (function(){var b=$("ovsr"),m=$("ovsrm");if(!b)return;function hm(t){var d=new Date(t);return d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
@@ -5741,7 +5760,7 @@ async function mdLoadSheet(tm, g, day, sim) {
   const [mrec, ppl] = await Promise.all([sheetJson("https://cluster.england-rfu.com/gms/matches/" + id), sheetJson("https://cluster.england-rfu.com/gms/matchparticipants?matchId=" + id)]);
   if (!mrec || !ppl) return null;
   let sponsors = [], rec = null; const kv = kvOf();
-  if (kv) { try { sponsors = cleanSponsors(await kv.get(SPONSOR_KEY, { type: "json" })); rec = await splinkRead(kv, dateSeasonName(day)); } catch (_) { sponsors = []; rec = null; } }
+  if (kv) { try { sponsors = cleanSponsors(await docGet(SPONSOR_KEY)); rec = await splinkRead(kv, dateSeasonName(day)); } catch (_) { sponsors = []; rec = null; } }
   const sname = new Map(sponsors.map(x => [x.id, x.name])), slogo = new Map(sponsors.filter(x => x.logo).map(x => [x.id, { id: x.id, v: x.logo.v, bg: x.logo.bg || "d", bc: x.logo.bc || "" }])), by = {}, altOf = {};
   if (rec) for (const tk of Object.keys(rec.t)) for (const no of Object.keys(rec.t[tk])) { const e0 = rec.t[tk][no], h = by[no] || (by[no] = { s: "", s2: "", nm: "" }); if (!h.s && e0.s) { h.s = e0.s; h.s2 = e0.s2 || ""; } if (!h.nm && e0.nm) h.nm = e0.nm; for (const a of (e0.a || [])) altOf[a] = no; }
   const side = String(g.home === true ? mrec.homeTeamId : mrec.awayTeamId), list = Array.isArray(ppl.participants) ? ppl.participants : [];
@@ -5912,7 +5931,7 @@ async function matchDayApi(request, url, worker) {
   const game = { opp: String(g.oppName || ""), home: g.home === true, time: String(g.time || ""), comp: String(g.comp || ""), venue: String(g.venue || ""), status: String(g.status || "") };
   if (!mrec || !ppl) return J({ ...base, day, game, sheet: false, unreadable: true, players: [], opp: { name: game.opp, players: [] }, score: "", events: [], counts: { total: 0, sponsored: 0, avail: 0, redacted: 0, fresh: 0 } });
   let sponsors = [], rec = null; const kv = kvOf();
-  if (kv) { try { sponsors = cleanSponsors(await kv.get(SPONSOR_KEY, { type: "json" })); rec = await splinkRead(kv, dateSeasonName(day)); } catch (_) { sponsors = []; rec = null; } }
+  if (kv) { try { sponsors = cleanSponsors(await docGet(SPONSOR_KEY)); rec = await splinkRead(kv, dateSeasonName(day)); } catch (_) { sponsors = []; rec = null; } }
   const sname = new Map(sponsors.map(x => [x.id, x.name])), by = {}, seen = new Set(), altOf = {};
   if (rec) for (const tk of Object.keys(rec.t)) for (const no of Object.keys(rec.t[tk])) {
     const e0 = rec.t[tk][no], h = by[no] || (by[no] = { s: "", s2: "", nm: "" });
@@ -6083,6 +6102,7 @@ async function msgSave(kv, m) {
   const o = { metadata: msgMeta(m) };
   if (!m.k) o.expiration = m.exp;
   await kv.put(m.id, JSON.stringify(m), o);
+  await d1Note("msgs", m.id);
 }
 async function msgGet(kv, id) {
   try {
@@ -6261,17 +6281,17 @@ const OFF_KEY = "games-off";
 let offMem = { at: 0, list: [] };
 function offDay() { return new Date().toISOString().slice(0, 10); }
 async function offMarks(force) {
-  const kv = kvOf(); if (!kv) return [];
+  if (!kvOf() && !dbOf()) return [];
   if (!force && Date.now() - offMem.at < 20000) return offMem.list;
   let list = [];
-  try { const j = await kv.get(OFF_KEY, { type: "json" }); if (Array.isArray(j)) list = j; } catch (_) { list = offMem.list; }
+  try { const j = await docGet(OFF_KEY); if (Array.isArray(j)) list = j; } catch (_) { list = offMem.list; }
   // a mark clears itself the day after the game
   const today = offDay();
   list = list.filter(m => m && /^\d{4}-\d{2}-\d{2}$/.test(String(m.d || "")) && String(m.d) >= today);
   offMem = { at: Date.now(), list };
   return list;
 }
-async function offSave(list) { const kv = kvOf(); if (!kv) return false; try { await kv.put(OFF_KEY, JSON.stringify(list)); offMem = { at: Date.now(), list }; return true; } catch (_) { return false; } }
+async function offSave(list) { if (!kvOf() && !dbOf()) return false; if (!(await docPut(OFF_KEY, list))) return false; offMem = { at: Date.now(), list }; return true; }
 function offIdOf(t) { return String(t && (t.commonId != null ? t.commonId : t.id) != null ? (t.commonId != null ? t.commonId : t.id) : ""); }
 function offHit(m, marks) {
   if (!m || !m.homeTeam || !m.awayTeam || typeof m.homeTeam !== "object" || typeof m.awayTeam !== "object") return null;
@@ -6306,7 +6326,7 @@ function offBar(list) {
   const few = list.length <= 2;
   return '<div class="hdn' + (few ? "" : " hdm") + (list.length === 1 ? " hd1" : "") + '">' + list.map(m => '<div role="note"><b>' + offEsc(m.tn || "") + "</b> &middot; " + (m.k === "p" ? "POSTPONED" : "CANCELLED") + (few ? "<br><span>" + offEsc(offLine(m)) + "</span>" + (m.n ? "<br><em>" + offEsc(m.n) + "</em>" : "") : " &middot; <span>" + offEsc(m.on ? "v " + m.on : offDateLabel(m.d)) + "</span>") + "</div>").join("") + "</div>";
 }
-async function offBump() { const kv = kvOf(); if (!kv) return; const now = Date.now(); try { await kv.put(SCORES_KEY, JSON.stringify({ t: now })); SCORES_AT = now; SCORES_READ = now; } catch (_) { /* the pages catch up when their copies expire */ } }
+async function offBump() { if (!kvOf() && !dbOf()) return; const now = Date.now(); try { await docSet(SCORES_KEY, { t: now }); SCORES_AT = now; SCORES_READ = now; } catch (_) { /* the pages catch up when their copies expire */ } }
 async function gamesOffApi(request, url) {
   const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { "Content-Type": "application/json;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
   const kv = kvOf(); if (!kv) return J({ ok: false, error: "Saving needs the Cloudflare KV store, which is not connected here." }, 503);
@@ -6537,7 +6557,7 @@ async function sponsorsApi(request, url) {
   const kv = kvOf();
   if (!kv) return J({ ok: false, error: "Settings storage is not connected (no SETTINGS binding)." }, 503);
   let items = [];
-  try { items = cleanSponsors(await kv.get(SPONSOR_KEY, { type: "json" })); } catch (_) { return J({ ok: false, error: "Could not read the sponsors. Try again." }, 502); }
+  try { items = cleanSponsors(await docGet(SPONSOR_KEY)); } catch (_) { return J({ ok: false, error: "Could not read the sponsors. Try again." }, 502); }
   await siteSettings();
   const season = dateSeasonName(todayIso(url, false));
   let rec = null; try { rec = await splinkRead(kv, season); } catch (_) { rec = null; }
@@ -6600,9 +6620,9 @@ async function sponsorsApi(request, url) {
     const summary = { sponsors: sp.length, seasons: wanted.map(sn => ({ season: sn, ...(recs[sn] ? cnt(recs[sn]) : { players: 0, teams: 0 }), inFile: !!recs[sn] })), here: { sponsors: items.length, players: rec ? cnt(rec).players : 0, season }, ignored, dropped, from: String(f.from || "").slice(0, 60), exported: String(f.exported || "").slice(0, 10) };
     if (b.confirm !== true) return J({ ok: true, applied: false, summary });
     try {
-      await kv.put(SPONSOR_KEY, JSON.stringify({ v: 1, items: sp, savedAt: new Date().toISOString() }));
+      await docSet(SPONSOR_KEY, { v: 1, items: sp, savedAt: new Date().toISOString() });
       if (typeof kv.delete === "function") { let dl = 0; for (const x of items) if (x.logo && !ids.has(x.id) && dl++ < 10) { try { await kv.delete(SPLOGO_PREFIX + x.id); } catch (_) { /* a stray logo is harmless */ } } }
-      for (const sn of wanted) await kv.put(SPLINK_PREFIX + sn, recJson(recs[sn] || cleanLinks(null)));
+      for (const sn of wanted) await docSetText(SPLINK_PREFIX + sn, recJson(recs[sn] || cleanLinks(null)));
     } catch (_) { return J({ ok: false, error: "Could not save everything. Load the file again to finish." }, 502); }
     return J({ ok: true, applied: true, summary });
   }
@@ -6612,7 +6632,7 @@ async function sponsorsApi(request, url) {
     if (b.bg !== "d" && b.bg !== "l" && b.bg !== "c") return J({ ok: false, error: "Choose dark, light or as supplied." }, 400);
     it.logo.bg = b.bg; it.logo.au = b.au === 1 ? 1 : 0;
     if (typeof b.bc === "string" && /^#[0-9a-f]{6}$/.test(b.bc)) it.logo.bc = b.bc;
-    try { await kv.put(SPONSOR_KEY, JSON.stringify({ v: 1, items, savedAt: new Date().toISOString() })); } catch (_) { return J({ ok: false, error: "Could not save that. Try again." }, 502); }
+    try { await docSet(SPONSOR_KEY, { v: 1, items, savedAt: new Date().toISOString() }); } catch (_) { return J({ ok: false, error: "Could not save that. Try again." }, 502); }
     await offBump(); // v3.81.3: screens keep built pages (Match day: up to 30 minutes), so a tile change clears them like Refresh scores now does
     const use4 = {}; for (const x of items) { const u = useOf(x.id); if (u.length) use4[x.id] = u.length; }
     return J({ ok: true, items: sponsorSorted(items), max: SPONSOR_MAX, use: use4, season });
@@ -6625,7 +6645,7 @@ async function sponsorsApi(request, url) {
         const buf = await kv.get(SPLOGO_PREFIX + it.id, { type: "arrayBuffer" }); done++;
         if (buf && buf.byteLength) it.logo.n = buf.byteLength;
       }
-      if (done) await kv.put(SPONSOR_KEY, JSON.stringify({ v: 1, items, savedAt: new Date().toISOString() }));
+      if (done) await docSet(SPONSOR_KEY, { v: 1, items, savedAt: new Date().toISOString() });
     } catch (_) { return J({ ok: false, error: "Could not check the sizes. Try again." }, 502); }
     const use5 = {}; for (const x of items) { const u = useOf(x.id); if (u.length) use5[x.id] = u.length; }
     return J({ ok: true, items: sponsorSorted(items), max: SPONSOR_MAX, use: use5, season });
@@ -6647,7 +6667,7 @@ async function sponsorsApi(request, url) {
         if (b.bg === "d" || b.bg === "l" || b.bg === "c") { it.logo.bg = b.bg; it.logo.au = b.au === 1 ? 1 : 0; }
         if (typeof b.bc === "string" && /^#[0-9a-f]{6}$/.test(b.bc)) it.logo.bc = b.bc;
       }
-      await kv.put(SPONSOR_KEY, JSON.stringify({ v: 1, items, savedAt: new Date().toISOString() }));
+      await docSet(SPONSOR_KEY, { v: 1, items, savedAt: new Date().toISOString() });
     } catch (_) { return J({ ok: false, error: "Could not save the logo. Try again." }, 502); }
     await offBump(); // v3.81.3: a new, replaced or removed logo clears the screens' built pages straight away
     const use3 = {}; for (const x of items) { const u = useOf(x.id); if (u.length) use3[x.id] = u.length; }
@@ -6689,7 +6709,7 @@ async function sponsorsApi(request, url) {
     if (items.length === n) return J({ ok: false, error: "That sponsor has gone. Reload the page." }, 404);
     if (gone && gone.logo && typeof kv.delete === "function") { try { await kv.delete(SPLOGO_PREFIX + rid); } catch (_) { /* a stray logo is harmless */ } }
   } else return J({ ok: false, error: "Unknown action." }, 400);
-  try { await kv.put(SPONSOR_KEY, JSON.stringify({ v: 1, items, savedAt: new Date().toISOString() })); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); }
+  try { await docSet(SPONSOR_KEY, { v: 1, items, savedAt: new Date().toISOString() }); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); }
   const use2 = {}; for (const x of items) { const u = useOf(x.id); if (u.length) use2[x.id] = u.length; }
   return J({ ok: true, items: sponsorSorted(items), added, skipped, max: SPONSOR_MAX, use: use2, season });
 }
@@ -6900,7 +6920,7 @@ const isCurrent = e => !!e && (e.c === 1 || (e.c === 0 && !!e.s));
 const recJson = rec => JSON.stringify({ v: 1, t: rec.t, g: rec.g || {}, i: rec.i || {}, savedAt: new Date().toISOString() });
 async function splinkRead(kv, season) {
   if (!ADDR_RULES.season(String(season || ""))) return cleanLinks(null);
-  return cleanLinks(await kv.get(SPLINK_PREFIX + season, { type: "json" }));
+  return cleanLinks(await docGet(SPLINK_PREFIX + season));
 }
 // Who has this sponsor in a season record: "Team: player" lines (names as the club shows them).
 // Season totals: sponsors on the list, and distinct players (a player on two teams counts once) who have one of them.
@@ -6959,7 +6979,7 @@ async function sponsorPlayersApi(request, url, worker) {
   if (request.method === "GET") {
     const q = read({}, false); if (q.err) return q.err;
     let sponsors = [], rec = null;
-    try { sponsors = cleanSponsors(await kv.get(SPONSOR_KEY, { type: "json" })); rec = await splinkRead(kv, q.season); } catch (_) { return J({ ok: false, error: "Could not read the sponsors. Try again." }, 502); }
+    try { sponsors = cleanSponsors(await docGet(SPONSOR_KEY)); rec = await splinkRead(kv, q.season); } catch (_) { return J({ ok: false, error: "Could not read the sponsors. Try again." }, 502); }
     if (sp.get("all") === "1") {
       // Every team in one list: a player who has played for several teams is one line (matched by RFU number, other numbers followed), with the teams they are on.
       const nm0 = new Map(sponsors.map(x => [x.id, x.name])), altOf = {}, all = {};
@@ -7012,7 +7032,7 @@ async function sponsorPlayersApi(request, url, worker) {
   if (!b || typeof b.act !== "string") return J({ ok: false, error: "That did not look right. Reload the page." }, 400);
   const q = read(b, true); if (q.err) return q.err;
   let rec = null, sponsors = [];
-  try { rec = await splinkRead(kv, q.season); sponsors = cleanSponsors(await kv.get(SPONSOR_KEY, { type: "json" })); } catch (_) { return J({ ok: false, error: "Could not read the saved sponsors. Try again." }, 502); }
+  try { rec = await splinkRead(kv, q.season); sponsors = cleanSponsors(await docGet(SPONSOR_KEY)); } catch (_) { return J({ ok: false, error: "Could not read the saved sponsors. Try again." }, 502); }
   const ent = rec.t[q.team] || (rec.t[q.team] = {});
   let copied = 0, changed = 0, full = 0, addedNo = "";
   if (b.act === "set") {
@@ -7074,7 +7094,7 @@ async function sponsorPlayersApi(request, url, worker) {
       }
     }
     rec.g = rec.g || {}; if (rec.g[q.team] !== ids.length) { rec.g[q.team] = ids.length; touched = true; }
-    if (touched) { try { await kv.put(SPLINK_PREFIX + q.season, recJson(rec)); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); } }
+    if (touched) { try { await docSetText(SPLINK_PREFIX + q.season, recJson(rec)); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); } }
     return J({ ok: true, total: ids.length, next: off + batch.length >= ids.length ? null : off + batch.length, read: batch.length - missed - other, missed, other, marked, added, games: seenGames });
   } else if (b.act === "reset") {
     // Clears the Current ticks that nothing else holds up (no sponsor, own name or other number) and the last-played details; sponsored players stay current.
@@ -7139,7 +7159,7 @@ async function sponsorPlayersApi(request, url, worker) {
     if (!changed) return J({ ok: false, error: "That player is not on the list." }, 404);
   } else return J({ ok: false, error: "Unknown action." }, 400);
   if (!Object.keys(ent).length) delete rec.t[q.team];
-  try { await kv.put(SPLINK_PREFIX + q.season, recJson(rec)); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); }
+  try { await docSetText(SPLINK_PREFIX + q.season, recJson(rec)); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); }
   return J({ ok: true, copied, changed, full, no: addedNo });
 }
 const SP_HUB_CSS = ".wrap.wcp{max-width:1100px}.tb{flex-wrap:wrap}.tb a{flex:1 1 150px}.bar2 .in2{min-width:140px}.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}.hub .cd2{margin:0}#lc{padding:0;overflow:hidden}.pr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1d2a27;cursor:pointer;border-left:6px solid #3f8f64}.pr:hover{background:#15201b}.pr.av{border-left-color:#d9a43c;background:#1a1810}.pr.on{background:#15281d;border-left-color:#7fd89a}.pr input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}.pr .pn{flex:1;min-width:0}.pr .pn b{display:block;font-weight:700}.pr .pn small{display:block;color:#7f9288;font-size:12.5px}.tg{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;background:#3a2f12;color:#f0cf6a;white-space:nowrap}.tl2{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none;border:1px solid #2c3a34;box-sizing:border-box;padding:2px;background:#0c1113;color:#cfd8d3;overflow:hidden}.tl2.l{background:#fff}.tl2.c{background:none;border-color:transparent;padding:0}.tl2 img{max-width:100%;max-height:100%;object-fit:contain;display:block}.tl2.big{width:48px;height:48px;font-size:15px}.stk{display:flex;gap:4px}.ch2{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:10px;background:#18211e;border:1px solid #2c3a34;color:#e6efe9;font:14px Arial,Helvetica,sans-serif;margin:0 6px 6px 0;cursor:pointer}.ch2:hover{background:#1f2b26}.ch2 .x{border:0;background:transparent;color:#91a49a;font:18px/1 Arial,Helvetica,sans-serif;cursor:pointer;border-radius:6px;padding:2px 6px}.ch2 .x:hover{color:#f0a0a0;background:#2a1d1d}#det .dh{font-size:20px;font-weight:700;margin:2px 0}#det .dl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7fb98f;margin:16px 0 6px}#det .em{color:#91a49a;padding:24px 8px;text-align:center}#det .tm a{color:#9cc3f3;cursor:pointer;text-decoration:underline}.bk2{margin:0 8px 10px 0}.mob{display:none}.bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#12201a;border:1px solid #2f9d57;border-radius:12px;padding:8px 12px;margin:0 0 10px}.fc.am{border-color:#b8902f;color:#f0cf6a}.fc.am.on{background:#b8902f;border-color:#b8902f;color:#14100a}.ad2 a{display:block;margin:0 0 8px}@media(max-width:760px){.hub{grid-template-columns:1fr}.hub.hs #lc{display:none}.hub:not(.hs) #det{display:none}.mob{display:inline-block}}@media(min-width:761px){#det{position:sticky;top:8px}}body.light .pr{border-bottom-color:#dbe8de}body.light .pr:hover{background:#eef6f0}body.light .pr.av{background:#fff4dc}body.light .pr.on{background:#e3f3e8}body.light .pr .pn small{color:#4d6656}body.light .tg{background:#fff0c4;color:#7a5a00}body.light .tl2{background:#0c1113;border-color:#c9dccd}body.light .tl2.l{background:#fff}body.light .tl2.c{background:none}body.light .ch2{background:#eef5ef;border-color:#c9dccd;color:#14301e}body.light .ch2:hover{background:#e3efe6}body.light #det .dl{color:#1f7a42}body.light #det .em{color:#4d6656}body.light #det .tm a{color:#1a5fa8}body.light .bulk{background:#eaf6ee;border-color:#8fc9a1}body.light .fc.am{color:#8a6a00;border-color:#d4b25a}body.light .fc.am.on{color:#fff}.vw{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.hub.cv{display:block}.hub.cv #det{display:none}.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:8px}.scd{background:#111719;border:1px solid #26312d;border-radius:14px;padding:12px;cursor:pointer}.scd .h{display:flex;gap:10px;align-items:center;margin-bottom:10px}.scd .h b{display:block;font-size:16px}.scd small{color:#91a49a}.scd .chs{display:flex;flex-wrap:wrap;gap:6px}.scd .pc{background:#18211e;border:1px solid #2c3a34;border-radius:8px;padding:5px 8px;font-size:13px}.scd .pc i{font-style:normal;color:#91a49a;font-size:12px}.scd .mo{color:#7fd89a;font-size:13px;padding:5px 2px}body.light .scd{background:#fff;border-color:#c9dccd}body.light .scd .pc{background:#eef3ef;border-color:#c9dccd}.ad3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}.ad3 .cd2{margin:0}.sm3{display:flex;gap:8px;flex-wrap:wrap}.sm3 div{flex:1;min-width:90px;background:#0c1113;border:1px solid #26312d;border-radius:12px;padding:8px 10px}.sm3 b{display:block;font-size:20px;color:#7fd89a}.sm3 span{font-size:12px;color:#91a49a}body.light .sm3 div{background:#f6faf7;border-color:#c9dccd}body.light .sm3 b{color:#1f7a42}body.light .sm3 span{color:#4d6656}.tg.nc{background:rgba(145,164,154,.16);color:#91a49a}.cs3{border-left:4px solid #2f9d57;padding:12px 14px}.cs3 h3{margin:0 0 2px;font-size:18px}.k4{border-top:1px solid #1f2b27}.k4 .hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;cursor:pointer}.k4 .lgb{width:64px;height:40px;border-radius:8px;border:1px solid #2c3a34;box-sizing:border-box;padding:3px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:#91a49a;text-align:center;line-height:1.1}.k4 .lgb.d{background:#0c1113}.k4 .lgb.l{background:#fff}.k4 .lgb.c{background:none;border-color:transparent;padding:0}.k4 .lgb.no{border-style:dashed;border-color:#3a4a42}.k4 .lgb img{max-width:100%;max-height:100%;object-fit:contain}.k4 .nm{min-width:0}.k4 .nm b{font-size:16px}.k4 .pv{display:block;font-size:13px;color:#91a49a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k4 .pv.e{font-style:italic}.k4 .ex{padding:2px 0 12px 76px}.k4 textarea.ds{display:block;width:100%;box-sizing:border-box;min-height:56px;resize:vertical;font:15px/1.4 Arial,Helvetica,sans-serif}.k4 .cn3{margin:2px 0 4px}.k4 .dl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7fb98f;margin:8px 0 4px}@media(max-width:640px){.k4 .ex{padding-left:0}}.tg3{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:#7fd89a;background:#14301e;border-radius:99px;padding:2px 9px;white-space:nowrap}.cm3 textarea.ds{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:58px;resize:vertical;font:15px/1.4 Arial,Helvetica,sans-serif}.cn3{font-size:12px;color:#91a49a;text-align:right;margin-top:2px}.ds3{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#0f1a15;border:1px solid #1f3a2b;font-size:14px;line-height:1.45;color:#cfe0d6}.ds3 small{display:block;color:#7fb98f;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-bottom:3px}body.light .cs3{background:#fff}body.light .tg3{background:#dff3e5;color:#1b6e36}body.light .ds3{background:#f1f8f3;border-color:#c5dccb;color:#1c2b22}body.light .k4{border-color:#e3ebe5}body.light .k4 .lgb.d{background:#e9efe9}";
@@ -12275,10 +12295,10 @@ const screenIdOk = v => /^[0-9a-f]{12}$/.test(String(v || ""));
 const SCREENS_MEM = { t: 0, v: null };
 async function screensLoad(fresh) {
   if (!fresh && SCREENS_MEM.v && Date.now() - SCREENS_MEM.t < 60000) return SCREENS_MEM.v;
-  const kv = kvOf(); if (!kv) return {};
-  try { const r = await kv.get(SCREEN_KEY, { type: "json" }), v = r && typeof r === "object" && !Array.isArray(r) ? r : {}; SCREENS_MEM.t = Date.now(); SCREENS_MEM.v = v; return v; } catch (_) { return {}; }
+  if (!kvOf() && !dbOf()) return {};
+  try { const r = await docGet(SCREEN_KEY), v = r && typeof r === "object" && !Array.isArray(r) ? r : {}; SCREENS_MEM.t = Date.now(); SCREENS_MEM.v = v; return v; } catch (_) { return {}; }
 }
-async function screensSave(o) { const kv = kvOf(); if (!kv) return false; try { await kv.put(SCREEN_KEY, JSON.stringify(o)); SCREENS_MEM.t = Date.now(); SCREENS_MEM.v = o; return true; } catch (_) { return false; } }
+async function screensSave(o) { if (!kvOf() && !dbOf()) return false; if (!(await docPut(SCREEN_KEY, o))) return false; SCREENS_MEM.t = Date.now(); SCREENS_MEM.v = o; return true; }
 async function screenKicked(id) { if (!screenIdOk(id)) return false; const r = await screensLoad(); return !!(r[id] && r[id].k); }
 const screenLabel = (n, id) => (String(n || "Screen").slice(0, 19).trim() || "Screen") + " " + id.slice(-4);
 function pairTarget(choice, s, name, sid) {
@@ -12300,11 +12320,11 @@ async function pairRoutes(request, url) {
     const c = sp.get("c"), kv = kvOf();
     if (!pairCodeOk(c)) return J({ ok: false }, 400);
     if (lookupCount(request, "pair", c) > 400) return J({ ok: false }, 429);
-    if (!kv) return J({ ok: false }, 503);
-    let r = null; try { r = await kv.get("pair:" + c, { type: "json" }); } catch (_) { r = null; }
+    if (!kv && !dbOf()) return J({ ok: false }, 503);
+    const r = await pairGet(c);
     if (!r || typeof r.t !== "string") return J({ ok: false });
     if (sp.get("check") === "1") return J({ ok: false, waiting: true });
-    try { await kv.delete("pair:" + c); } catch (_) { /* expires on its own */ }
+    await pairDel(c);
     return J({ ok: true, t: r.t, l: String(r.l || "") });
   }
   if (path === "/api/scores-refresh") { // behind the club PIN (clubGate)
@@ -12315,7 +12335,7 @@ async function pairRoutes(request, url) {
     if (request.method !== "POST") return J2({ ok: false }, 405);
     const now = Date.now();
     if (cur && now - cur < 60000) return J2({ ok: true, t: cur, again: true });
-    try { await kv.put(SCORES_KEY, JSON.stringify({ t: now })); } catch (_) { return J2({ ok: false, error: "Could not save. Try again." }, 500); }
+    try { await docSet(SCORES_KEY, { t: now }); } catch (_) { return J2({ ok: false, error: "Could not save. Try again." }, 500); }
     SCORES_AT = now; SCORES_READ = now;
     return J2({ ok: true, t: now });
   }
@@ -12350,7 +12370,7 @@ async function pairRoutes(request, url) {
     if (Object.keys(reg).length >= SCREEN_MAX) return J({ ok: false, error: "Too many paired screens. Remove some in Admin, Paired screens." }, 400);
     reg[id] = { n: base, l: res.l, at: Date.now(), k: 0 };
     if (!(await screensSave(reg))) return J({ ok: false, error: "Could not save. Try again." }, 500);
-    try { await kv.put("pair:" + b.code, JSON.stringify({ t: res.t, l: res.l, at: Date.now() }), { expirationTtl: PAIR_TTL }); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 500); }
+    try { await pairPut(b.code, { t: res.t, l: res.l, at: Date.now() }, PAIR_TTL); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 500); }
     return J({ ok: true, label: res.l, link: res.t, screen: label });
   }
   const pm = /^\/p(?:air)?(?:\/([0-9]{6}))?$/.exec(path); // /pair is the phone page (v3.39.1); /p still works
@@ -12512,12 +12532,12 @@ async function ptLoad() {
   try { return ptClean(await docGet(PT_KEY)); } catch (_) { return ptClean(null); }
 }
 // ---- Cloudflare D1 (optional). With no DB binding every function here quietly does nothing and the older settings-store code runs instead. ----
-// Tables: audit (change log), pt_use (pitch usage counts per day), feedlog (feed problems), locks (PIN lockouts), rate (visitor message limits), msgs (visitor messages), meta (one-off markers such as finished imports), docs (small JSON documents by key, copied from the settings store the first time each is read), pt_hist (one row per published pitch day).
+// Tables: audit (change log), pt_use (pitch usage counts per day), feedlog (feed problems), locks (PIN lockouts), rate (visitor message limits), msgs (visitor messages), meta (one-off markers such as finished imports), pairs (screen pairing codes, which expire), docs (small JSON documents by key, copied from the settings store the first time each is read), pt_hist (one row per published pitch day).
 let DB_READY = false;
 function dbOf() { const d = SITE_ENV && SITE_ENV.DB; return d && typeof d.prepare === "function" ? d : null; }
 async function dbReady() {
   const db = dbOf(); if (!db) return null;
-  if (DB_READY) return db;
+  if (DB_READY) { await d1SyncSoon(db); return db; }
   try {
     const mk = q => db.prepare(q);
     await db.batch([
@@ -12530,6 +12550,7 @@ async function dbReady() {
       mk("CREATE TABLE IF NOT EXISTS msgs (id TEXT PRIMARY KEY, at TEXT NOT NULL, r TEXT NOT NULL, s TEXT NOT NULL, k INTEGER NOT NULL, sn TEXT NOT NULL, d TEXT NOT NULL, exp INTEGER NOT NULL, body TEXT NOT NULL)"),
       mk("CREATE INDEX IF NOT EXISTS msgs_at ON msgs (at)"),
       mk("CREATE TABLE IF NOT EXISTS docs (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
+      mk("CREATE TABLE IF NOT EXISTS pairs (code TEXT PRIMARY KEY, v TEXT NOT NULL, exp INTEGER NOT NULL)"),
       mk("CREATE TABLE IF NOT EXISTS pt_hist (day TEXT PRIMARY KEY, at TEXT NOT NULL, rows TEXT NOT NULL, rep TEXT NOT NULL)"),
       mk("CREATE INDEX IF NOT EXISTS audit_at ON audit (at)"),
       mk("CREATE INDEX IF NOT EXISTS audit_kind ON audit (kind, id)")
@@ -12545,8 +12566,60 @@ async function dbReady() {
         for (let a = 0; a < st.length; a += 100) await db.batch(st.slice(a, a + 100));
       }
     } catch (_) { /* counts start again from now */ }
+    await d1SyncSoon(db);
     return db;
   } catch (_) { return null; }
+}
+// If D1 was unavailable at the moment of a save, the change went to the settings store and a note was left in "d1-pending". Once D1 answers again those changes are copied back.
+// The copy that knows it wrote to the settings store does it straight away; every other running copy checks every 5 minutes (30 seconds after a failed attempt).
+let SYNC_AT = 0, SYNC_LOCAL = false, SYNC_BUSY = false;
+async function d1Note(kind, id) {
+  const kv = kvOf(); if (!kv || !dbOf()) return;
+  SYNC_LOCAL = true;
+  try {
+    const p = (await kv.get("d1-pending", { type: "json" })) || {};
+    p.docs = Array.isArray(p.docs) ? p.docs : []; p.msgs = Array.isArray(p.msgs) ? p.msgs : [];
+    if (kind === "docs" && p.docs.indexOf(id) < 0 && p.docs.length < 40) p.docs.push(id);
+    if (kind === "msgs" && p.msgs.indexOf(id) < 0 && p.msgs.length < 40) p.msgs.push(id);
+    if (kind === "hist") p.hist = true;
+    await kv.put("d1-pending", JSON.stringify(p));
+  } catch (_) { /* the change itself is already saved */ }
+}
+async function d1SyncSoon(db) {
+  const now = Date.now();
+  if (SYNC_BUSY || now - SYNC_AT < (SYNC_LOCAL ? 30000 : 300000)) return;
+  SYNC_AT = now;
+  const job = d1Sync(db);
+  if (SYNC_LOCAL || !(SITE_CTX && typeof SITE_CTX.waitUntil === "function")) await job; else SITE_CTX.waitUntil(job);
+}
+async function d1Sync(db) {
+  SYNC_BUSY = true;
+  try {
+    const kv = kvOf(); if (!kv) return;
+    const p = await kv.get("d1-pending", { type: "json" });
+    if (!p) { SYNC_LOCAL = false; return; }
+    for (const key of (Array.isArray(p.docs) ? p.docs : []).slice(0, 40)) {
+      const t = await kv.get(key); if (t == null) continue;
+      JSON.parse(typeof t === "string" ? t : JSON.stringify(t));
+      await db.prepare("INSERT INTO docs (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(key, typeof t === "string" ? t : JSON.stringify(t)).run();
+    }
+    if (p.hist) {
+      const h = await kv.get(PT_HIST, { type: "json" });
+      if (h && typeof h === "object" && !Array.isArray(h)) for (const d of Object.keys(h)) {
+        const e = h[d]; if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !e || !Array.isArray(e.rows)) continue;
+        const cur = await db.prepare("SELECT at FROM pt_hist WHERE day = ?").bind(d).all(), had = cur.results && cur.results[0];
+        if (!had || String(e.at || "") > String(had.at || "")) await db.prepare("INSERT INTO pt_hist (day, at, rows, rep) VALUES (?, ?, ?, ?) ON CONFLICT (day) DO UPDATE SET at = excluded.at, rows = excluded.rows, rep = excluded.rep").bind(d, String(e.at || ""), JSON.stringify(e.rows), JSON.stringify(Array.isArray(e.rep) ? e.rep : [])).run();
+      }
+    }
+    for (const id of (Array.isArray(p.msgs) ? p.msgs : []).slice(0, 40)) {
+      const m = await kv.get(id, { type: "json" }); if (!m || m.id !== id) continue;
+      const x = msgMeta(m);
+      await db.prepare("INSERT INTO msgs (id, at, r, s, k, sn, d, exp, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET s = excluded.s, k = excluded.k, exp = excluded.exp, body = excluded.body").bind(m.id, m.at, x.r, x.s, x.k, x.sn, x.d, m.k ? 0 : Number(m.exp) || 0, JSON.stringify(m)).run();
+      try { await kv.delete(id); } catch (_) { /* expires on its own */ }
+    }
+    await kv.delete("d1-pending"); SYNC_LOCAL = false;
+  } catch (_) { SYNC_AT = Date.now() - (SYNC_LOCAL ? 0 : 270000); /* try again soon; the note stays until it works */ }
+  finally { SYNC_BUSY = false; }
 }
 async function auditLog(who, kind, text) {
   if (!dbOf()) return;
@@ -12597,14 +12670,37 @@ async function docGet(key) {
   const kv = kvOf(); if (!kv) return null;
   try { return await kv.get(key, { type: "json" }); } catch (_) { return null; }
 }
-async function docPut(key, val) {
-  const txt = JSON.stringify(val);
+async function pairGet(code) {
+  try { const db = await dbReady(); if (db) { const r = await db.prepare("SELECT v FROM pairs WHERE code = ? AND exp > ?").bind(code, Date.now()).all(); if (r.results && r.results[0]) return JSON.parse(r.results[0].v); } } catch (_) { /* try the settings store */ }
+  const kv = kvOf(); if (!kv) return null;
+  try { return await kv.get("pair:" + code, { type: "json" }); } catch (_) { return null; }
+}
+async function pairDel(code) {
+  try { const db = await dbReady(); if (db) await db.prepare("DELETE FROM pairs WHERE code = ?").bind(code).run(); } catch (_) { /* it expires on its own */ }
+  const kv = kvOf(); if (kv && !dbOf()) { try { await kv.delete("pair:" + code); } catch (_) { /* expires on its own */ } }
+}
+async function pairPut(code, obj, ttlSecs) {
+  try {
+    const db = await dbReady();
+    if (db) {
+      await db.prepare("INSERT INTO pairs (code, v, exp) VALUES (?, ?, ?) ON CONFLICT (code) DO UPDATE SET v = excluded.v, exp = excluded.exp").bind(code, JSON.stringify(obj), Date.now() + ttlSecs * 1000).run();
+      if (Math.random() < 0.1) await db.prepare("DELETE FROM pairs WHERE exp < ?").bind(Date.now()).run();
+      return;
+    }
+  } catch (_) { /* fall back to the settings store */ }
+  const kv = kvOf(); if (!kv) throw new Error("no storage");
+  await kv.put("pair:" + code, JSON.stringify(obj), { expirationTtl: ttlSecs });
+}
+async function docPut(key, val) { return docPutText(key, JSON.stringify(val)); }
+async function docSet(key, val) { if (!(await docPutText(key, JSON.stringify(val)))) throw new Error("not saved"); }
+async function docSetText(key, txt) { if (!(await docPutText(key, txt))) throw new Error("not saved"); }
+async function docPutText(key, txt) {
   try {
     const db = await dbReady();
     if (db) { await db.prepare("INSERT INTO docs (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v WHERE docs.v <> excluded.v").bind(key, txt).run(); return true; }
   } catch (_) { /* fall back to the settings store */ }
   const kv = kvOf(); if (!kv) return false;
-  try { await kv.put(key, txt); return true; } catch (_) { return false; }
+  try { await kv.put(key, txt); await d1Note("docs", key); return true; } catch (_) { return false; }
 }
 async function ptWho(request, env) {
   const cp = env && typeof env.CLUB_PIN === "string" ? env.CLUB_PIN.trim() : "", fp = env && typeof env.FIXTURES_PIN === "string" ? env.FIXTURES_PIN.trim() : "";
@@ -12751,7 +12847,7 @@ async function ptHistSave(h) {
     }
   } catch (_) { /* fall back to the settings store */ }
   const kv = kvOf(); if (!kv) return false;
-  try { await kv.put(PT_HIST, JSON.stringify(h)); return true; } catch (_) { return false; }
+  try { await kv.put(PT_HIST, JSON.stringify(h)); await d1Note("hist"); return true; } catch (_) { return false; }
 }
 const ptHistList = h => Object.keys(h).sort().reverse().map(d => ({ date: d, n: Array.isArray(h[d].rep) ? h[d].rep.length : 0, at: String(h[d].at || "") }));
 const ptCsv = v => { const t = String(v == null ? "" : v).replace(/[\r\n]+/g, " "); return /[",]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : /^[=+@-]/.test(t) ? "'" + t : t; };

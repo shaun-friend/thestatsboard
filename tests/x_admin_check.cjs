@@ -12,6 +12,7 @@ await p.click('.adn a[data-s="system"]');await p.waitForTimeout(200);
 c('menu opens System settings only',await p.isVisible('#s-system')&&!(await p.isVisible('#s-home'))&&(await p.getAttribute('.adn a[data-s="system"]','class')).includes('on'));
 c('system settings has separate cards',JSON.stringify(await p.$$eval('#s-system .og',a=>a.map(e=>e.id)))===JSON.stringify(['og-pitch','og-signin','og-mc','og-bf','og-cnt','og-th']));
 c('save bar hidden at first',!(await p.isVisible('#sbar')));
+await p.click('.adn a[data-s="audit"]');await p.waitForTimeout(150);await p.selectOption('#auk','Picture');await p.fill('#auf','2026-11-01');await p.fill('#aut','2026-11-30');await p.waitForTimeout(150);c('audit filters do not light the Save bar',!(await p.isVisible('#sbar'))&&await p.isHidden('#dirty'));await p.click('.adn a[data-s="system"]');await p.waitForTimeout(150);
 c('menu order',JSON.stringify(await p.$$eval('.adn a[data-s]',a=>a.map(x=>x.dataset.s)))===JSON.stringify(['home','teams','paired','pitch','notices','tv','audit','status','data','system']));
 c('system settings: only the Pitch allocation group is on screen at first',await p.isVisible('#og-pitch')&&!(await p.isVisible('#og-signin'))&&!(await p.isVisible('#og-mc'))&&!(await p.isVisible('#og-th')));
 await p.click('#sgb button[data-g="mc"]');await p.waitForTimeout(200);

@@ -43,6 +43,8 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.93.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.93.0_d1syncback.zip | v3.92.0
+v3.92.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.92.0_d1sponsors.zip | v3.91.0
 v3.91.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.91.0_d1pitch.zip | v3.90.1
 v3.90.1 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.1_auditfilters.zip | v3.90.0
 v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
@@ -476,6 +478,19 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.93.0 - Changes saved while D1 was down are copied back; audit filters no longer light the Save bar
+- New: if D1 is unavailable at the moment of a save, the change is still saved (in the settings store) and a note is left. When D1 answers again, the changes are copied back into it automatically: documents (sponsors, season links, the pitch draft and so on), published pitch days (a newer copy already in D1 is never overwritten) and visitor messages. The copy that saved the change does this on its next request (within 30 seconds); other copies of the site check every 5 minutes. If the copy fails, the note stays and it tries again.
+- Not copied back: the small counters (usage counts, wrong-PIN counters, message limits, feed log lines) written while D1 was down, because losing a few counts is harmless.
+- Fixed: changing the Type, From or To filter on the Audit log no longer lights the Unsaved changes bar and Save button. Those filters are not settings.
+- Docs: Admin guide, Releases and versions
+
+v3.92.0 - Sponsors, season links, scores marker, called-off games and paired screens move to D1
+- Changed: with the DB binding present, these now live in the D1 database instead of the settings store: the sponsors list, each season's sponsor links (which player has which sponsor), the Refresh scores marker, the games called off list, the paired screens list and the screen pairing codes (which still expire after 5 minutes). Each is copied across from the settings store the first time it is read, so nothing needs re-entering.
+- Result: adding, renaming or removing a sponsor, linking players, pairing or kicking out a screen, refreshing scores and calling a game off no longer write to the settings store.
+- Stays in the settings store: Admin settings (read on every page and written only when you press Save), the pictures, sponsor logos and the signing secret.
+- Safe fallback: with no DB binding, or if D1 is unavailable at the moment of a save, the settings store is used as before.
+- Docs: Admin guide, Releases and versions
 
 v3.91.0 - Pitch allocation data moves to D1
 - Changed: the pitch allocation draft (the lists, the day being edited and the published copy) and the season record now live in the D1 database when the DB binding is present. The season record is one row per published day, so publishing, updating, moving or deleting a day writes only that day's row; the draft is one row that is only written when something actually changed. Autosaving on the fixtures page no longer uses the settings store at all.
