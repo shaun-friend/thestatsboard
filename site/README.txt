@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.90.1 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.1_auditfilters.zip | v3.90.0
 v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
 v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
 v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
@@ -474,6 +475,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.90.1 - Audit log filters
+- New: the Audit log section can be filtered by type (Allocations, Pictures, Settings) and by a From and To date (London days, so a change just after midnight in summer time lands on the right day), with a Clear button. The list shows 50 at a time with Show more.
+- Changed: the log now keeps the latest 2,000 changes (it was 500), and each line also shows its type and the year.
+- Request limit: each view is one D1 read of at most 51 rows, using indexes on the date and type.
+- Docs: Admin guide, Releases and versions
 
 v3.90.0 - Visitor messages move to D1
 - Changed: visitor messages are stored in the D1 database when the DB binding is present, so sending, opening, marking done, keeping and deleting a message no longer write to the settings store, and the Inbox list (and the envelope count at the top of Admin, which loads it on every Admin visit) no longer uses the settings store's daily list allowance. Messages still expire after 90 days unless kept.

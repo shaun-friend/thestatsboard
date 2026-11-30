@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.90.1 30-Nov-2026 Audit log filters (type, dates), paging, keeps 2,000.
 //   v3.90.0 30-Nov-2026 Visitor messages use D1 when bound (settings store fallback and one-time copy across).
 //   v3.89.0 30-Nov-2026 Usage counts, feed log, PIN lockouts and message limits use D1 when bound (settings store fallback).
 //   v3.88.0 29-Nov-2026 Audit log moves to its own Admin section.
@@ -459,7 +460,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.90.0";
+const VERSION = "v3.90.1";
 const BUILD_DATE = "30-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -508,6 +509,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.90.1 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.1_auditfilters.zip | v3.90.0
 v3.90.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.90.0_d1messages.zip | v3.89.0
 v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
 v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
@@ -939,6 +941,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.90.1 - Audit log filters
+- New: the Audit log section can be filtered by type (Allocations, Pictures, Settings) and by a From and To date (London days, so a change just after midnight in summer time lands on the right day), with a Clear button. The list shows 50 at a time with Show more.
+- Changed: the log now keeps the latest 2,000 changes (it was 500), and each line also shows its type and the year.
+- Request limit: each view is one D1 read of at most 51 rows, using indexes on the date and type.
+- Docs: Admin guide, Releases and versions
 
 v3.90.0 - Visitor messages move to D1
 - Changed: visitor messages are stored in the D1 database when the DB binding is present, so sending, opening, marking done, keeping and deleting a message no longer write to the settings store, and the Inbox list (and the envelope count at the top of Admin, which loads it on every Admin visit) no longer uses the settings store's daily list allowance. Messages still expire after 90 days unless kept.
@@ -4064,6 +4072,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.90.1", "The Audit log can be filtered by type and by date, and shows more on request."],
       ["v3.90.0", "Visitor messages are kept in the D1 database when it is connected (existing messages are copied across automatically), so the Inbox no longer uses up the settings store allowance."],
       ["v3.89.0", "Fewer settings-store writes: pitch usage counts, the feed log, PIN lockout counters and message limits now use the D1 database when it is connected, and fall back to the old way if not."],
       ["v3.88.0", "The change log now has its own Audit log section in the Admin menu, under Monitoring."],
@@ -5380,16 +5389,20 @@ function row(x){var d=document.createElement("div");d.className="nb";var h=docum
 s.textContent=(x.shows||"")+" - paired "+when(x.at)+(x.k?" - kicked out "+when(x.k):"");l.appendChild(n);l.appendChild(s);var b=document.createElement("button");b.className="btn";b.style.cssText="flex:none;width:auto;padding:10px 22px";b.type="button";b.textContent=x.k?"Remove":"Kick out";b.onclick=function(){act(x.id,x.k?"remove":"kick",b)};h.appendChild(l);h.appendChild(b);d.appendChild(h);return d}
 function load(){fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var p=$("pl");p.textContent="";var a=j.screens||[];if(!a.length){var e=document.createElement("p");e.className="n";e.textContent="No screens have been paired yet. Open /setup on a TV to pair one.";p.appendChild(e);return}a.forEach(function(x){p.appendChild(row(x))})}).catch(function(){$("pn")&&($("pn").textContent="Could not load the list.")})}
 load();addEventListener("hashchange",function(){if(location.hash==="#paired")load()})})()</script></section>
-<section class="sec" id="s-audit" hidden><h1>Audit log</h1><p class="sub">The last 50 changes to pitch allocations, pictures and settings, newest first. Each line shows the time and which sign-in made the change (Club PIN, Fixtures PIN or Admin), never a name, a PIN or an address.</p>
-<div class="cd"><div id="aud"><div class="rd"><small>Loading...</small></div></div></div>
-<script>(function(){var e=document.getElementById("aud");function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function FT(x){var d=new Date(x.at);return isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
-function load(){fetch("/api/pitch/audit",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
+<section class="sec" id="s-audit" hidden><h1>Audit log</h1><p class="sub">Changes to pitch allocations, pictures and settings, newest first. Each line shows the time and which sign-in made the change (Club PIN, Fixtures PIN or Admin), never a name, a PIN or an address. The latest 2,000 changes are kept.</p>
+<div class="cd"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px"><div><div class="l">Type</div><select class="in" id="auk"><option value="">All types</option><option value="Allocations">Allocations</option><option value="Picture">Pictures</option><option value="Settings">Settings</option></select></div><div><div class="l">From</div><input class="in" type="date" id="auf"></div><div><div class="l">To</div><input class="in" type="date" id="aut"></div><button type="button" class="btn" id="auc" style="background:#26312d;color:#e6efe9">Clear</button></div>
+<div id="aud"><div class="rd"><small>Loading...</small></div></div><div class="save" style="margin-top:10px"><button type="button" class="btn" id="aum" hidden style="background:#26312d;color:#e6efe9">Show more</button></div></div>
+<script>(function(){var e=document.getElementById("aud"),K=document.getElementById("auk"),F=document.getElementById("auf"),T=document.getElementById("aut"),M=document.getElementById("aum"),C=document.getElementById("auc"),last=0,busy=false;function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function FT(x){var d=new Date(x.at);return isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
+function load(more){if(busy)return;busy=true;var u="/api/pitch/audit?kind="+encodeURIComponent(K.value)+"&from="+encodeURIComponent(F.value)+"&to="+encodeURIComponent(T.value)+(more&&last?"&before="+last:"");
+fetch(u,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){busy=false;if(!j.ok)throw 0;M.hidden=true;
 if(!j.on){e.innerHTML='<div class="rd"><small>Not switched on. Add a D1 database to this site with the variable name DB and it starts recording.</small></div>';return}
 if(j.error){e.innerHTML='<div class="rd"><small>The log could not be read just now. Reload to try again.</small></div>';return}
-if(!j.items.length){e.innerHTML='<div class="rd"><small>Nothing recorded yet. Changes made from now on will appear here.</small></div>';return}
-var h="";j.items.forEach(function(x){h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(FT(x))+' &middot; '+H(x.who)+'</small></div></div>'});e.innerHTML=h}).catch(function(){e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})}
-load();addEventListener("hashchange",function(){if(location.hash==="#audit")load()})})()</script></section>
+if(!j.items.length&&!more){e.innerHTML='<div class="rd"><small>'+(K.value||F.value||T.value?"Nothing matches those filters.":"Nothing recorded yet. Changes made from now on will appear here.")+'</small></div>';return}
+var h=more?e.innerHTML:"";j.items.forEach(function(x){h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(FT(x))+' &middot; '+H(x.who)+' &middot; '+H(x.kind==="Picture"?"Pictures":x.kind)+'</small></div></div>'});e.innerHTML=h;if(j.items.length)last=j.items[j.items.length-1].id;M.hidden=!j.more}).catch(function(){busy=false;e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})}
+function fresh(){last=0;load(false)}
+K.addEventListener("change",fresh);F.addEventListener("change",fresh);T.addEventListener("change",fresh);M.addEventListener("click",function(){load(true)});C.addEventListener("click",function(){K.value="";F.value="";T.value="";fresh()});
+fresh();addEventListener("hashchange",function(){if(location.hash==="#audit")fresh()})})()</script></section>
 <section class="sec" id="s-data" hidden><h1>Data sources</h1><p class="sub">Where the site gets its information.</p>
 <div class="cd">
 ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When the RFU data service has no league table, ground or team list, the site asks the englandrugby.com website instead. Turn this off to use the data service only: a table or ground it cannot supply is then left blank. Check the RFU web page row on the Usage page first.")}
@@ -12505,7 +12518,9 @@ async function dbReady() {
       mk("CREATE TABLE IF NOT EXISTS rate (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)"),
       mk("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
       mk("CREATE TABLE IF NOT EXISTS msgs (id TEXT PRIMARY KEY, at TEXT NOT NULL, r TEXT NOT NULL, s TEXT NOT NULL, k INTEGER NOT NULL, sn TEXT NOT NULL, d TEXT NOT NULL, exp INTEGER NOT NULL, body TEXT NOT NULL)"),
-      mk("CREATE INDEX IF NOT EXISTS msgs_at ON msgs (at)")
+      mk("CREATE INDEX IF NOT EXISTS msgs_at ON msgs (at)"),
+      mk("CREATE INDEX IF NOT EXISTS audit_at ON audit (at)"),
+      mk("CREATE INDEX IF NOT EXISTS audit_kind ON audit (kind, id)")
     ]);
     DB_READY = true;
     // First run: bring the existing usage counts across from the settings store (rows already there are left alone).
@@ -12527,17 +12542,32 @@ async function auditLog(who, kind, text) {
     try {
       const db = await dbReady(); if (!db) return;
       await db.prepare("INSERT INTO audit (at, who, kind, text) VALUES (?, ?, ?, ?)").bind(new Date().toISOString(), String(who).slice(0, 30), String(kind).slice(0, 30), String(text).replace(/[\u0000-\u001f]/g, " ").slice(0, 200)).run();
-      await db.prepare("DELETE FROM audit WHERE id <= (SELECT MAX(id) FROM audit) - 500").run();
+      await db.prepare("DELETE FROM audit WHERE id <= (SELECT MAX(id) FROM audit) - 2000").run();
     } catch (_) { /* the log must never get in the way of a save */ }
   })();
   if (SITE_CTX && typeof SITE_CTX.waitUntil === "function") SITE_CTX.waitUntil(job); else await job;
 }
-async function auditList() {
+// London midnight at the start of a calendar date, as a UTC ISO string (so a late-night change in summer time lands on the right day).
+function ukDayStartIso(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || "")); if (!m) return "";
+  for (const off of [0, 3600000]) {
+    const t = Date.UTC(+m[1], +m[2] - 1, +m[3]) - off, parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t)), g = k => (parts.find(x => x.type === k) || {}).value;
+    if (g("year") + "-" + g("month") + "-" + g("day") === d && g("hour") === "00" && g("minute") === "00") return new Date(t).toISOString();
+  }
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString();
+}
+const AUDIT_KINDS = ["Allocations", "Picture", "Settings"];
+async function auditList(q) {
   if (!dbOf()) return { on: false, items: [] };
   try {
     const db = await dbReady(); if (!db) return { on: true, error: true, items: [] };
-    const r = await db.prepare("SELECT at, who, kind, text FROM audit ORDER BY id DESC LIMIT 50").all();
-    return { on: true, items: (r && r.results) || [] };
+    const w = [], a = [], f = q || {};
+    if (AUDIT_KINDS.indexOf(f.kind) >= 0) { w.push("kind = ?"); a.push(f.kind); }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f.from || "")) { w.push("at >= ?"); a.push(ukDayStartIso(f.from)); }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f.to || "")) { const n = new Date(f.to + "T12:00:00Z"); n.setUTCDate(n.getUTCDate() + 1); w.push("at < ?"); a.push(ukDayStartIso(n.toISOString().slice(0, 10))); }
+    const bf = parseInt(f.before, 10); if (bf > 0) { w.push("id < ?"); a.push(bf); }
+    const r = await db.prepare("SELECT id, at, who, kind, text FROM audit" + (w.length ? " WHERE " + w.join(" AND ") : "") + " ORDER BY id DESC LIMIT 51").bind(...a).all(), rows = (r && r.results) || [];
+    return { on: true, items: rows.slice(0, 50), more: rows.length > 50 };
   } catch (_) { return { on: true, error: true, items: [] }; }
 }
 async function ptWho(request, env) {
@@ -12728,7 +12758,7 @@ async function pitchRoutes(request, url, label, env) {
   }
   if (path === "/api/pitch/audit") {
     if (!get) return J({ ok: false }, 405);
-    return J({ ok: true, ...(await auditList()) });
+    return J({ ok: true, ...(await auditList({ kind: url.searchParams.get("kind") || "", from: url.searchParams.get("from") || "", to: url.searchParams.get("to") || "", before: url.searchParams.get("before") || "" })) });
   }
   if (path === "/api/pitch/usage") {
     if (!get) return J({ ok: false }, 405);

@@ -35,7 +35,7 @@ r=await adm(on,{a:'save',lists:L,date:'2026-11-29',rows:[]});
 // no PIN or address stored
 {const all=JSON.stringify(rowsOf());c('nothing sensitive in log',!/"1"|"2"|@/.test(all.replace(/"who"/g,'')))}
 // capped at 500
-{for(let i=0;i<520;i++){db.raw.prepare("insert into audit (at,who,kind,text) values ('x','x','x','x')").run()}const png=new Uint8Array(200);png.set([0x89,0x50,0x4e,0x47]);await on('/api/pitch/safe',{method:'POST',headers:{Cookie:club},body:png});await new Promise(z=>setTimeout(z,20));c('log capped at 500',rowsOf().length<=501)}
+{for(let i=0;i<2020;i++){db.raw.prepare("insert into audit (at,who,kind,text) values ('x','x','x','x')").run()}const png=new Uint8Array(200);png.set([0x89,0x50,0x4e,0x47]);await on('/api/pitch/safe',{method:'POST',headers:{Cookie:club},body:png});await new Promise(z=>setTimeout(z,20));c('log capped at 2000',rowsOf().length<=2001&&rowsOf().length>1900)}
 // DB failure never blocks a save
 db.setFail(true);{const png=new Uint8Array(200);png.set([0x89,0x50,0x4e,0x47]);const r=await on('/api/pitch/map',{method:'POST',headers:{Cookie:fix},body:png});c('save still works with DB down',r.status===200);
  const j=await on('/api/pitch/audit',{headers:{Cookie:fix}}).then(r=>r.json());c('read error reported',j.ok&&j.on&&j.error===true)}
@@ -53,4 +53,25 @@ db.setFail(false);
  c('phone has no session wording in header',!/MORNING SESSION UNTIL/i.test(t))}
 // TV: subtitle plain
 {const t=await (await on(U)).text();c('tv subtitle plain',/\$\("h2"\)\.textContent="PITCH AND CHANGING ROOM ALLOCATIONS";/.test(t)&&!/MORNING SESSION UNTIL 12:00/.test(t)&&!/AFTERNOON SESSION FROM 12:00/.test(t))}
+// filters: type, dates (London days), paging
+db.raw.exec('delete from audit');
+const ins=db.raw.prepare('insert into audit (at,who,kind,text) values (?,?,?,?)');
+ins.run('2026-06-01T23:30:00.000Z','Admin','Settings','late BST change');   // 00:30 on 2 June in London
+ins.run('2026-06-02T10:00:00.000Z','Club PIN','Picture','logo');
+ins.run('2026-06-03T09:00:00.000Z','Fixtures PIN','Allocations','published');
+ins.run('2026-12-05T00:30:00.000Z','Fixtures PIN','Allocations','winter day');
+const fl=async q=>on('/api/pitch/audit'+q,{headers:{Cookie:club}}).then(r=>r.json());
+{let j=await fl('?kind=Picture');c('filter by type',j.items.length===1&&j.items[0].text==='logo');
+ j=await fl('?kind=Bogus');c('unknown type ignored',j.items.length===4);
+ j=await fl('?from=2026-06-02&to=2026-06-02');c('one London day includes the late-night BST change',j.items.map(x=>x.text).sort().join()==='late BST change,logo');
+ j=await fl('?from=2026-06-03');c('from date',j.items.length===2);
+ j=await fl('?to=2026-06-01');c('to date excludes later days',j.items.length===0);
+ j=await fl('?kind=Allocations&from=2026-12-05&to=2026-12-05');c('winter day exact',j.items.length===1&&j.items[0].text==='winter day');
+ j=await fl('?from=not-a-date');c('bad date ignored',j.items.length===4);
+ c('items carry an id',j.items.every(x=>x.id>0))}
+for(let i=0;i<120;i++)ins.run('2026-07-01T10:00:00.000Z','Admin','Settings','bulk '+i);
+{let j=await fl('?kind=Settings');c('first page is 50 with more',j.items.length===50&&j.more===true);
+ const j2=await fl('?kind=Settings&before='+j.items[49].id);c('second page continues',j2.items.length===50&&j2.items[0].id<j.items[49].id&&j2.more===true);
+ const j3=await fl('?kind=Settings&before='+j2.items[49].id);c('last page ends',j3.items.length===21&&j3.more===false)}
+{const t=await (await on('/admin',{headers:{Cookie:club}})).text();c('admin has filters',/id="auk"/.test(t)&&/id="auf"/.test(t)&&/id="aut"/.test(t)&&/id="aum"/.test(t));for(const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new vm.Script(m[1])}catch(e){c('admin script syntax '+e.message,false)}}}
 console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0);
