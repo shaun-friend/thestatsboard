@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
 v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
 v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
 v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
@@ -472,6 +473,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.89.0 - Usage counts, feed log, PIN lockouts and message limits move to D1
+- Changed: four things that used to cost a settings-store (KV) write now use the D1 database when the DB binding is present: the pitch allocation usage counts (one row per day and kind, added to with an atomic update instead of rewriting a 90-day JSON), the RFU feed log (latest 80 entries), the wrong-PIN lockout counters, and the visitor message hourly limits. Counts, limits, lockout steps and the 10-minute de-duplication of feed log lines work exactly as before.
+- Existing pitch usage counts are copied across from the settings store the first time the site runs with the database, so the Usage table keeps its history.
+- Safe fallback: if the DB binding is missing or D1 is unavailable, each of these quietly uses the settings store as before. A visitor message that has been stored is never lost because its limit counter could not be saved.
+- Not moved (rare, only when you save something): settings, sponsors, season links, pitch allocations and history, pictures, paired screens, pairing codes.
+- Request limit: no extra settings-store reads or writes; D1 writes stay far below the free 100,000 a day.
+- Docs: Admin guide, Releases and versions
 
 v3.88.0 - Audit log has its own Admin section
 - Changed: the Recent changes list moves off the Pitch allocation page into its own Audit log section in the Admin menu (under Monitoring, next to Site status). It lists the last 50 changes to allocations, pictures and settings, newest first, with the time and which sign-in made each one. Address: /admin#audit.

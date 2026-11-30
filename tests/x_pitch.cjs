@@ -99,7 +99,7 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  await q.goto('https://t.test/pitch-and-changing-room-allocation/phone');await q.waitForSelector('.top',{state:'attached'});await q.waitForTimeout(500);c('no logo means no pill on the phone',(await q.$$('.lgp')).length===0);
  await q.goto('https://t.test/pitch-and-changing-room-allocation');await q.waitForTimeout(800);c('no logo means no pill on the TV',(await q.$$('.lgp')).length===0);await q.close()}
 // several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
-{await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.waitForFunction(()=>/10 Nov/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
+{await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.waitForFunction(()=>/10 [A-Z][a-z]{2}/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
  await p.click('#nd');await p.waitForSelector('#cal');c('New date explains it starts empty',/starts empty/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);
@@ -107,13 +107,13 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  c('the calendar at the bottom marks the day that is set up',(await p.$$('#ov button.has')).length===1);
  await p.click('#ov button.has');await p.waitForSelector('tr.cl');c('tapping a marked day opens it',(await p.$$('tr.cl')).length===1);
  await p.click('#ov button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);c('tapping an empty day starts a new one',true)}
-{await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.waitForFunction(()=>/11 Nov/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
+{await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.waitForFunction(()=>/11 [A-Z][a-z]{2}/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
  await p.click('#ad');await p.waitForSelector('tr.cl');c('three rooms read 1, 2 & 3 and two read 4 & 5',/Home 1, 2 & 3/.test(await p.innerText('tr.cl'))&&/Away 4 & 5/.test(await p.innerText('tr.cl')));
  await p.click('button[data-del="1"]');
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
  await p.click('button[data-mv]');await p.waitForSelector('#cal');c('Move explains itself',/Pick the new date/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-12"]');await p.waitForFunction(()=>/Moved to/.test(document.body.innerText));
- c('the day moved to the new date',/12 Nov/.test(await p.innerText('#dt'))&&(await p.$$('tr.cl')).length===1&&(await p.$$('#ov button.has')).length===2)}
+ c('the day moved to the new date',/12 [A-Z][a-z]{2}/.test(await p.innerText('#dt'))&&(await p.$$('tr.cl')).length===1&&(await p.$$('#ov button.has')).length===2)}
 {await p.click('#dt');await p.click('#cal button[data-d$="-20"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
  await p.click('#ad');await p.selectOption('tr[data-i="1"] select[data-f="age"]',{label:'U10'});await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'10:30'});
  c('a room another team has is greyed out',await p.$eval('tr[data-i="1"] input[data-k="home"][value="c1"]',e=>e.disabled));

@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.89.0 30-Nov-2026 Usage counts, feed log, PIN lockouts and message limits use D1 when bound (settings store fallback).
 //   v3.88.0 29-Nov-2026 Audit log moves to its own Admin section.
 //   v3.87.1 29-Nov-2026 Recent changes panel collapsed by default.
 //   v3.87.0 29-Nov-2026 Recent changes log (D1, optional), safeguarding email on one line, TV subtitle without session wording.
@@ -457,8 +458,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.88.0";
-const BUILD_DATE = "29-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.89.0";
+const BUILD_DATE = "30-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -506,6 +507,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.89.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.89.0_d1counters.zip | v3.88.0
 v3.88.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.88.0_auditsection.zip | v3.87.1
 v3.87.1 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.1_auditcollapse.zip | v3.87.0
 v3.87.0 | 29-Nov-2026 | RFU_Club_Dashboard_v3.87.0_auditlog.zip | v3.86.3
@@ -935,6 +937,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.89.0 - Usage counts, feed log, PIN lockouts and message limits move to D1
+- Changed: four things that used to cost a settings-store (KV) write now use the D1 database when the DB binding is present: the pitch allocation usage counts (one row per day and kind, added to with an atomic update instead of rewriting a 90-day JSON), the RFU feed log (latest 80 entries), the wrong-PIN lockout counters, and the visitor message hourly limits. Counts, limits, lockout steps and the 10-minute de-duplication of feed log lines work exactly as before.
+- Existing pitch usage counts are copied across from the settings store the first time the site runs with the database, so the Usage table keeps its history.
+- Safe fallback: if the DB binding is missing or D1 is unavailable, each of these quietly uses the settings store as before. A visitor message that has been stored is never lost because its limit counter could not be saved.
+- Not moved (rare, only when you save something): settings, sponsors, season links, pitch allocations and history, pictures, paired screens, pairing codes.
+- Request limit: no extra settings-store reads or writes; D1 writes stay far below the free 100,000 a day.
+- Docs: Admin guide, Releases and versions
 
 v3.88.0 - Audit log has its own Admin section
 - Changed: the Recent changes list moves off the Pitch allocation page into its own Audit log section in the Admin menu (under Monitoring, next to Site status). It lists the last 50 changes to allocations, pictures and settings, newest first, with the time and which sign-in made each one. Address: /admin#audit.
@@ -4045,6 +4055,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.89.0", "Fewer settings-store writes: pitch usage counts, the feed log, PIN lockout counters and message limits now use the D1 database when it is connected, and fall back to the old way if not."],
       ["v3.88.0", "The change log now has its own Audit log section in the Admin menu, under Monitoring."],
       ["v3.87.1", "The Recent changes panel on the Admin Pitch allocation page is collapsed: it shows the latest change, and Show opens the full list."],
       ["v3.87.0", "Admin Pitch allocation has a Recent changes panel (needs a D1 database named DB). The phone Safeguarding email sits on one line, and the TV subtitle no longer says Morning or Afternoon session."],
@@ -4883,10 +4894,22 @@ function winBarHtml(win, o) {
 // v3.30.12: a short log of feed problems (a game missing from the feed, an incomplete answer, a team that would not load) so the cause of a wrong "next game" can be read afterwards on /feedlog.
 async function feedLogAdd(kind, team, detail) {
   try {
-    const kv = kvOf(); if (!kv) return;
+    const kv = kvOf(); if (!kv && !dbOf()) return;
     const job = (async () => {
+      const now = Date.now(), tm = String(team || ""), dt = String(detail || "").slice(0, 400);
+      try {
+        const db = await dbReady();
+        if (db) {
+          const top = await db.prepare("SELECT t, kind, team, detail FROM feedlog ORDER BY id DESC LIMIT 1").all(), r0 = top.results && top.results[0];
+          if (r0 && r0.kind === kind && r0.team === tm && r0.detail === dt && now - Date.parse(r0.t) < 10 * 60e3) return; // same thing again within 10 minutes
+          await db.prepare("INSERT INTO feedlog (t, kind, team, detail) VALUES (?, ?, ?, ?)").bind(new Date(now).toISOString(), String(kind).slice(0, 40), tm, dt).run();
+          await db.prepare("DELETE FROM feedlog WHERE id <= (SELECT MAX(id) FROM feedlog) - 80").run();
+          return;
+        }
+      } catch (_) { /* fall back to the settings store below */ }
+      if (!kv) return;
       let log = []; try { const r = await kv.get("feedlog", { type: "json" }); if (Array.isArray(r)) log = r; } catch (_) {}
-      const now = Date.now(), top = log[0];
+      const top = log[0];
       if (top && top.kind === kind && top.team === team && top.detail === detail && now - Date.parse(top.t) < 10 * 60e3) return; // same thing again within 10 minutes
       log.unshift({ t: new Date(now).toISOString(), kind, team: String(team || ""), detail: String(detail || "").slice(0, 400) });
       await kv.put("feedlog", JSON.stringify(log.slice(0, 80)));
@@ -6045,17 +6068,26 @@ async function contactApi(request, url) {
   const r = Object.prototype.hasOwnProperty.call(MSG_REASONS, b.reason) ? b.reason : "other";
   const now = Date.now(), hour = Math.floor(now / 3600000);
   const ik = "mrl:" + (await msgIpHash(request)) + ":" + hour, ak = "mrl:all:" + hour;
-  let ic = 0, ac = 0;
-  try { ic = parseInt(await kv.get(ik), 10) || 0; ac = parseInt(await kv.get(ak), 10) || 0; } catch (_) { /* counts unavailable: carry on */ }
+  let ic = 0, ac = 0, rdb = null;
+  try { rdb = await dbReady(); if (rdb) { const rr = await rdb.prepare("SELECT k, n FROM rate WHERE k IN (?, ?) AND exp > ?").bind(ik, ak, now).all(); for (const x of (rr.results || [])) { if (x.k === ik) ic = x.n; else if (x.k === ak) ac = x.n; } } } catch (_) { rdb = null; }
+  if (!rdb) { try { ic = parseInt(await kv.get(ik), 10) || 0; ac = parseInt(await kv.get(ak), 10) || 0; } catch (_) { /* counts unavailable: carry on */ } }
   if (ac >= MSG_RATE_ALL || ic >= MSG_RATE_IP) return J({ ok: false, error: "A lot of messages have arrived just now. Please try again in an hour." }, 429);
   const id = MSG_PREFIX + String(9999999999999 - now).padStart(13, "0") + "-" + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
   const dev = msgDevice(request.headers.get("User-Agent"), b.touch === true);
   const m = { id, at: new Date(now).toISOString(), r, text, email, dv: dev.full, dc: dev.c, from: msgFrom(b.from, url.host), s: "new", k: 0, exp: Math.floor(now / 1000) + MSG_DAYS * 86400 };
   try {
     await msgSave(kv, m);
-    await kv.put(ik, String(ic + 1), { expirationTtl: 3700 });
-    await kv.put(ak, String(ac + 1), { expirationTtl: 3700 });
   } catch (_) { return J({ ok: false, error: "Sorry, that did not send. Please try again." }, 502); }
+  try { // a limit counter that cannot be saved never loses a message that was already stored
+    if (rdb) {
+      const ex = (hour + 2) * 3600000, up = "INSERT INTO rate (k, n, exp) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = rate.n + 1";
+      await rdb.batch([rdb.prepare(up).bind(ik, ex), rdb.prepare(up).bind(ak, ex)]);
+      if (Math.random() < 0.05) await rdb.prepare("DELETE FROM rate WHERE exp < ?").bind(now).run();
+    } else {
+      await kv.put(ik, String(ic + 1), { expirationTtl: 3700 });
+      await kv.put(ak, String(ac + 1), { expirationTtl: 3700 });
+    }
+  } catch (_) { /* carry on */ }
   return J({ ok: true });
 }
 async function inboxApi(request, url) {
@@ -9424,8 +9456,10 @@ const worker = {
     // Admin match sheet (v3.22): team sheets and scorers for a team's next and last game. Club PIN protected, never cached, not indexed.
     if (url.pathname.replace(/\/+$/, "") === "/feedlog") {
       const th = (url.searchParams.get("theme") || "dark").toLowerCase() === "light" ? "light" : "dark", kv = kvOf();
-      let log = []; try { if (kv) { const r = await kv.get("feedlog", { type: "json" }); if (Array.isArray(r)) log = r; } } catch (_) {}
-      return new Response(feedLogPage(th, isDev === true, log, !!kv), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
+      let log = [];
+      try { const db = await dbReady(); if (db) { const r = await db.prepare("SELECT t, kind, team, detail FROM feedlog ORDER BY id DESC LIMIT 80").all(); log = r.results || []; } } catch (_) { log = []; }
+      try { if (!log.length && kv) { const r = await kv.get("feedlog", { type: "json" }); if (Array.isArray(r)) log = r; } } catch (_) {}
+      return new Response(feedLogPage(th, isDev === true, log, !!kv || !!dbOf()), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
     }
     if (url.pathname.replace(/\/+$/, "") === "/winchance") {
       const th = (url.searchParams.get("theme") || "dark").toLowerCase() === "light" ? "light" : "dark";
@@ -11958,11 +11992,21 @@ async function lockKey(request, which) {
 }
 async function lockLoad(key) {
   let st = LOCK_MEM.get(key);
+  if (!st) { try { const db = await dbReady(); if (db) { const r = await db.prepare("SELECT n, t, s, u FROM locks WHERE k = ? AND exp > ?").bind(key, Date.now()).all(); if (r.results && r.results[0]) st = r.results[0]; else st = { n: 0, t: 0, s: 0, u: 0 }; } } catch (_) { st = null; } }
   if (!st) { const kv = kvOf(); if (kv) { try { st = await kv.get(key, { type: "json" }); } catch (_) { st = null; } } }
   return st && typeof st === "object" ? { n: Number(st.n) || 0, t: Number(st.t) || 0, s: Number(st.s) || 0, u: Number(st.u) || 0 } : { n: 0, t: 0, s: 0, u: 0 };
 }
 async function lockSave(key, st) {
   LOCK_MEM.set(key, st); if (LOCK_MEM.size > 500) LOCK_MEM.delete(LOCK_MEM.keys().next().value);
+  try {
+    const db = await dbReady();
+    if (db) {
+      const now = Date.now();
+      await db.prepare("INSERT INTO locks (k, n, t, s, u, exp) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (k) DO UPDATE SET n = excluded.n, t = excluded.t, s = excluded.s, u = excluded.u, exp = excluded.exp").bind(key, st.n | 0, st.t, st.s | 0, st.u, now + 86400000).run();
+      if (Math.random() < 0.05) await db.prepare("DELETE FROM locks WHERE exp < ?").bind(now).run();
+      return;
+    }
+  } catch (_) { /* fall back to the settings store below */ }
   const kv = kvOf(); if (kv) { try { await kv.put(key, JSON.stringify(st), { expirationTtl: 86400 }); } catch (_) { /* memory copy still applies */ } }
 }
 async function lockSecs(request, which) { const st = await lockLoad(await lockKey(request, which)), left = Math.ceil((st.u - Date.now()) / 1000); return left > 0 ? left : 0; }
@@ -11981,7 +12025,7 @@ async function lockFail(request, which) {
 }
 async function lockClear(request, which) {
   const key = await lockKey(request, which), st = await lockLoad(key);
-  if (st.n || st.s || st.u) { LOCK_MEM.delete(key); const kv = kvOf(); if (kv && typeof kv.delete === "function") { try { await kv.delete(key); } catch (_) { /* expires on its own */ } } }
+  if (st.n || st.s || st.u) { LOCK_MEM.delete(key); try { const db = await dbReady(); if (db) { await db.prepare("DELETE FROM locks WHERE k = ?").bind(key).run(); return; } } catch (_) { /* try the settings store */ } const kv = kvOf(); if (kv && typeof kv.delete === "function") { try { await kv.delete(key); } catch (_) { /* expires on its own */ } } }
 }
 function lockMsg(secs) {
   const h = Math.ceil(secs / 3600), m = Math.max(1, Math.ceil(secs / 60));
@@ -12385,14 +12429,41 @@ async function ptLoad() {
   const kv = kvOf(); if (!kv) return ptClean(null);
   try { return ptClean(await kv.get(PT_KEY, { type: "json" })); } catch (_) { return ptClean(null); }
 }
-// ---- Audit log (Cloudflare D1). Optional: with no DB binding every function here quietly does nothing. ----
-let AUDIT_READY = false;
+// ---- Cloudflare D1 (optional). With no DB binding every function here quietly does nothing and the older settings-store code runs instead. ----
+// Tables: audit (change log), pt_use (pitch usage counts per day), feedlog (feed problems), locks (PIN lockouts), rate (visitor message limits).
+let DB_READY = false;
 function dbOf() { const d = SITE_ENV && SITE_ENV.DB; return d && typeof d.prepare === "function" ? d : null; }
+async function dbReady() {
+  const db = dbOf(); if (!db) return null;
+  if (DB_READY) return db;
+  try {
+    const mk = q => db.prepare(q);
+    await db.batch([
+      mk("CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, who TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL)"),
+      mk("CREATE TABLE IF NOT EXISTS pt_use (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, k))"),
+      mk("CREATE TABLE IF NOT EXISTS feedlog (id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT NOT NULL, kind TEXT NOT NULL, team TEXT NOT NULL, detail TEXT NOT NULL)"),
+      mk("CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL, s INTEGER NOT NULL, u INTEGER NOT NULL, exp INTEGER NOT NULL)"),
+      mk("CREATE TABLE IF NOT EXISTS rate (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)")
+    ]);
+    DB_READY = true;
+    // First run: bring the existing usage counts across from the settings store (rows already there are left alone).
+    try {
+      const has = await db.prepare("SELECT 1 AS x FROM pt_use LIMIT 1").all();
+      const kv = kvOf();
+      if (kv && !(has.results && has.results.length)) {
+        const u = await kv.get(PT_USE, { type: "json" }), st = [];
+        if (u && typeof u === "object" && !Array.isArray(u)) for (const d of Object.keys(u)) for (const k of ["pub", "ph", "qr", "tv"]) { const n = Number(u[d] && u[d][k]); if (n > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) st.push(db.prepare("INSERT OR IGNORE INTO pt_use (day, k, n) VALUES (?, ?, ?)").bind(d, k, Math.floor(n))); }
+        for (let a = 0; a < st.length; a += 100) await db.batch(st.slice(a, a + 100));
+      }
+    } catch (_) { /* counts start again from now */ }
+    return db;
+  } catch (_) { return null; }
+}
 async function auditLog(who, kind, text) {
-  const db = dbOf(); if (!db) return;
+  if (!dbOf()) return;
   const job = (async () => {
     try {
-      if (!AUDIT_READY) { await db.prepare("CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, who TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL)").run(); AUDIT_READY = true; }
+      const db = await dbReady(); if (!db) return;
       await db.prepare("INSERT INTO audit (at, who, kind, text) VALUES (?, ?, ?, ?)").bind(new Date().toISOString(), String(who).slice(0, 30), String(kind).slice(0, 30), String(text).replace(/[\u0000-\u001f]/g, " ").slice(0, 200)).run();
       await db.prepare("DELETE FROM audit WHERE id <= (SELECT MAX(id) FROM audit) - 500").run();
     } catch (_) { /* the log must never get in the way of a save */ }
@@ -12400,9 +12471,9 @@ async function auditLog(who, kind, text) {
   if (SITE_CTX && typeof SITE_CTX.waitUntil === "function") SITE_CTX.waitUntil(job); else await job;
 }
 async function auditList() {
-  const db = dbOf(); if (!db) return { on: false, items: [] };
+  if (!dbOf()) return { on: false, items: [] };
   try {
-    if (!AUDIT_READY) { await db.prepare("CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, who TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL)").run(); AUDIT_READY = true; }
+    const db = await dbReady(); if (!db) return { on: true, error: true, items: [] };
     const r = await db.prepare("SELECT at, who, kind, text FROM audit ORDER BY id DESC LIMIT 50").all();
     return { on: true, items: (r && r.results) || [] };
   } catch (_) { return { on: true, error: true, items: [] }; }
@@ -12457,10 +12528,24 @@ function ptPublic(doc, s) {
 // games published for that date (pub). Counts are approximate (two visits at the very same moment can count once) and hold no visitor details. Robots are skipped.
 // Usage counts. A visitor must never cost a write to the settings store (the free plan allows only 1,000 a day), so visits are added up in this location's edge cache and written out at most once every 5 minutes (the first visit of a day is written at once). Counts are therefore approximate and can run a few minutes behind. The number of games published for a day is written only when it changes.
 async function ptBump(request, kinds, pub) {
-  const kv = kvOf(); if (!kv) return;
+  const kv = kvOf(); if (!kv && !dbOf()) return;
   const ua = request.headers.get("User-Agent") || "";
   if (!pub && /bot|crawl|spider|monitor|preview|headless/i.test(ua)) return;
   const apply = async (d, add, pubN) => {
+    try {
+      const db = await dbReady();
+      if (db) {
+        if (pubN !== undefined) {
+          await db.prepare("INSERT INTO pt_use (day, k, n) VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = excluded.n WHERE pt_use.n <> excluded.n").bind(d, "pub", pubN).run();
+          const cut = new Date(d + "T12:00:00Z"); cut.setUTCDate(cut.getUTCDate() - 90);
+          await db.prepare("DELETE FROM pt_use WHERE day < ?").bind(cut.toISOString().slice(0, 10)).run();
+        } else {
+          const st = Object.keys(add).filter(k => add[k] > 0).map(k => db.prepare("INSERT INTO pt_use (day, k, n) VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = pt_use.n + excluded.n").bind(d, k, add[k]));
+          if (st.length) await db.batch(st);
+        }
+        return;
+      }
+    } catch (_) { /* fall back to the settings store below */ }
     let u = await kv.get(PT_USE, { type: "json" }); u = u && typeof u === "object" && !Array.isArray(u) ? u : {};
     const e = u[d] && typeof u[d] === "object" ? u[d] : {};
     if (pubN !== undefined) { if (e.pub === pubN) return; e.pub = pubN; } else for (const k of Object.keys(add)) e[k] = (Number(e[k]) || 0) + add[k];
@@ -12585,7 +12670,10 @@ async function pitchRoutes(request, url, label, env) {
   }
   if (path === "/api/pitch/usage") {
     if (!get) return J({ ok: false }, 405);
-    let u = null; try { u = await kv.get(PT_USE, { type: "json" }); } catch (_) { u = null; } u = u && typeof u === "object" ? u : {};
+    let u = null;
+    try { const db = await dbReady(); if (db) { const r = await db.prepare("SELECT day, k, n FROM pt_use ORDER BY day DESC LIMIT 600").all(); u = {}; for (const x of (r.results || [])) { (u[x.day] = u[x.day] || {})[x.k] = x.n; } } } catch (_) { u = null; }
+    if (!u) { try { u = await kv.get(PT_USE, { type: "json" }); } catch (_) { u = null; } }
+    u = u && typeof u === "object" ? u : {};
     return J({ ok: true, today: ptUkDate(), days: Object.keys(u).sort().reverse().map(d => ({ date: d, pub: Number(u[d].pub) || 0, ph: Number(u[d].ph) || 0, qr: Number(u[d].qr) || 0, tv: Number(u[d].tv) || 0 })) });
   }
   if (path === "/api/pitch/status") {
@@ -12720,7 +12808,7 @@ async function pitchRoutes(request, url, label, env) {
     delete hist[d]; if (!(await ptHistSave(hist))) return J({ ok: false, error: "Could not delete. Try again." }, 502);
     if (doc.pub && doc.pub.date === d) doc.pub = ptLatest(hist);
     if (doc.date === d) doc.rows = [];
-    try { let u = await kv.get(PT_USE, { type: "json" }); if (u && u[d]) { delete u[d].pub; await kv.put(PT_USE, JSON.stringify(u)); } } catch (_) { /* counts stay */ }
+    try { const db = await dbReady(); if (db) { await db.prepare("DELETE FROM pt_use WHERE day = ? AND k = ?").bind(d, "pub").run(); } else { let u = await kv.get(PT_USE, { type: "json" }); if (u && u[d]) { delete u[d].pub; await kv.put(PT_USE, JSON.stringify(u)); } } } catch (_) { /* counts stay */ }
     if (!(await ptSave(doc))) return J({ ok: false, error: "Could not delete. Try again." }, 502);
     if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) {} }
     return J(out(doc));
