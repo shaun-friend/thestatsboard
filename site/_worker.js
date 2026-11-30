@@ -13270,7 +13270,7 @@ async function addressGate(request) {
 // (&anything=1) made a new key and forced a fresh build every time. Now only settings the site actually reads count, in a fixed
 // order, so unknown extras (tracking tags, guesses) share the stored page. Keep this list in step with the settings the code reads
 // (a test fails if a setting read by the code is missing here).
-const KNOWN_PARAMS = ["app", "choose", "club", "clubName", "colour", "competition", "days", "debug", "detail", "device", "division", "embed", "ep", "extra", "format", "frag", "friendlyName", "g", "id", "l", "layout", "ly", "n", "name", "next", "nowx", "oppColour", "p", "pun", "rows", "s", "scale", "screen", "season", "t", "team", "teamName", "teams", "theme", "title", "today", "venueweb", "view", "warm", "webonly", "from", "msg", "sid", "mdfake", "mdnow", "mdscore", "mdsheet", "mdgame"];
+const KNOWN_PARAMS = ["app", "before", "choose", "club", "clubName", "colour", "competition", "days", "debug", "detail", "device", "division", "embed", "ep", "extra", "format", "frag", "friendlyName", "g", "id", "kind", "l", "layout", "ly", "n", "name", "next", "nowx", "oppColour", "p", "pun", "rows", "s", "scale", "screen", "season", "t", "team", "teamName", "teams", "theme", "title", "to", "today", "venueweb", "view", "warm", "webonly", "from", "msg", "sid", "mdfake", "mdnow", "mdscore", "mdsheet", "mdgame"];
 function pageKeySearch(sp) {
   const out = [];
   for (const k of KNOWN_PARAMS) if (k !== "screen" && k !== "sid") for (const v of sp.getAll(k)) out.push(k + "=" + encodeURIComponent(v));
