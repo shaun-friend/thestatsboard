@@ -43,6 +43,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.94.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.94.0_auditmore.zip | v3.93.0
 v3.93.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.93.0_d1syncback.zip | v3.92.0
 v3.92.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.92.0_d1sponsors.zip | v3.91.0
 v3.91.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.91.0_d1pitch.zip | v3.90.1
@@ -478,6 +479,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.94.0 - Audit log covers sponsors, players, screens, called-off games and site actions
+- New: the Audit log now also records, each as its own Type in the filter: Sponsors (added, pasted list, renamed, description changed, Club sponsors section, logo replaced or removed, removed, restored from a backup file), Players (sponsor set or given, taken off, player added or removed, current ticks reset, copied from another season, a search for players finished), Screens (paired, kicked out, removed), Games called off (marked and cleared) and Site actions (Refresh scores, maintenance mode switched on or off).
+- Each line says what changed and which sign-in did it (Admin for everything behind the club PIN). It never records a PIN, a pairing code, an email address or a visitor. Player names are only shown when the club typed one or the RFU shows it; a hidden player appears as "a player".
+- Docs: Admin guide, Releases and versions
 
 v3.93.0 - Changes saved while D1 was down are copied back; audit filters no longer light the Save bar
 - New: if D1 is unavailable at the moment of a save, the change is still saved (in the settings store) and a note is left. When D1 answers again, the changes are copied back into it automatically: documents (sponsors, season links, the pitch draft and so on), published pitch days (a newer copy already in D1 is never overwritten) and visitor messages. The copy that saved the change does this on its next request (within 30 seconds); other copies of the site check every 5 minutes. If the copy fails, the note stays and it tries again.

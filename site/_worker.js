@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.94.0 30-Nov-2026 Audit log covers sponsors, players, screens, called-off games and site actions.
 //   v3.93.0 30-Nov-2026 Changes saved while D1 was down are copied back when it recovers; audit filters no longer light the Save bar.
 //   v3.92.0 30-Nov-2026 Sponsors, season links, scores marker, called-off games, paired screens and pairing codes use D1 when bound.
 //   v3.91.0 30-Nov-2026 Pitch allocation draft and season record use D1 when bound (row per day; settings store fallback and one-time copy across).
@@ -463,7 +464,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.93.0";
+const VERSION = "v3.94.0";
 const BUILD_DATE = "30-Nov-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -512,6 +513,7 @@ Parked ideas (not built; move a line to the release table when it ships)
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.94.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.94.0_auditmore.zip | v3.93.0
 v3.93.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.93.0_d1syncback.zip | v3.92.0
 v3.92.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.92.0_d1sponsors.zip | v3.91.0
 v3.91.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.91.0_d1pitch.zip | v3.90.1
@@ -947,6 +949,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.94.0 - Audit log covers sponsors, players, screens, called-off games and site actions
+- New: the Audit log now also records, each as its own Type in the filter: Sponsors (added, pasted list, renamed, description changed, Club sponsors section, logo replaced or removed, removed, restored from a backup file), Players (sponsor set or given, taken off, player added or removed, current ticks reset, copied from another season, a search for players finished), Screens (paired, kicked out, removed), Games called off (marked and cleared) and Site actions (Refresh scores, maintenance mode switched on or off).
+- Each line says what changed and which sign-in did it (Admin for everything behind the club PIN). It never records a PIN, a pairing code, an email address or a visitor. Player names are only shown when the club typed one or the RFU shows it; a hidden player appears as "a player".
+- Docs: Admin guide, Releases and versions
 
 v3.93.0 - Changes saved while D1 was down are copied back; audit filters no longer light the Save bar
 - New: if D1 is unavailable at the moment of a save, the change is still saved (in the settings store) and a note is left. When D1 answers again, the changes are copied back into it automatically: documents (sponsors, season links, the pitch draft and so on), published pitch days (a newer copy already in D1 is never overwritten) and visitor messages. The copy that saved the change does this on its next request (within 30 seconds); other copies of the site check every 5 minutes. If the copy fails, the note stays and it tries again.
@@ -4098,6 +4105,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.94.0", "The Audit log now also records sponsor, player, screen, called-off game, Refresh scores and maintenance mode changes, each with its own Type in the filter."],
       ["v3.93.0", "If the D1 database is ever unavailable during a save, the change is kept and copied back automatically when it recovers. The Audit log filters no longer show the Save button."],
       ["v3.92.0", "Sponsors, sponsor links, called-off games, paired screens and pairing codes are kept in the D1 database when it is connected (existing data is copied across automatically)."],
       ["v3.91.0", "The pitch allocation draft and the season record are kept in the D1 database when it is connected (existing data is copied across automatically). Saving on the fixtures page no longer uses the settings store."],
@@ -5419,7 +5427,7 @@ s.textContent=(x.shows||"")+" - paired "+when(x.at)+(x.k?" - kicked out "+when(x
 function load(){fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var p=$("pl");p.textContent="";var a=j.screens||[];if(!a.length){var e=document.createElement("p");e.className="n";e.textContent="No screens have been paired yet. Open /setup on a TV to pair one.";p.appendChild(e);return}a.forEach(function(x){p.appendChild(row(x))})}).catch(function(){$("pn")&&($("pn").textContent="Could not load the list.")})}
 load();addEventListener("hashchange",function(){if(location.hash==="#paired")load()})})()</script></section>
 <section class="sec" id="s-audit" hidden><h1>Audit log</h1><p class="sub">Changes to pitch allocations, pictures and settings, newest first. Each line shows the time and which sign-in made the change (Club PIN, Fixtures PIN or Admin), never a name, a PIN or an address. The latest 2,000 changes are kept.</p>
-<div class="cd"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px"><div><div class="l">Type</div><select class="in" id="auk"><option value="">All types</option><option value="Allocations">Allocations</option><option value="Picture">Pictures</option><option value="Settings">Settings</option></select></div><div><div class="l">From</div><input class="in" type="date" id="auf"></div><div><div class="l">To</div><input class="in" type="date" id="aut"></div><button type="button" class="btn" id="auc" style="background:#26312d;color:#e6efe9">Clear</button></div>
+<div class="cd"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px"><div><div class="l">Type</div><select class="in" id="auk"><option value="">All types</option><option value="Allocations">Allocations</option><option value="Picture">Pictures</option><option value="Settings">Settings</option><option value="Sponsors">Sponsors</option><option value="Players">Players</option><option value="Screens">Screens</option><option value="Games">Games called off</option><option value="Site">Site actions</option></select></div><div><div class="l">From</div><input class="in" type="date" id="auf"></div><div><div class="l">To</div><input class="in" type="date" id="aut"></div><button type="button" class="btn" id="auc" style="background:#26312d;color:#e6efe9">Clear</button></div>
 <div id="aud"><div class="rd"><small>Loading...</small></div></div><div class="save" style="margin-top:10px"><button type="button" class="btn" id="aum" hidden style="background:#26312d;color:#e6efe9">Show more</button></div></div>
 <script>(function(){var e=document.getElementById("aud"),K=document.getElementById("auk"),F=document.getElementById("auf"),T=document.getElementById("aut"),M=document.getElementById("aum"),C=document.getElementById("auc"),last=0,busy=false;function H(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function FT(x){var d=new Date(x.at);return isNaN(d.getTime())?"":d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
@@ -5428,7 +5436,7 @@ fetch(u,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
 if(!j.on){e.innerHTML='<div class="rd"><small>Not switched on. Add a D1 database to this site with the variable name DB and it starts recording.</small></div>';return}
 if(j.error){e.innerHTML='<div class="rd"><small>The log could not be read just now. Reload to try again.</small></div>';return}
 if(!j.items.length&&!more){e.innerHTML='<div class="rd"><small>'+(K.value||F.value||T.value?"Nothing matches those filters.":"Nothing recorded yet. Changes made from now on will appear here.")+'</small></div>';return}
-var h=more?e.innerHTML:"";j.items.forEach(function(x){h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(FT(x))+' &middot; '+H(x.who)+' &middot; '+H(x.kind==="Picture"?"Pictures":x.kind)+'</small></div></div>'});e.innerHTML=h;if(j.items.length)last=j.items[j.items.length-1].id;M.hidden=!j.more}).catch(function(){busy=false;e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})}
+var h=more?e.innerHTML:"";j.items.forEach(function(x){h+='<div class="rd"><div class="rb"><div><b>'+H(x.text)+'</b></div><small>'+H(FT(x))+' &middot; '+H(x.who)+' &middot; '+H(x.kind==="Picture"?"Pictures":x.kind==="Games"?"Games called off":x.kind==="Site"?"Site actions":x.kind)+'</small></div></div>'});e.innerHTML=h;if(j.items.length)last=j.items[j.items.length-1].id;M.hidden=!j.more}).catch(function(){busy=false;e.innerHTML='<div class="rd"><small>Could not load the log. Reload the page to try again.</small></div>'})}
 function fresh(){last=0;load(false)}
 K.addEventListener("change",fresh);F.addEventListener("change",fresh);T.addEventListener("change",fresh);M.addEventListener("click",function(){load(true)});C.addEventListener("click",function(){K.value="";F.value="";T.value="";fresh()});
 fresh();addEventListener("hashchange",function(){if(location.hash==="#audit")fresh()})})()</script></section>
@@ -6059,8 +6067,10 @@ async function adminApi(request, url) {
   const s = cleanSettings(b); s.savedAt = new Date().toISOString();
   { const spi = (s.tv.items || []).find(x => x.page === "sponsors"); if (spi) { try { spi.sn = (await spTvCounts(s, url, true)).reduce((a, x) => a + x.count, 0); } catch (_) { /* keep what the page sent */ } } } // v3.74.0: slides at this save, so Overview can say when it changes
   // Switching maintenance mode ON needs the club PIN typed again (it takes the whole site offline).
+  let maintWas = false;
   { let was = false; try { const old = await kv.get(SETTINGS_KEY, { type: "json" }); was = cleanSettings(old).maintenance.on; } catch (_) { was = SETTINGS_CACHE.v ? SETTINGS_CACHE.v.maintenance.on : false; }
     const pin = SITE_ENV && typeof SITE_ENV.CLUB_PIN === "string" ? SITE_ENV.CLUB_PIN.trim() : "";
+    maintWas = was;
     if (s.maintenance.on && !was && pin) {
       const given = typeof b.pin === "string" ? b.pin.trim() : "";
       { const lk = await lockSecs(request, "club"); if (lk > 0) { await usagePinFail(request, "club-lock"); return J({ ok: false, needPin: true, error: lockMsg(lk) + " Maintenance mode was not switched on." }, 429); } }
@@ -6072,6 +6082,7 @@ async function adminApi(request, url) {
     } }
   try { await kv.put(SETTINGS_KEY, JSON.stringify(s)); } catch (_) { return J({ ok: false, error: "Could not save to settings storage. Try again." }, 502); }
   SETTINGS_CACHE = { at: Date.now(), v: s }; applyClubTeams(s.club.teams);
+  if (s.maintenance.on !== maintWas) await auditLog("Admin", "Site", s.maintenance.on ? "Switched maintenance mode on" : "Switched maintenance mode off");
   await auditLog("Admin", "Settings", "Settings saved");
   if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(new URL(request.url).origin + "/api/pitch?edge=1")); } catch (_) {} }
   return J({ ok: true, savedAt: s.savedAt, label: ukStamp(s.savedAt) });
@@ -6335,7 +6346,7 @@ async function gamesOffApi(request, url) {
     if (request.method === "POST") {
       let b = {}; try { b = await request.json(); } catch (_) { return J({ ok: false, error: "That did not look right. Reload the page." }, 400); }
       let list = await offMarks(true);
-      if (b.act === "remove") { const id = cleanTxt(b.id, 30); list = list.filter(m => m.id !== id); if (!(await offSave(list))) return J({ ok: false, error: "Could not save. Try again." }, 502); await offBump(); return J({ ok: true, marks: list }); }
+      if (b.act === "remove") { const id = cleanTxt(b.id, 30), was = list.find(m => m.id === id); list = list.filter(m => m.id !== id); if (!(await offSave(list))) return J({ ok: false, error: "Could not save. Try again." }, 502); await offBump(); if (was) await auditLog("Admin", "Games", "Cleared the mark on " + (was.tn || "a game") + ", " + was.d); return J({ ok: true, marks: list }); }
       if (b.act === "add") {
         const team = TEAMS.find(x => !x.hidden && String(x.team) === String(b.team));
         const d = String(b.d || ""), k = b.k === "p" ? "p" : "c";
@@ -6345,6 +6356,7 @@ async function gamesOffApi(request, url) {
         list.push({ id: Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), t: String(team.team), tn: team.name, d, o: /^\d{1,12}$/.test(String(b.o || "")) ? String(b.o) : "", on: cleanTxt(b.on, 80), h: b.h === true, tm: cleanTxt(b.tm, 8), k, n: cleanTxt(b.n, 60), at: new Date().toISOString() });
         if (!(await offSave(list))) return J({ ok: false, error: "Could not save. Try again." }, 502);
         await offBump();
+        await auditLog("Admin", "Games", "Marked " + team.name + ", " + d + (k === "p" ? " as postponed" : " as called off"));
         return J({ ok: true, marks: list });
       }
       return J({ ok: false, error: "That did not look right. Reload the page." }, 400);
@@ -6624,6 +6636,7 @@ async function sponsorsApi(request, url) {
       if (typeof kv.delete === "function") { let dl = 0; for (const x of items) if (x.logo && !ids.has(x.id) && dl++ < 10) { try { await kv.delete(SPLOGO_PREFIX + x.id); } catch (_) { /* a stray logo is harmless */ } } }
       for (const sn of wanted) await docSetText(SPLINK_PREFIX + sn, recJson(recs[sn] || cleanLinks(null)));
     } catch (_) { return J({ ok: false, error: "Could not save everything. Load the file again to finish." }, 502); }
+    await auditLog("Admin", "Sponsors", "Restored sponsors and player links from a backup file (" + sp.length + " sponsor" + (sp.length === 1 ? "" : "s") + ")");
     return J({ ok: true, applied: true, summary });
   }
   if (b.act === "logo-bg") { // which kind of tile the logo sits on (the image itself is not touched, so its version stays)
@@ -6669,18 +6682,20 @@ async function sponsorsApi(request, url) {
       }
       await docSet(SPONSOR_KEY, { v: 1, items, savedAt: new Date().toISOString() });
     } catch (_) { return J({ ok: false, error: "Could not save the logo. Try again." }, 502); }
+    await auditLog("Admin", "Sponsors", (b.act === "logo-remove" ? "Removed the logo for " : "Replaced the logo for ") + it.name);
     await offBump(); // v3.81.3: a new, replaced or removed logo clears the screens' built pages straight away
     const use3 = {}; for (const x of items) { const u = useOf(x.id); if (u.length) use3[x.id] = u.length; }
     return J({ ok: true, items: sponsorSorted(items), max: SPONSOR_MAX, use: use3, season });
   }
   const has = (name, skipId) => items.some(x => x.id !== skipId && x.name.toLowerCase() === name.toLowerCase());
   let added = 0, skipped = 0;
+  let auditTxt = "";
   if (b.act === "add") {
     const name = sponsorName(b.name);
     if (!name) return J({ ok: false, error: "Type the sponsor's name first." }, 400);
     if (has(name)) return J({ ok: false, error: name + " is already in the list." }, 409);
     if (items.length >= SPONSOR_MAX) return J({ ok: false, error: "The list is full (" + SPONSOR_MAX + " sponsors)." }, 400);
-    const nw = { id: newSponsorId(items), name }; if (b.club === true) nw.club = 1; items.push(nw); added = 1; // v3.77.2: a new sponsor can be created straight into the Club sponsors section
+    const nw = { id: newSponsorId(items), name }; if (b.club === true) nw.club = 1; items.push(nw); added = 1; auditTxt = "Added sponsor " + name; // v3.77.2: a new sponsor can be created straight into the Club sponsors section
   } else if (b.act === "bulk") {
     const lines = String(b.text || "").slice(0, 20000).split("\n");
     for (const ln of lines) {
@@ -6690,26 +6705,29 @@ async function sponsorsApi(request, url) {
       items.push({ id: newSponsorId(items), name }); added++;
     }
     if (!added && !skipped) return J({ ok: false, error: "Paste one sponsor per line." }, 400);
+    auditTxt = "Added " + added + " sponsor" + (added === 1 ? "" : "s") + " from a pasted list" + (skipped ? " (" + skipped + " skipped)" : "");
   } else if (b.act === "rename") {
     const name = sponsorName(b.name), it = items.find(x => x.id === String(b.id || ""));
     if (!it) return J({ ok: false, error: "That sponsor has gone. Reload the page." }, 404);
     if (!name) return J({ ok: false, error: "Type the sponsor's name first." }, 400);
     if (has(name, it.id)) return J({ ok: false, error: name + " is already in the list." }, 409);
-    it.name = name;
+    auditTxt = "Renamed sponsor " + it.name + " to " + name; it.name = name;
   } else if (b.act === "desc" || b.act === "club") {
     // v3.77.0: description (up to 300 characters, empty clears it) and the Club sponsors section tick. Neither touches the players or the logo.
     const it = items.find(x => x.id === String(b.id || ""));
     if (!it) return J({ ok: false, error: "That sponsor has gone. Reload the page." }, 404);
-    if (b.act === "desc") { const d = sponsorDesc(b.desc); if (d) it.desc = d; else delete it.desc; }
-    else if (b.on === true) it.club = 1; else delete it.club;
+    if (b.act === "desc") { const d = sponsorDesc(b.desc); if (d) it.desc = d; else delete it.desc; auditTxt = "Changed the description of sponsor " + it.name; }
+    else { if (b.on === true) it.club = 1; else delete it.club; auditTxt = (b.on === true ? "Added " : "Removed ") + it.name + (b.on === true ? " to" : " from") + " the Club sponsors section"; }
   } else if (b.act === "remove") {
     const rid = String(b.id || ""), users = useOf(rid);
     if (users.length && b.force !== true) return J({ ok: false, inUse: users.slice(0, 12), count: users.length, error: "Used by " + users.length + " player" + (users.length === 1 ? "" : "s") + " in " + season + "." }, 409);
     const n = items.length, gone = items.find(x => x.id === rid); items = items.filter(x => x.id !== rid);
     if (items.length === n) return J({ ok: false, error: "That sponsor has gone. Reload the page." }, 404);
+    auditTxt = "Removed sponsor " + (gone ? gone.name : "") + (users.length ? " (was linked to " + users.length + " player" + (users.length === 1 ? "" : "s") + ")" : "");
     if (gone && gone.logo && typeof kv.delete === "function") { try { await kv.delete(SPLOGO_PREFIX + rid); } catch (_) { /* a stray logo is harmless */ } }
   } else return J({ ok: false, error: "Unknown action." }, 400);
   try { await docSet(SPONSOR_KEY, { v: 1, items, savedAt: new Date().toISOString() }); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); }
+  if (auditTxt) await auditLog("Admin", "Sponsors", auditTxt);
   const use2 = {}; for (const x of items) { const u = useOf(x.id); if (u.length) use2[x.id] = u.length; }
   return J({ ok: true, items: sponsorSorted(items), added, skipped, max: SPONSOR_MAX, use: use2, season });
 }
@@ -7034,7 +7052,9 @@ async function sponsorPlayersApi(request, url, worker) {
   let rec = null, sponsors = [];
   try { rec = await splinkRead(kv, q.season); sponsors = cleanSponsors(await docGet(SPONSOR_KEY)); } catch (_) { return J({ ok: false, error: "Could not read the saved sponsors. Try again." }, 502); }
   const ent = rec.t[q.team] || (rec.t[q.team] = {});
-  let copied = 0, changed = 0, full = 0, addedNo = "";
+  let copied = 0, changed = 0, full = 0, addedNo = "", auditTxt = "", removedName = "";
+  const sname = id => { const x = sponsors.find(y => y.id === id); return x ? x.name : ""; };
+  const pname = e => String((e && (e.nm || e.n)) || "").trim() || "a player";
   if (b.act === "set") {
     const no = personNo(b.no);
     if (!no) return J({ ok: false, error: "That did not look right. Reload the page." }, 400);
@@ -7095,6 +7115,7 @@ async function sponsorPlayersApi(request, url, worker) {
     }
     rec.g = rec.g || {}; if (rec.g[q.team] !== ids.length) { rec.g[q.team] = ids.length; touched = true; }
     if (touched) { try { await docSetText(SPLINK_PREFIX + q.season, recJson(rec)); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); } }
+    if (off + batch.length >= ids.length) await auditLog("Admin", "Players", "Searched " + (q.teamName || "") + " games for players (" + ids.length + " game" + (ids.length === 1 ? "" : "s") + ") [" + q.season + "]");
     return J({ ok: true, total: ids.length, next: off + batch.length >= ids.length ? null : off + batch.length, read: batch.length - missed - other, missed, other, marked, added, games: seenGames });
   } else if (b.act === "reset") {
     // Clears the Current ticks that nothing else holds up (no sponsor, own name or other number) and the last-played details; sponsored players stay current.
@@ -7154,12 +7175,23 @@ async function sponsorPlayersApi(request, url, worker) {
     // v3.73.0: take a player off the club's list for the season, under every team (a player still on an RFU squad list can come back when Find this season's players is pressed).
     const no = personNo(b.no);
     if (!no) return J({ ok: false, error: "That did not look right. Reload the page." }, 400);
+    removedName = pname(ent[no]);
     for (const tk of Object.keys(rec.t)) for (const k of Object.keys(rec.t[tk])) { const o = rec.t[tk][k]; if (k === no || (o.a || []).includes(no)) { delete rec.t[tk][k]; changed++; } }
     for (const tk of Object.keys(rec.t)) if (!Object.keys(rec.t[tk]).length && tk !== q.team) delete rec.t[tk];
     if (!changed) return J({ ok: false, error: "That player is not on the list." }, 404);
   } else return J({ ok: false, error: "Unknown action." }, 400);
   if (!Object.keys(ent).length) delete rec.t[q.team];
   try { await docSetText(SPLINK_PREFIX + q.season, recJson(rec)); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 502); }
+  {
+    const tm = q.teamName || "";
+    if (b.act === "set") { const no = personNo(b.no), e0 = ent[no], sn = [sname(String(b.s || "")), sname(String(b.s2 || ""))].filter(Boolean).join(" + "); auditTxt = "Set the sponsor for " + pname(e0) + " (" + tm + ") to " + (sn || "none"); }
+    else if (b.act === "reset") auditTxt = "Reset the current-player ticks for " + tm + " (" + copied + " cleared)";
+    else if (b.act === "assign") { const sid = String(b.s || ""); auditTxt = sid ? "Gave sponsor " + sname(sid) + " to " + changed + " player" + (changed === 1 ? "" : "s") + " (" + tm + ")" : "Took " + (sname(String(b.from || "")) || "the sponsor") + " off " + changed + " player" + (changed === 1 ? "" : "s"); }
+    else if (b.act === "copy") auditTxt = "Copied " + copied + " player" + (copied === 1 ? "" : "s") + " for " + tm + " from " + String(b.from || "");
+    else if (b.act === "addplayer") auditTxt = "Added player " + sponsorName(b.name) + " to " + tm;
+    else if (b.act === "removeplayer") auditTxt = "Removed " + (removedName || "a player") + " from the list (" + changed + " entr" + (changed === 1 ? "y" : "ies") + ")";
+    if (auditTxt) await auditLog("Admin", "Players", auditTxt + " [" + q.season + "]");
+  }
   return J({ ok: true, copied, changed, full, no: addedNo });
 }
 const SP_HUB_CSS = ".wrap.wcp{max-width:1100px}.tb{flex-wrap:wrap}.tb a{flex:1 1 150px}.bar2 .in2{min-width:140px}.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}.hub .cd2{margin:0}#lc{padding:0;overflow:hidden}.pr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1d2a27;cursor:pointer;border-left:6px solid #3f8f64}.pr:hover{background:#15201b}.pr.av{border-left-color:#d9a43c;background:#1a1810}.pr.on{background:#15281d;border-left-color:#7fd89a}.pr input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}.pr .pn{flex:1;min-width:0}.pr .pn b{display:block;font-weight:700}.pr .pn small{display:block;color:#7f9288;font-size:12.5px}.tg{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;background:#3a2f12;color:#f0cf6a;white-space:nowrap}.tl2{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none;border:1px solid #2c3a34;box-sizing:border-box;padding:2px;background:#0c1113;color:#cfd8d3;overflow:hidden}.tl2.l{background:#fff}.tl2.c{background:none;border-color:transparent;padding:0}.tl2 img{max-width:100%;max-height:100%;object-fit:contain;display:block}.tl2.big{width:48px;height:48px;font-size:15px}.stk{display:flex;gap:4px}.ch2{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:10px;background:#18211e;border:1px solid #2c3a34;color:#e6efe9;font:14px Arial,Helvetica,sans-serif;margin:0 6px 6px 0;cursor:pointer}.ch2:hover{background:#1f2b26}.ch2 .x{border:0;background:transparent;color:#91a49a;font:18px/1 Arial,Helvetica,sans-serif;cursor:pointer;border-radius:6px;padding:2px 6px}.ch2 .x:hover{color:#f0a0a0;background:#2a1d1d}#det .dh{font-size:20px;font-weight:700;margin:2px 0}#det .dl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7fb98f;margin:16px 0 6px}#det .em{color:#91a49a;padding:24px 8px;text-align:center}#det .tm a{color:#9cc3f3;cursor:pointer;text-decoration:underline}.bk2{margin:0 8px 10px 0}.mob{display:none}.bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#12201a;border:1px solid #2f9d57;border-radius:12px;padding:8px 12px;margin:0 0 10px}.fc.am{border-color:#b8902f;color:#f0cf6a}.fc.am.on{background:#b8902f;border-color:#b8902f;color:#14100a}.ad2 a{display:block;margin:0 0 8px}@media(max-width:760px){.hub{grid-template-columns:1fr}.hub.hs #lc{display:none}.hub:not(.hs) #det{display:none}.mob{display:inline-block}}@media(min-width:761px){#det{position:sticky;top:8px}}body.light .pr{border-bottom-color:#dbe8de}body.light .pr:hover{background:#eef6f0}body.light .pr.av{background:#fff4dc}body.light .pr.on{background:#e3f3e8}body.light .pr .pn small{color:#4d6656}body.light .tg{background:#fff0c4;color:#7a5a00}body.light .tl2{background:#0c1113;border-color:#c9dccd}body.light .tl2.l{background:#fff}body.light .tl2.c{background:none}body.light .ch2{background:#eef5ef;border-color:#c9dccd;color:#14301e}body.light .ch2:hover{background:#e3efe6}body.light #det .dl{color:#1f7a42}body.light #det .em{color:#4d6656}body.light #det .tm a{color:#1a5fa8}body.light .bulk{background:#eaf6ee;border-color:#8fc9a1}body.light .fc.am{color:#8a6a00;border-color:#d4b25a}body.light .fc.am.on{color:#fff}.vw{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.hub.cv{display:block}.hub.cv #det{display:none}.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:8px}.scd{background:#111719;border:1px solid #26312d;border-radius:14px;padding:12px;cursor:pointer}.scd .h{display:flex;gap:10px;align-items:center;margin-bottom:10px}.scd .h b{display:block;font-size:16px}.scd small{color:#91a49a}.scd .chs{display:flex;flex-wrap:wrap;gap:6px}.scd .pc{background:#18211e;border:1px solid #2c3a34;border-radius:8px;padding:5px 8px;font-size:13px}.scd .pc i{font-style:normal;color:#91a49a;font-size:12px}.scd .mo{color:#7fd89a;font-size:13px;padding:5px 2px}body.light .scd{background:#fff;border-color:#c9dccd}body.light .scd .pc{background:#eef3ef;border-color:#c9dccd}.ad3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}.ad3 .cd2{margin:0}.sm3{display:flex;gap:8px;flex-wrap:wrap}.sm3 div{flex:1;min-width:90px;background:#0c1113;border:1px solid #26312d;border-radius:12px;padding:8px 10px}.sm3 b{display:block;font-size:20px;color:#7fd89a}.sm3 span{font-size:12px;color:#91a49a}body.light .sm3 div{background:#f6faf7;border-color:#c9dccd}body.light .sm3 b{color:#1f7a42}body.light .sm3 span{color:#4d6656}.tg.nc{background:rgba(145,164,154,.16);color:#91a49a}.cs3{border-left:4px solid #2f9d57;padding:12px 14px}.cs3 h3{margin:0 0 2px;font-size:18px}.k4{border-top:1px solid #1f2b27}.k4 .hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;cursor:pointer}.k4 .lgb{width:64px;height:40px;border-radius:8px;border:1px solid #2c3a34;box-sizing:border-box;padding:3px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:#91a49a;text-align:center;line-height:1.1}.k4 .lgb.d{background:#0c1113}.k4 .lgb.l{background:#fff}.k4 .lgb.c{background:none;border-color:transparent;padding:0}.k4 .lgb.no{border-style:dashed;border-color:#3a4a42}.k4 .lgb img{max-width:100%;max-height:100%;object-fit:contain}.k4 .nm{min-width:0}.k4 .nm b{font-size:16px}.k4 .pv{display:block;font-size:13px;color:#91a49a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k4 .pv.e{font-style:italic}.k4 .ex{padding:2px 0 12px 76px}.k4 textarea.ds{display:block;width:100%;box-sizing:border-box;min-height:56px;resize:vertical;font:15px/1.4 Arial,Helvetica,sans-serif}.k4 .cn3{margin:2px 0 4px}.k4 .dl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7fb98f;margin:8px 0 4px}@media(max-width:640px){.k4 .ex{padding-left:0}}.tg3{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:#7fd89a;background:#14301e;border-radius:99px;padding:2px 9px;white-space:nowrap}.cm3 textarea.ds{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:58px;resize:vertical;font:15px/1.4 Arial,Helvetica,sans-serif}.cn3{font-size:12px;color:#91a49a;text-align:right;margin-top:2px}.ds3{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#0f1a15;border:1px solid #1f3a2b;font-size:14px;line-height:1.45;color:#cfe0d6}.ds3 small{display:block;color:#7fb98f;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-bottom:3px}body.light .cs3{background:#fff}body.light .tg3{background:#dff3e5;color:#1b6e36}body.light .ds3{background:#f1f8f3;border-color:#c5dccb;color:#1c2b22}body.light .k4{border-color:#e3ebe5}body.light .k4 .lgb.d{background:#e9efe9}";
@@ -12335,7 +12367,7 @@ async function pairRoutes(request, url) {
     if (request.method !== "POST") return J2({ ok: false }, 405);
     const now = Date.now();
     if (cur && now - cur < 60000) return J2({ ok: true, t: cur, again: true });
-    try { await docSet(SCORES_KEY, { t: now }); } catch (_) { return J2({ ok: false, error: "Could not save. Try again." }, 500); }
+    try { await docSet(SCORES_KEY, { t: now }); await auditLog("Admin", "Site", "Refreshed scores"); } catch (_) { return J2({ ok: false, error: "Could not save. Try again." }, 500); }
     SCORES_AT = now; SCORES_READ = now;
     return J2({ ok: true, t: now });
   }
@@ -12348,10 +12380,13 @@ async function pairRoutes(request, url) {
       let b = null; try { b = await request.json(); } catch (_) { b = null; }
       const reg = await screensLoad(true), id = b && String(b.id || "");
       if (!id || !screenIdOk(id) || !reg[id]) return J({ ok: false, error: "That screen is not in the list." }, 404);
+      const oldN = reg[id].n;
       if (b.action === "kick") { if (!reg[id].k) reg[id].k = Date.now(); }
       else if (b.action === "remove") { if (!reg[id].k) return J({ ok: false, error: "Kick the screen out first." }, 400); delete reg[id]; }
       else return J({ ok: false, error: "Unknown action." }, 400);
+      const slab = screenLabel(oldN, id);
       if (!(await screensSave(reg))) return J({ ok: false, error: "Could not save. Try again." }, 500);
+      await auditLog("Admin", "Screens", (b.action === "kick" ? "Kicked out screen " : "Removed screen ") + slab);
       return J({ ok: true });
     }
     return J({ ok: false }, 405);
@@ -12371,6 +12406,7 @@ async function pairRoutes(request, url) {
     reg[id] = { n: base, l: res.l, at: Date.now(), k: 0 };
     if (!(await screensSave(reg))) return J({ ok: false, error: "Could not save. Try again." }, 500);
     try { await pairPut(b.code, { t: res.t, l: res.l, at: Date.now() }, PAIR_TTL); } catch (_) { return J({ ok: false, error: "Could not save. Try again." }, 500); }
+    await auditLog("Admin", "Screens", "Paired screen " + label + " (" + res.l + ")");
     return J({ ok: true, label: res.l, link: res.t, screen: label });
   }
   const pm = /^\/p(?:air)?(?:\/([0-9]{6}))?$/.exec(path); // /pair is the phone page (v3.39.1); /p still works
@@ -12641,7 +12677,7 @@ function ukDayStartIso(d) {
   }
   return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString();
 }
-const AUDIT_KINDS = ["Allocations", "Picture", "Settings"];
+const AUDIT_KINDS = ["Allocations", "Picture", "Settings", "Sponsors", "Players", "Screens", "Games", "Site"];
 async function auditList(q) {
   if (!dbOf()) return { on: false, items: [] };
   try {
