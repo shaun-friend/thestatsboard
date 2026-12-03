@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.94.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.94.1_fixturecentre.zip | v3.94.0
 v3.94.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.94.0_auditmore.zip | v3.93.0
 v3.93.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.93.0_d1syncback.zip | v3.92.0
 v3.92.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.92.0_d1sponsors.zip | v3.91.0
@@ -466,6 +467,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.94.1 - TV pitch allocation board: fixture crests and names centred
+- Owner report (03-Dec-2026): on the TV board the team names and crests were not centred in the Fixture column. The crests sat at the two edges of the column, the names bunched near the "v", and extra space on the left pushed the whole fixture to one side.
+- Changed: each fixture is now one centred group, home crest, home name, v, away name, away crest, with the crest right beside its name and equal space either side. The space inside the column is the same on both sides.
+- Text size: when a long name will not fit, the names on every row shrink together (as before, down to about 60%), and a row that still does not fit shrinks a little more.
+- Not changed: the phone view, the other columns, the data and the Admin pages.
+- Tests: new x_fxcentre (in a real browser at TV size: the gap left and right of each fixture matches, the group stays inside the column, no name is clipped).
+- Docs: none - screen layout fix only
 
 v3.94.0 - Audit log covers sponsors, players, screens, called-off games and site actions
 - New: the Audit log now also records, each as its own Type in the filter: Sponsors (added, pasted list, renamed, description changed, Club sponsors section, logo replaced or removed, removed, restored from a backup file), Players (sponsor set or given, taken off, player added or removed, current ticks reset, copied from another season, a search for players finished), Screens (paired, kicked out, removed), Games called off (marked and cleared) and Site actions (Refresh scores, maintenance mode switched on or off).

@@ -164,5 +164,6 @@ NODE_PATH=$(npm root -g) node x_colourfix.cjs | tail -1 | grep -q "ALL OK" || { 
 NODE_PATH=$(npm root -g) node x_pitch.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "PITCH ALLOCATION PAGE TEST FAILED"; exit 1; }; echo "pitch allocation page ok"
 NODE_PATH=$(npm root -g) node x_lgclean.cjs "$S/t_worker.mjs" | tail -1 | grep -q "ALL OK" || { echo "LOGO CLEAN TEST FAILED"; exit 1; }; echo "logo clean ok"
 NODE_PATH=$(npm root -g) node x_sgsettings.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "PITCH SETTINGS TEST FAILED"; exit 1; }; echo "pitch settings ok"
+NODE_PATH=$(npm root -g) node x_fxcentre.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "TV FIXTURE CENTRING TEST FAILED"; exit 1; }; echo "tv fixture centring ok"
 node t_v310.mjs "$S/t_worker.mjs" | grep -q "0 fail" || { echo "counting tests failed"; exit 1; }
 mkdir -p ../dist && (cd ../site && rm -f "../dist/$Z" && zip -q "../dist/$Z" _worker.js README.txt index.html) && echo "BUILT dist/$Z"

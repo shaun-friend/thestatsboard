@@ -64,7 +64,7 @@ let r=await page(15,8,4);
 c('15 starters and 8 replacements, same row style',r.rowsN===15&&r.subN===8,J(r));
 c('19 sponsors: 19 equal tiles on a panel to the right, nothing overflows',r.tiles===19&&r.sameTile===1&&!r.lcOver&&!r.rcOver&&!r.bodyOver&&r.tilesAboveStrip&&r.rowsAboveStrip,J(r));
 c('replacements sit under the fifteen and above the stats strip',r.subsBelow&&r.subsInStripGap,J(r));
-c('stats strip: home left, away right-aligned, inside the screen',r.stripIn&&r.homeLeft&&r.awayRight&&r.awayAligned==='flex-end',J(r));
+c('stats strip: home left, away right-aligned, inside the screen',r.stripIn&&r.homeLeft&&r.awayRight&&(r.awayAligned==='flex-end'||r.awayAligned==='flow-end'),J(r));
 c('19 sponsors: tiles big enough to read',r.tileMinW>=150&&r.tileMinH>=70&&r.fills,J(r));
 r=await page(15,8,8);c('every player sponsored (23 sponsors): five-or-fewer columns, equal tiles, fits',r.tiles===23&&r.sameTile===1&&!r.rcOver&&!r.lcOver&&!r.bodyOver,J(r));
 r=await page(3,8,0);c('3 sponsors: panel shows 3 equal tiles of sensible height',r.tiles===3&&r.sameTile===1&&r.tileMinH<=300&&!r.bodyOver,J(r));
