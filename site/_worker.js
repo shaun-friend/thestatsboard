@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.95.2 03-Dec-2026 Phone view: the changing room numbers line up when one team name wraps onto more lines than the other.
 //   v3.95.1 03-Dec-2026 Shared pitch: the TV and phone views no longer carry any Shared with note; a shared pitch just shows as the pitch.
 //   v3.95.0 03-Dec-2026 Shared pitch: two age groups can use one pitch at the same time (tick Shared pitch on each); the TV and phone views show who shares.
 //   v3.94.1 03-Dec-2026 TV pitch allocation board: the crests and team names are centred in the Fixture column, with the crest beside its team name.
@@ -467,7 +468,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.95.1";
+const VERSION = "v3.95.2";
 const BUILD_DATE = "03-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -503,6 +504,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.2 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.2_roomsline.zip | v3.95.1
 v3.95.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.1_sharedquiet.zip | v3.95.0
 v3.95.0 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.0_sharedpitch.zip | v3.94.1
 v3.94.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.94.1_fixturecentre.zip | v3.94.0
@@ -942,6 +944,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.2 - Phone view: changing room numbers line up
+- Owner report (03-Dec-2026): on the phone team card the two changing room boxes read "IVYBRIDGE CHANGING ROOM" and "TORQUAY ATHLETIC CHANGING ROOM". The longer name wrapped to three lines, so the room number sat lower than the other one.
+- Changed: in each box the label stays at the top and the room number sits at the bottom, so the two numbers are level whatever the length of the names. The Pitch and Kick-off boxes are drawn the same way.
+- Not changed: the wording, the TV board and every other page.
+- Tests: new x_phoneroom (in a real browser at phone width: with a long opposition name the two room numbers are level, and so are the pitch and kick-off values).
+- Docs: none - screen layout fix only
 
 v3.95.1 - Shared pitch: no "Shared with" notes
 - Owner decision (03-Dec-2026): a shared pitch needs no note on the TV or the phone; it should just work.
@@ -4122,6 +4131,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.95.2", "Phone view: the Home and Away changing room numbers now sit level with each other, even when one team name is longer."],
       ["v3.95.1", "Shared pitch: the TV board and phone view show the pitch as normal, with no Shared with note."],
       ["v3.95.0", "Pitch allocation: a Shared pitch tick lets two age groups use one pitch at the same time. The TV board and phone view show Shared with the other age group."],
       ["v3.94.1", "On the TV pitch allocation board the two crests and team names now sit centred in the Fixture column, each crest beside its team name."],
@@ -13231,7 +13241,7 @@ h1{margin:14px 0 4px;font-size:24px;line-height:1.2}p{margin:0 0 10px;color:#b4c
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.chips button{padding:10px 14px;border-radius:999px;border:1px solid #2a3b33;background:#111a16;color:#e9f3ec;font:700 15px Arial;cursor:pointer}.chips button.on{background:#ffd166;border-color:#ffd166;color:#06100b}
 .card{background:#0f1a15;border:1px solid #234032;border-radius:18px;padding:16px;margin:0 0 14px}.card h2{margin:0 0 12px;font-size:22px}
 .fxr{display:flex;align-items:center;gap:10px;margin-bottom:14px}.fxr .cr{width:56px;height:56px;font-size:24px}.fxr b{flex:1;min-width:0;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.fxr u{text-decoration:none;color:#7fd89a;font-weight:800}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div{background:#14231c;border-radius:12px;padding:10px 12px}.kv small{display:block;color:#7fd89a;font-size:12px;letter-spacing:.1em;font-weight:700}.kv b{display:block;font-size:20px;margin-top:3px;overflow-wrap:anywhere}.kv .wd{grid-column:1/3}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div{background:#14231c;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.kv small{display:block;color:#7fd89a;font-size:12px;letter-spacing:.1em;font-weight:700}.kv b{display:block;font-size:20px;margin-top:auto;padding-top:3px;overflow-wrap:anywhere}.kv .wd{grid-column:1/3}
 .mp{display:block;width:100%;margin-top:14px;padding:0;border:1px solid #2a3b33;border-radius:14px;overflow:hidden;background:#111a16;color:#cfe4d6;font:700 15px Arial;cursor:pointer;text-align:center}.mp img{display:block;width:100%;max-height:220px;object-fit:cover}.mp span{display:block;padding:11px}
 .lb{margin:18px 2px 8px;font-size:12px;letter-spacing:.14em;color:#7fd89a;font-weight:700}.gm{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0f1a15;border:1px solid #1d3327;border-radius:14px;padding:10px 12px;margin-bottom:8px;color:#f2f6f4;font:15px Arial;cursor:pointer}.gm b{min-width:62px}.gm .x{flex:1;min-width:0;color:#b4c9bc;line-height:1.3}.gm .ko{color:#ffd166;font-weight:800}
 .nx{background:#13201a;border:1px solid #24402f;border-radius:18px;padding:16px;margin:0 0 14px}.nx small,.lb2{display:block;color:#7fd89a;font-size:12px;letter-spacing:.1em;font-weight:700}.nx>b{display:block;font-size:26px;margin:4px 0 10px}.pl,.pc{display:flex;flex-wrap:wrap;gap:8px}.pl span,.pc span{background:#1d3a29;border-radius:999px;padding:6px 12px;font-size:14px}.wx{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid #24402f}.wx i{font-style:normal;font-size:34px}.wx b{display:block;font-size:17px}.wx span{display:block;color:#9fb0a6;font-size:13px;margin-top:2px}.rn{margin:12px 0 0;font-size:14px}.card .mp{margin:10px 0 12px}.fd{display:flex;align-items:center;gap:12px;justify-content:space-between}.fd b{display:block;font-size:16px;margin-top:4px}.fd span{display:block;color:#9fb0a6;font-size:13px;margin-top:4px}.fd a{flex:none;background:#1d3a29;color:#f2f6f4;text-decoration:none;border-radius:10px;padding:12px 16px;font-weight:700}

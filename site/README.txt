@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.2 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.2_roomsline.zip | v3.95.1
 v3.95.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.1_sharedquiet.zip | v3.95.0
 v3.95.0 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.0_sharedpitch.zip | v3.94.1
 v3.94.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.94.1_fixturecentre.zip | v3.94.0
@@ -469,6 +470,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.2 - Phone view: changing room numbers line up
+- Owner report (03-Dec-2026): on the phone team card the two changing room boxes read "IVYBRIDGE CHANGING ROOM" and "TORQUAY ATHLETIC CHANGING ROOM". The longer name wrapped to three lines, so the room number sat lower than the other one.
+- Changed: in each box the label stays at the top and the room number sits at the bottom, so the two numbers are level whatever the length of the names. The Pitch and Kick-off boxes are drawn the same way.
+- Not changed: the wording, the TV board and every other page.
+- Tests: new x_phoneroom (in a real browser at phone width: with a long opposition name the two room numbers are level, and so are the pitch and kick-off values).
+- Docs: none - screen layout fix only
 
 v3.95.1 - Shared pitch: no "Shared with" notes
 - Owner decision (03-Dec-2026): a shared pitch needs no note on the TV or the phone; it should just work.
