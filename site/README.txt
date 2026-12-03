@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.0 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.0_sharedpitch.zip | v3.94.1
 v3.94.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.94.1_fixturecentre.zip | v3.94.0
 v3.94.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.94.0_auditmore.zip | v3.93.0
 v3.93.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.93.0_d1syncback.zip | v3.92.0
@@ -467,6 +468,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.0 - Shared pitch
+- Owner request (03-Dec-2026): two age groups sometimes share one pitch at the same time, and the page would not allow it.
+- New, fixtures team page: a Shared pitch tick under the pitch on each age group, like Shared changing room. With it ticked on either game, two age groups can have the same pitch at the same kick-off (or within the hour). Without the tick the old rule stands: a pitch needs an hour between games, and the pitch is not offered in the list. Unticking brings the clash message back, with a hint to tick Shared pitch.
+- New, TV board and phone view: a game on a shared pitch shows the other age group. TV: a small green "Shared with U10" line under the pitch name. Phone: "Shared with U10" under the pitch on the team card and "(shared)" in the list of all games. It works out who shares from the pitch and kick-off times, so both games show it even if only one has the tick.
+- Not changed: changing rooms (they have their own Shared changing room tick), the season record, the CSV report, the lists and every other page.
+- Tests: new x_sharedpitch (in a real browser: the pitch is not offered without the tick, is offered with it, the clash and hint return when unticked, the flag is saved on the game ticked, the TV and phone previews say who shares). The TV board was also drawn with two games on one pitch and checked by eye.
+- Docs: Pitch and changing room allocation
 
 v3.94.1 - TV pitch allocation board: fixture crests and names centred
 - Owner report (03-Dec-2026): on the TV board the team names and crests were not centred in the Fixture column. The crests sat at the two edges of the column, the names bunched near the "v", and extra space on the left pushed the whole fixture to one side.
