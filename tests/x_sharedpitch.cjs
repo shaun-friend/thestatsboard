@@ -1,4 +1,4 @@
-// v3.95.0: Shared pitch - two age groups on one pitch at the same time (real browser against the real worker).
+// v3.95.0/v3.95.1: Shared pitch - two age groups on one pitch at the same time (real browser against the real worker).
 const {chromium}=require('playwright');const path=require('path');
 const crest=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64');
 let ok=0,bad=0;const c=(n,x)=>{if(x)ok++;else{bad++;console.log('FAIL',n)}};
@@ -45,10 +45,10 @@ const dbl=await p.evaluate(async()=>{const r=await fetch('/api/pitch/admin',{met
 await p.click('#pr');await p.waitForSelector('iframe');await p.waitForTimeout(1500);
 const tvf=p.frames().find(f=>/preview=1/.test(f.url())&&!/phone/.test(f.url()));
 const tvt=tvf?await tvf.innerText('body'):'';
-c('TV preview says Shared with the other age group on both rows',/SHARED WITH U8/i.test(tvt)&&/SHARED WITH U7/i.test(tvt));
+c('TV preview shows both games on the one pitch with no Shared with note',(tvt.match(/PITCH 1/gi)||[]).length>=2&&!/shared with/i.test(tvt));
 await p.click('button[data-pv="ph"]');await p.waitForTimeout(1500);
 const phf=p.frames().find(f=>/phone\?preview=1/.test(f.url()));const pht=phf?await phf.innerText('body'):'';
-c('phone list marks the shared pitch',/\(shared\)/i.test(pht));
+c('phone list shows the games with no shared note',/Pitch 1/.test(pht)&&!/shared/i.test(pht));
 // the TV page itself: the shared line fits inside the cell (published copy for today)
 c('no page errors',errs.length===0);if(errs.length)console.log(errs.join('\n'));
 console.log(ok+' passed, '+bad+' failed');await b.close();

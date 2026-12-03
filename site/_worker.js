@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.95.1 03-Dec-2026 Shared pitch: the TV and phone views no longer carry any Shared with note; a shared pitch just shows as the pitch.
 //   v3.95.0 03-Dec-2026 Shared pitch: two age groups can use one pitch at the same time (tick Shared pitch on each); the TV and phone views show who shares.
 //   v3.94.1 03-Dec-2026 TV pitch allocation board: the crests and team names are centred in the Fixture column, with the crest beside its team name.
 //   v3.94.0 30-Nov-2026 Audit log covers sponsors, players, screens, called-off games and site actions.
@@ -466,7 +467,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.95.0";
+const VERSION = "v3.95.1";
 const BUILD_DATE = "03-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -502,6 +503,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.1_sharedquiet.zip | v3.95.0
 v3.95.0 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.0_sharedpitch.zip | v3.94.1
 v3.94.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.94.1_fixturecentre.zip | v3.94.0
 v3.94.0 | 30-Nov-2026 | RFU_Club_Dashboard_v3.94.0_auditmore.zip | v3.93.0
@@ -940,6 +942,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.1 - Shared pitch: no "Shared with" notes
+- Owner decision (03-Dec-2026): a shared pitch needs no note on the TV or the phone; it should just work.
+- Changed: the TV board and the phone view show a shared pitch like any other pitch. The "Shared with U10" line on the TV and the phone card, and "(shared)" in the phone list, from v3.95.0 are gone.
+- Not changed: the Shared pitch tick in Admin and the rule behind it (the same pitch at the same time is allowed when either game is ticked).
+- Tests: x_sharedpitch now checks the TV and phone previews carry no Shared with note.
+- Docs: Pitch and changing room allocation
 
 v3.95.0 - Shared pitch
 - Owner request (03-Dec-2026): two age groups sometimes share one pitch at the same time, and the page would not allow it.
@@ -3862,7 +3871,7 @@ const DOC_SECTIONS = [
     { h: "Rules and sessions" },
     { ul: [
       "An age group once per session, a changing room once per session (Home and Away together) and a pitch with at least an hour between kick-offs (09:30 and 10:00 on one pitch is a clash).",
-      "Two age groups can share a pitch at the same time: tick Shared pitch on each age group that is sharing. The TV and phone views then show Shared with and the other age group.",
+      "Two age groups can share a pitch at the same time: tick Shared pitch on each age group that is sharing.",
       "Morning is before 12:00 and Afternoon is 12:00 onwards, so a morning minis and juniors session and an afternoon girls session can reuse the same pitches and rooms.",
       "The TV shows nothing but the holding screen unless the published date is today."
     ] },
@@ -4113,6 +4122,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.95.1", "Shared pitch: the TV board and phone view show the pitch as normal, with no Shared with note."],
       ["v3.95.0", "Pitch allocation: a Shared pitch tick lets two age groups use one pitch at the same time. The TV board and phone view show Shared with the other age group."],
       ["v3.94.1", "On the TV pitch allocation board the two crests and team names now sit centred in the Fixture column, each crest beside its team name."],
       ["v3.94.0", "The Audit log now also records sponsor, player, screen, called-off game, Refresh scores and maintenance mode changes, each with its own Type in the filter."],
@@ -13135,7 +13145,6 @@ function E(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"
 function ukNow(){var f=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"long",hour12:false}),o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});return{date:o.year+"-"+o.month+"-"+o.day,hm:(o.hour==="24"?"00":o.hour)+":"+o.minute,wd:o.weekday}}
 function fmtD(y){var m=/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(y||"");if(!m)return"";var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12));return new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(d).replace(",","")}
 function sess(k){return k<"12:00"?"am":"pm"}
-function shw(rows,r){var o=[],i,x,m=r.ko?+r.ko.slice(0,2)*60+ +r.ko.slice(3,5):0;if(!r.pitch||!r.ko)return o;for(i=0;i<rows.length;i++){x=rows[i];if(x!==r&&x.pitch===r.pitch&&x.ko&&Math.abs(+x.ko.slice(0,2)*60+ +x.ko.slice(3,5)-m)<60)o.push(x.age)}return o}
 function ini(n){var w=String(n||"").replace(/[^A-Za-z0-9 ]/g," ").split(" ").filter(Boolean);return(w.length>1?w[0].charAt(0)+w[1].charAt(0):String(n||"?").slice(0,2)).toUpperCase()}
 function lgo(){return D.logo?'<span class="lgp"><img alt="" src="/api/pitch/logo?v='+D.logo+'"></span>':""}
 function cr(id,name){return '<span class="cr"><i>'+E(ini(name))+'</i>'+(id?'<img alt="" src="/api/crest?id='+E(id)+'">':"")+'</span>'}
@@ -13168,7 +13177,7 @@ function pitchTvPage() {
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
 th{background:#06220f;color:#fff;font:900 32px Arial;text-transform:uppercase;letter-spacing:.06em;padding:0 8px;border:2px solid #0e3b22}
 td{background:#f7f9f6;color:#0b1f13;font:900 42px Arial;text-align:center;border:2px solid #1a4a2c;padding:0 8px;overflow:hidden}tr:nth-child(even) td{background:#eaf1ec}
-td.pt{text-transform:uppercase}.sw{color:#1b7f3b;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.2em;text-align:center}.fx{display:flex;align-items:center;justify-content:center;gap:.4em;text-align:left}.fx .cr,.fx u,.fx .fit{flex:none}.fx u{padding:0 .2em}.fx u{text-decoration:none;color:#4a6a57;text-align:center;font-weight:800}.fx .fit{text-align:left}
+td.pt{text-transform:uppercase}.fx{display:flex;align-items:center;justify-content:center;gap:.4em;text-align:left}.fx .cr,.fx u,.fx .fit{flex:none}.fx u{padding:0 .2em}.fx u{text-decoration:none;color:#4a6a57;text-align:center;font-weight:800}.fx .fit{text-align:left}
 .cr{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:#0e3b22;color:#fff;font-weight:900;overflow:hidden}.cr i{font-style:normal;font-size:.36em}.cr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cr.ok{background:transparent;overflow:visible}.cr.ok i{display:none}
 #hold{position:absolute;inset:0;display:none}#hold .top{position:absolute;left:70px;right:70px;top:34px;height:170px;display:flex;align-items:center;gap:40px}
 #pn{position:absolute;left:70px;right:70px;top:250px;bottom:120px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.25);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:26px;padding:0 60px}
@@ -13202,7 +13211,7 @@ if(lastQ!=="l"){qr($("qq"),LINK,122);lastQ="l"}
 var per=two?Math.ceil(n/2):n,hh=two?60:74,rh=Math.min(two?112:108,Math.floor((790-hh*2)/Math.max(per,1))),f=two?0.34:0.5,cs=Math.round(rh*(two?0.4:0.55)),cols=two?[rows.slice(0,per),rows.slice(per)]:[rows],h="",wd=two?[9,39,19,10,10,13]:[11,33,21,11.5,11.5,12];
 cols.forEach(function(cl){h+='<div class="tw"><table><colgroup>';wd.forEach(function(w){h+='<col style="width:'+w+'%">'});h+='</colgroup><thead><tr style="height:'+hh+'px"><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Age</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Fixture</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Pitch</span></th><th colspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">Changing room</span></th><th rowspan="2" style="font-size:'+(two?22:32)+'px"><span class="fit">KO</span></th></tr><tr style="height:'+hh+'px"><th style="font-size:'+(two?22:32)+'px"><span class="fit">Home</span></th><th style="font-size:'+(two?22:32)+'px"><span class="fit">Away</span></th></tr></thead><tbody>';
 cl.forEach(function(r){var rm=jr(r.home),ra=jr(r.away),fx=r.opp&&r.opp.n?'<div class="fx" style="--c:'+cs+'px;font-size:'+Math.round(rh*(two?0.24:0.28))+'px">'+cr(D.crest,D.club)+'<span class="fit">'+E(sn(D.club))+'</span><u>v</u><span class="fit">'+E(r.opp.n)+'</span>'+cr(r.opp.id,r.opp.n)+'</div>':"&nbsp;";
-h+='<tr style="height:'+rh+'px"><td style="font-size:'+Math.round(rh*f)+'px"><span class="fit">'+E(r.age)+'</span></td><td style="padding-left:'+(two?10:20)+'px;padding-right:'+(two?10:20)+'px">'+fx+'</td><td class="pt" style="font-size:'+Math.round(rh*(two?0.22:0.31))+'px"><span class="fit">'+E(r.pitch)+'</span>'+(shw(rows,r).length?'<div class="sw" style="font-size:'+Math.round(rh*(two?0.13:0.16))+'px">Shared with '+E(shw(rows,r).join(", "))+'</div>':"")+'</td><td style="font-size:'+Math.round(rh*(two?0.3:0.39))+'px"><span class="fit">'+(rm?E(rm):"&nbsp;")+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.39))+'px"><span class="fit">'+(ra?E(ra):"&nbsp;")+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.44))+'px"><span class="fit">'+E(r.ko)+'</span></td></tr>'});
+h+='<tr style="height:'+rh+'px"><td style="font-size:'+Math.round(rh*f)+'px"><span class="fit">'+E(r.age)+'</span></td><td style="padding-left:'+(two?10:20)+'px;padding-right:'+(two?10:20)+'px">'+fx+'</td><td class="pt" style="font-size:'+Math.round(rh*(two?0.22:0.31))+'px"><span class="fit">'+E(r.pitch)+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.39))+'px"><span class="fit">'+(rm?E(rm):"&nbsp;")+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.39))+'px"><span class="fit">'+(ra?E(ra):"&nbsp;")+'</span></td><td style="font-size:'+Math.round(rh*(two?0.3:0.44))+'px"><span class="fit">'+E(r.ko)+'</span></td></tr>'});
 h+='</tbody></table></div>'});
 var bd=$("bd");bd.innerHTML=h;wire(bd);var cc=bd.querySelectorAll(".fx .cr"),i;for(i=0;i<cc.length;i++){cc[i].style.width=cc[i].style.height=cs+"px";cc[i].style.fontSize=cs+"px"}fitCols(bd);fitEl($("h1"));fitEl($("h2"))}
 function draw(){if(!D)return;var now=ukNow();if(PV?D.rows.length:D.date&&D.date===now.date&&D.rows.length)list(PV&&D.date?{date:D.date,hm:now.hm,wd:now.wd}:now);else holding(now)}
@@ -13254,10 +13263,10 @@ if(am.length&&pm.length)h+='<div class="tg"><button type="button" data-s="am"'+(
 var ages=rows.map(function(r){return r.age});if(ages.indexOf(SA)<0)SA=ages[0];
 h+='<div class="chips">';ages.forEach(function(a){h+='<button type="button" data-a="'+E(a)+'"'+(a===SA?' class="on"':"")+'>'+E(a)+'</button>'});h+='</div>';
 var r=rows.filter(function(x){return x.age===SA})[0];
-if(r){var rm=roomTxt(r);h+='<div class="card"><h2>'+E(r.age)+'</h2>'+(r.opp&&r.opp.n?'<div class="fxr">'+cr(D.crest,D.club)+'<u>v</u>'+cr(r.opp.id,r.opp.n)+'<b>'+E(r.opp.n)+'</b></div>':"")+'<div class="kv"><div><small>PITCH</small><b>'+E(r.pitch)+'</b>'+(shw(rows,r).length?'<span style="display:block;color:#ffd166;font-size:13px;margin-top:3px">Shared with '+E(shw(rows,r).join(", "))+'</span>':"")+'</div><div><small>KICK-OFF</small><b>'+E(r.ko)+'</b></div><div><small>'+E((D.club||"Home").replace(/ (rugby|rfc|rufc).*$/i,"").toUpperCase())+' CHANGING ROOM</small><b>'+(rm.h?E(rm.h):"&ndash;")+'</b></div><div><small>'+(r.opp&&r.opp.n?E(r.opp.n.toUpperCase())+' CHANGING ROOM':"AWAY CHANGING ROOM")+'</small><b>'+(rm.a?E(rm.a):"&ndash;")+'</b></div></div>'+'</div>'}
+if(r){var rm=roomTxt(r);h+='<div class="card"><h2>'+E(r.age)+'</h2>'+(r.opp&&r.opp.n?'<div class="fxr">'+cr(D.crest,D.club)+'<u>v</u>'+cr(r.opp.id,r.opp.n)+'<b>'+E(r.opp.n)+'</b></div>':"")+'<div class="kv"><div><small>PITCH</small><b>'+E(r.pitch)+'</b>'+'</div><div><small>KICK-OFF</small><b>'+E(r.ko)+'</b></div><div><small>'+E((D.club||"Home").replace(/ (rugby|rfc|rufc).*$/i,"").toUpperCase())+' CHANGING ROOM</small><b>'+(rm.h?E(rm.h):"&ndash;")+'</b></div><div><small>'+(r.opp&&r.opp.n?E(r.opp.n.toUpperCase())+' CHANGING ROOM':"AWAY CHANGING ROOM")+'</small><b>'+(rm.a?E(rm.a):"&ndash;")+'</b></div></div>'+'</div>'}
 if(D.map)h+='<div class="card"><small class="lb2">PITCH MAP</small><button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button></div>';
 if(D.safe||D.safeEmail)h+='<div class="card"><small class="lb2">SAFEGUARDING</small>'+(D.safe?'<button type="button" class="mp" id="sg"><img alt="Safeguarding information" src="/api/pitch/safe?v='+D.safe+'"><span>Tap to open and zoom</span></button>':"")+(D.safeEmail?'<div style="margin-top:'+(D.safe?"12":"0")+'px;font-size:15px">Concerned about something?</div><div style="margin-top:4px"><a href="mailto:'+E(D.safeEmail)+'" style="color:#ffd166;font-weight:700;white-space:nowrap;font-size:clamp(11px,3.6vw,15px)">'+E(D.safeEmail)+'</a></div>':"")+'</div>';
-h+='<div class="lb">ALL GAMES</div>';rows.forEach(function(x){h+='<button type="button" class="gm" data-a="'+E(x.age)+'"><span class="x"><span style="display:block;color:#f2f6f4"><b style="min-width:0">'+E(x.age)+'</b>'+(x.opp&&x.opp.n?" &middot; "+E((D.club||"Home").replace(/ (rugby|rfc|rufc|football).*$/i,""))+" v "+E(x.opp.n):"")+'</span><span style="display:block;margin-top:2px">'+(x.pitch?E(x.pitch)+(shw(rows,x).length?" (shared)":"")+" &middot; ":"")+'<span style="color:#ffd166;font-weight:700">'+E(x.ko)+'</span></span></span></button>'});
+h+='<div class="lb">ALL GAMES</div>';rows.forEach(function(x){h+='<button type="button" class="gm" data-a="'+E(x.age)+'"><span class="x"><span style="display:block;color:#f2f6f4"><b style="min-width:0">'+E(x.age)+'</b>'+(x.opp&&x.opp.n?" &middot; "+E((D.club||"Home").replace(/ (rugby|rfc|rufc|football).*$/i,""))+" v "+E(x.opp.n):"")+'</span><span style="display:block;margin-top:2px">'+(x.pitch?E(x.pitch)+" &middot; ":"")+'<span style="color:#ffd166;font-weight:700">'+E(x.ko)+'</span></span></span></button>'});
 h+=info(false);$("app").innerHTML=h;wire($("app"))}
 $("app").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;if(t.id==="mp"){openMap("/api/pitch/map?v="+D.map);return}if(t.id==="sg"){openMap("/api/pitch/safe?v="+D.safe);return}if(t.getAttribute("data-s")){SS=t.getAttribute("data-s");box();return}if(t.getAttribute("data-a")){SA=t.getAttribute("data-a");box();window.scrollTo(0,0)}});
 var M={s:1,x:0,y:0,min:1,w:0,h:0},P={},pd=0,pm0=null,lastTap=0;
