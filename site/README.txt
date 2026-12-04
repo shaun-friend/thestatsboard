@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.3 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.3_listsday.zip | v3.95.2
 v3.95.2 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.2_roomsline.zip | v3.95.1
 v3.95.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.1_sharedquiet.zip | v3.95.0
 v3.95.0 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.0_sharedpitch.zip | v3.94.1
@@ -470,6 +471,15 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.3 - Edit the lists keeps its place; the page opens on a current day
+- Owner report (04-Dec-2026), two things on the fixtures team page.
+- Fixed, Edit the lists: after changing a line the box jumped back to the top, so several changes in the same part of a long list meant scrolling down each time. It now keeps its place when you add, move or delete an item or kick-off time, and puts you back if it jumps to the top just after you finish typing a line (as the iPad keyboard closes). Scrolling to the top yourself still works.
+- Fixed, day being edited: the page opened on whatever day was last being edited, so it kept going back to an old date (29 Nov). Now, if that day is in the past, the page opens on the nearest saved day from today on (today counts), or, if there are none, on the next Sunday with nothing set up yet. A draft for a day that has not happened yet is left alone, even if an earlier day also has allocations.
+- Note: the old draft for a day that has passed and was never published is not kept when the page moves on. Published days are untouched.
+- Not changed: the calendar, the lists themselves and every other page.
+- Tests: new x_listday (in a real browser: the nearest, today and next-Sunday cases, a future draft left alone, and the lists box keeping its place after add, move, delete and a jump to the top). It fails on the old code and passes on this.
+- Docs: none - behaviour fix only
 
 v3.95.2 - Phone view: changing room numbers line up
 - Owner report (03-Dec-2026): on the phone team card the two changing room boxes read "IVYBRIDGE CHANGING ROOM" and "TORQUAY ATHLETIC CHANGING ROOM". The longer name wrapped to three lines, so the room number sat lower than the other one.

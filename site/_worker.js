@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.95.3 04-Dec-2026 Fixtures team page: Edit the lists keeps its place when a line is changed, and the page opens on today's date or the nearest saved day.
 //   v3.95.2 03-Dec-2026 Phone view: the changing room numbers line up when one team name wraps onto more lines than the other.
 //   v3.95.1 03-Dec-2026 Shared pitch: the TV and phone views no longer carry any Shared with note; a shared pitch just shows as the pitch.
 //   v3.95.0 03-Dec-2026 Shared pitch: two age groups can use one pitch at the same time (tick Shared pitch on each); the TV and phone views show who shares.
@@ -468,8 +469,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.95.2";
-const BUILD_DATE = "03-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.95.3";
+const BUILD_DATE = "04-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -504,6 +505,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.3 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.3_listsday.zip | v3.95.2
 v3.95.2 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.2_roomsline.zip | v3.95.1
 v3.95.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.1_sharedquiet.zip | v3.95.0
 v3.95.0 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.0_sharedpitch.zip | v3.94.1
@@ -944,6 +946,15 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.3 - Edit the lists keeps its place; the page opens on a current day
+- Owner report (04-Dec-2026), two things on the fixtures team page.
+- Fixed, Edit the lists: after changing a line the box jumped back to the top, so several changes in the same part of a long list meant scrolling down each time. It now keeps its place when you add, move or delete an item or kick-off time, and puts you back if it jumps to the top just after you finish typing a line (as the iPad keyboard closes). Scrolling to the top yourself still works.
+- Fixed, day being edited: the page opened on whatever day was last being edited, so it kept going back to an old date (29 Nov). Now, if that day is in the past, the page opens on the nearest saved day from today on (today counts), or, if there are none, on the next Sunday with nothing set up yet. A draft for a day that has not happened yet is left alone, even if an earlier day also has allocations.
+- Note: the old draft for a day that has passed and was never published is not kept when the page moves on. Published days are untouched.
+- Not changed: the calendar, the lists themselves and every other page.
+- Tests: new x_listday (in a real browser: the nearest, today and next-Sunday cases, a future draft left alone, and the lists box keeping its place after add, move, delete and a jump to the top). It fails on the old code and passes on this.
+- Docs: none - behaviour fix only
 
 v3.95.2 - Phone view: changing room numbers line up
 - Owner report (03-Dec-2026): on the phone team card the two changing room boxes read "IVYBRIDGE CHANGING ROOM" and "TORQUAY ATHLETIC CHANGING ROOM". The longer name wrapped to three lines, so the room number sat lower than the other one.
@@ -4131,6 +4142,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.95.3", "Fixtures team page: the Edit the lists box no longer jumps back to the top after a change, and the page opens on today's date or the nearest day with allocations instead of an old date."],
       ["v3.95.2", "Phone view: the Home and Away changing room numbers now sit level with each other, even when one team name is longer."],
       ["v3.95.1", "Shared pitch: the TV board and phone view show the pitch as normal, with no Shared with note."],
       ["v3.95.0", "Pitch allocation: a Shared pitch tick lets two age groups use one pitch at the same time. The TV board and phone view show Shared with the other age group."],
@@ -13333,7 +13345,7 @@ details summary{cursor:pointer;font-weight:800;font-size:18px;padding:4px 0}deta
 <div id="bar" hidden><div class="in" id="bi"></div></div><div id="ovl"></div>
 <script>${QR_JS}</script>
 <script>(function(){${PT_COMMON}
-var LDC="",OPN={},DAYS=[],DELC=false,DDC="",PS="",PVW="tv",PVT=0,S=null,PUB=null,TODAY="",V="edit",TAB="am",ERR=[],MSG="",PUBD=false,CALM="",CALO=false,SAVING=0,SV=null,LST=false,OPQ={},OPR={},MAPV=0;
+var LSC=0,LSO=0,LDC="",OPN={},DAYS=[],DELC=false,DDC="",PS="",PVW="tv",PVT=0,S=null,PUB=null,TODAY="",V="edit",TAB="am",ERR=[],MSG="",PUBD=false,CALM="",CALO=false,SAVING=0,SV=null,LST=false,OPQ={},OPR={},MAPV=0;
 var CAP={age:${PT_CAP.age},pitch:${PT_CAP.pitch},room:${PT_CAP.room}};
 function rid(){return"r"+Math.random().toString(36).slice(2,7)}
 function nm(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i].n;return""}
@@ -13416,11 +13428,11 @@ $("bst").textContent=st;var sb=$("sv");sb.disabled=!DIRTY||!!(SAVING||SPEND);sb.
 $("app").addEventListener("toggle",function(e){if(e.target.id==="hp")HELP=e.target.open},true);
 window.addEventListener("beforeunload",function(e){if(DIRTY||SAVING){e.preventDefault();e.returnValue=""}});
 function srt(){S.lists.pitches.sort(function(a,b){return a.n.localeCompare(b.n,"en",{numeric:true,sensitivity:"base"})})}
-function lists(){srt();var L=S.lists,h='<div class="ov" id="lov"><div class="pn"><div class="rw" style="justify-content:space-between"><h2 style="margin:0">Edit the lists</h2><button type="button" class="bt sm" data-lx="1">Done</button></div><p class="sub">Rename, reorder, add or delete items. Days already published keep the names they had.</p>';
+function lists(){srt();var o0=document.querySelector("#ovl .pn"),sv=o0?o0.scrollTop:0,L=S.lists,h='<div class="ov" id="lov"><div class="pn"><div class="rw" style="justify-content:space-between"><h2 style="margin:0">Edit the lists</h2><button type="button" class="bt sm" data-lx="1">Done</button></div><p class="sub">Rename, reorder, add or delete items. Days already published keep the names they had.</p>';
 [["ages","Age groups (youngest first)",CAP.age],["pitches","Pitches (A to Z)",CAP.pitch],["rooms","Changing rooms",CAP.room]].forEach(function(g){h+='<span class="lb">'+g[1].toUpperCase()+"</span>";L[g[0]].forEach(function(x,j){h+='<div class="li"><input type="text" maxlength="'+g[2]+'" value="'+E(x.n)+'" data-ln="'+g[0]+'|'+j+'">'+(g[0]==="pitches"?"":'<button type="button" data-lu="'+g[0]+'|'+j+'" aria-label="Move up">&uarr;</button><button type="button" data-ld="'+g[0]+'|'+j+'" aria-label="Move down">&darr;</button>')+'<button type="button" data-lr="'+g[0]+'|'+j+'"'+(LDC===g[0]+'|'+j?' style="border-color:#c0494f;color:#ffb8bc;min-width:64px"':"")+' aria-label="Delete">'+(LDC===g[0]+'|'+j?"Sure?":"&times;")+"</button></div>"});
 h+='<div class="li"><input type="text" maxlength="'+g[2]+'" placeholder="Add new" id="na-'+g[0]+'"><button type="button" data-la="'+g[0]+'">Add</button></div>'});
-h+='<span class="lb">KICK-OFF TIMES</span><div class="ks">';L.kos.forEach(function(k,j){h+='<button type="button" data-kx="'+j+'">'+k+" &times;</button>"});h+='</div><div class="li" style="margin-top:10px"><select id="kh" style="flex:1">';for(var a=7;a<=18;a++)h+="<option>"+(a<10?"0":"")+a+"</option>";h+='</select><select id="km" style="flex:1"><option>00</option><option>15</option><option>30</option><option>45</option></select><button type="button" data-ka="1">Add time</button></div></div></div>';$("ovl").innerHTML=h}
-function closeLists(){$("ovl").innerHTML="";LST=false;changed();render()}
+h+='<span class="lb">KICK-OFF TIMES</span><div class="ks">';L.kos.forEach(function(k,j){h+='<button type="button" data-kx="'+j+'">'+k+" &times;</button>"});h+='</div><div class="li" style="margin-top:10px"><select id="kh" style="flex:1">';for(var a=7;a<=18;a++)h+="<option>"+(a<10?"0":"")+a+"</option>";h+='</select><select id="km" style="flex:1"><option>00</option><option>15</option><option>30</option><option>45</option></select><button type="button" data-ka="1">Add time</button></div></div></div>';$("ovl").innerHTML=h;var n0=document.querySelector("#ovl .pn");if(n0&&sv){n0.scrollTop=sv}LSC=sv}
+function closeLists(){$("ovl").innerHTML="";LST=false;LSC=0;changed();render()}
 function find(q,i){var box=document.querySelector('[data-sr="'+i+'"]');if(q.length<2){box.hidden=true;return}box.hidden=false;box.innerHTML='<button type="button" disabled>Searching...</button>';
 fetch("/api/builder/search?name="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){if(OPQ[i]!==q)return;var g=groupTeams(d.teams||[]),h="";g.forEach(function(t,k){h+='<button type="button" data-pk="'+i+'|'+k+'">'+cr(t.id,t.n)+"<span>"+E(t.n)+"</span></button>"});OPR[i]=g;h+='<button type="button" data-pn="'+i+'|'+E(q)+'"><span>Use &ldquo;'+E(q)+'&rdquo; without a crest</span></button>';box.innerHTML=h;wire(box)}).catch(function(){box.innerHTML='<button type="button" disabled>Search failed. Try again.</button>'})}
 var STRIP=/^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xv|xvs|[0-9]+xv|[0-9]+(st|nd|rd|th)?|[0-9]+s|u[0-9]+[a-z]*|under|colts|vets|veterans|girls|ladies|women|womens|mini|minis|youth|junior|juniors|seniors|development|dev|a|b|c|d|rfc|rfu|rufc)$/i;
@@ -13475,8 +13487,10 @@ if(p=t.getAttribute("data-la")){var inp=$("na-"+p),v=inp.value.trim();if(!v)retu
 if(p=t.getAttribute("data-lr")){if(LDC!==p){LDC=p;lists();return}var s3=p.split("|");L[s3[0]].splice(+s3[1],1);LDC="";lists();return}
 if(p=t.getAttribute("data-kx")){L.kos.splice(+p,1);lists();return}
 if(t.getAttribute("data-ka")){var k=$("kh").value+":"+$("km").value;if(L.kos.indexOf(k)<0){L.kos.push(k);L.kos.sort()}lists()}});
+$("ovl").addEventListener("scroll",function(e){var q=e.target;if(!q.classList||!q.classList.contains("pn"))return;if(q.scrollTop<5&&LSC>60&&Date.now()-LSO<1500){q.scrollTop=LSC;return}LSC=q.scrollTop},true);
+$("ovl").addEventListener("focusout",function(){LSO=Date.now()});
 $("ovl").addEventListener("input",function(e){var t=e.target,p=t.getAttribute("data-ln");if(p){var s=p.split("|");S.lists[s[0]][+s[1]].n=t.value.slice(0,40)}});
-fetch("/api/pitch/admin").then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;S=j.doc;PUB=j.pub;TODAY=j.today;DAYS=j.days||[];MAPV=S.mapv;if(!S.date){S.date=nextSun(TODAY)}ERR=j.errors||[];render()}).catch(function(){$("app").innerHTML='<h1>Pitch and changing room allocation</h1><p class="sub">Could not load. Reload the page, or sign in again.</p>'});
+fetch("/api/pitch/admin").then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;S=j.doc;PUB=j.pub;TODAY=j.today;DAYS=j.days||[];MAPV=S.mapv;if(!S.date){S.date=nextSun(TODAY)}ERR=j.errors||[];if(S.date<TODAY){var up=DAYS.map(function(d){return d.date}).filter(function(d){return d>=TODAY}).sort()[0];if(up){loadDay(up);return}S.date=nextSun(TODAY);S.rows=[]}render()}).catch(function(){$("app").innerHTML='<h1>Pitch and changing room allocation</h1><p class="sub">Could not load. Reload the page, or sign in again.</p>'});
 })();</script></body></html>`;
 }
 

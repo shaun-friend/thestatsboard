@@ -167,5 +167,6 @@ NODE_PATH=$(npm root -g) node x_sgsettings.cjs "$S/t_worker.mjs" | tail -1 | gre
 NODE_PATH=$(npm root -g) node x_fxcentre.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "TV FIXTURE CENTRING TEST FAILED"; exit 1; }; echo "tv fixture centring ok"
 NODE_PATH=$(npm root -g) node x_sharedpitch.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "SHARED PITCH TEST FAILED"; exit 1; }; echo "shared pitch ok"
 NODE_PATH=$(npm root -g) node x_phoneroom.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "PHONE ROOM ALIGN TEST FAILED"; exit 1; }; echo "phone room alignment ok"
+NODE_PATH=$(npm root -g) node x_listday.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "LIST SCROLL AND DEFAULT DAY TEST FAILED"; exit 1; }; echo "lists and default day ok"
 node t_v310.mjs "$S/t_worker.mjs" | grep -q "0 fail" || { echo "counting tests failed"; exit 1; }
 mkdir -p ../dist && (cd ../site && rm -f "../dist/$Z" && zip -q "../dist/$Z" _worker.js README.txt index.html) && echo "BUILT dist/$Z"
