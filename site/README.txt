@@ -475,7 +475,7 @@ v3.74.0 - Sponsors thank-you TV page
 
 v3.95.4 - Head to head wording when the teams have met once
 - Owner report (04-Dec-2026): on the At a glance card, when the two teams had only met once, the Head to head line read "The Vandals won all of the only meeting".
-- Changed: one meeting now reads "The Vandals won the only meeting", "Salcombe won the only meeting" or "The only meeting was a draw". Two or more meetings read as before ("won all of the last 3 meetings", "won 2, lost 2, drew 1 of the last 5"). The same sentence is used on the Head to head part of the Opposition report, so it is fixed there too.
+- Changed: one meeting now reads "The Vandals won the only meeting", "Salcombe won the only meeting" or "The only meeting was a draw". Two or more meetings read as before ("won all of the last 3 meetings", "won 2, lost 2, drew 1 of the last 5"). The same sentence starts the Head to head part further down the same card (the You v them tab), so it is fixed there too.
 - Not changed: the colour of the dot, the head to head bars, the scores listed and every other page.
 - Tests: new t_v3954 (every wording: one meeting won, lost and drawn, all won or lost, mixed, none).
 - Docs: none - wording fix only
