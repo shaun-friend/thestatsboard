@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.95.4 04-Dec-2026 Head to head: when two teams have met once it reads "X won the only meeting", not "won all of the only meeting".
 //   v3.95.3 04-Dec-2026 Fixtures team page: Edit the lists keeps its place when a line is changed, and the page opens on today's date or the nearest saved day.
 //   v3.95.2 03-Dec-2026 Phone view: the changing room numbers line up when one team name wraps onto more lines than the other.
 //   v3.95.1 03-Dec-2026 Shared pitch: the TV and phone views no longer carry any Shared with note; a shared pitch just shows as the pitch.
@@ -469,7 +470,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.95.3";
+const VERSION = "v3.95.4";
 const BUILD_DATE = "04-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -505,6 +506,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.4 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.4_onemeeting.zip | v3.95.3
 v3.95.3 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.3_listsday.zip | v3.95.2
 v3.95.2 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.2_roomsline.zip | v3.95.1
 v3.95.1 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.1_sharedquiet.zip | v3.95.0
@@ -946,6 +948,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.4 - Head to head wording when the teams have met once
+- Owner report (04-Dec-2026): on the At a glance card, when the two teams had only met once, the Head to head line read "The Vandals won all of the only meeting".
+- Changed: one meeting now reads "The Vandals won the only meeting", "Salcombe won the only meeting" or "The only meeting was a draw". Two or more meetings read as before ("won all of the last 3 meetings", "won 2, lost 2, drew 1 of the last 5"). The same sentence is used on the Head to head part of the Opposition report, so it is fixed there too.
+- Not changed: the colour of the dot, the head to head bars, the scores listed and every other page.
+- Tests: new t_v3954 (every wording: one meeting won, lost and drawn, all won or lost, mixed, none).
+- Docs: none - wording fix only
 
 v3.95.3 - Edit the lists keeps its place; the page opens on a current day
 - Owner report (04-Dec-2026), two things on the fixtures team page.
@@ -4142,6 +4151,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.95.4", "Head to head on the Match Centre: when two teams have met only once it now reads, for example, \"The Vandals won the only meeting\" (or \"The only meeting was a draw\")."],
       ["v3.95.3", "Fixtures team page: the Edit the lists box no longer jumps back to the top after a change, and the page opens on today's date or the nearest day with allocations instead of an old date."],
       ["v3.95.2", "Phone view: the Home and Away changing room numbers now sit level with each other, even when one team name is longer."],
       ["v3.95.1", "Shared pitch: the TV board and phone view show the pitch as normal, with no Shared with note."],
@@ -10329,7 +10339,7 @@ ${themeToggleScript}
         const formDot = !nL ? "a" : wN / nL >= 2 / 3 ? "r" : lN / nL >= 2 / 3 ? "g" : "a";
         const idM2 = d.h2hIds ? String(d.h2hIds.me) : "";
         const hsum = d.h2hSum && Array.isArray(d.h2hAll) && d.h2hAll.length ? d.h2hSum : null;
-        const h2hTxt = hsum ? (hsum.me === hsum.n ? myName + " won all " + (hsum.n === 1 ? "of the only meeting" : "of the last " + hsum.n + " meetings") : hsum.opp === hsum.n ? oppName + " won all " + (hsum.n === 1 ? "of the only meeting" : "of the last " + hsum.n + " meetings") : myName + " won " + hsum.me + ", lost " + hsum.opp + (hsum.draw ? ", drew " + hsum.draw : "") + " of the last " + hsum.n) : "";
+        const h2hTxt = h2hWords(hsum, myName, oppName);
         const commonBetter = d.common.filter(z => z.you > z.opp).length, commonTxt = d.common.length ? myName + " did better than " + oppName + " against " + commonBetter + " of the " + d.common.length + " clubs both have played" : "";
         let winPct = null, winOpp = null;
         if (d.win && d.win.home && d.win.away) { const mineH = String(d.win.home.id) === idM2; winPct = mineH ? d.win.home.pct : d.win.away.pct; winOpp = mineH ? d.win.away.pct : d.win.home.pct; }
@@ -12535,6 +12545,14 @@ else{b.disabled=false;$("er").textContent=(x.j&&x.j.error)||"Sign in again, then
 // v3.82.0: Pitch and Changing Room allocation. A stand-alone TV screen (never in the rotation), a parents' phone view and a mobile-first page for the
 // minis and juniors fixtures team. Everything lives in one settings-store key ("pitch:data": lists, the draft, the published copy) plus the pitch map
 // image ("pitch:map"). The fixtures team signs in with its own FIXTURES_PIN (or the club PIN); parents and the TV need nothing.
+// v3.95.4: one-line head-to-head summary for the At a glance card. A single meeting reads "X won the only meeting" (not "won all of the only meeting").
+function h2hWords(hsum, myName, oppName) {
+  if (!hsum) return "";
+  if (hsum.n === 1) return hsum.me === 1 ? myName + " won the only meeting" : hsum.opp === 1 ? oppName + " won the only meeting" : "The only meeting was a draw";
+  if (hsum.me === hsum.n) return myName + " won all of the last " + hsum.n + " meetings";
+  if (hsum.opp === hsum.n) return oppName + " won all of the last " + hsum.n + " meetings";
+  return myName + " won " + hsum.me + ", lost " + hsum.opp + (hsum.draw ? ", drew " + hsum.draw : "") + " of the last " + hsum.n;
+}
 const PT_PATH = "/pitch-and-changing-room-allocation", PT_KEY = "pitch:data", PT_MAP = "pitch:map", PT_COOKIE = "rfuFix", PT_USE = "pitch:use", PT_HIST = "pitch:hist", PT_MAP_MAX = 2500000, PT_LOGO = "pitch:logo", PT_LOGO_MAX = 300000, PT_SAFE = "pitch:safe", PT_SAFE_MAX = 2500000;
 const PT_CAP = { age: 24, pitch: 24, room: 20, opp: 32, welcome: 120, club: 40 }, PT_ROWS_MAX = 40;
 const PT_DEF_LISTS = () => ({
