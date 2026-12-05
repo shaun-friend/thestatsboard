@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.95.5 05-Dec-2026 Match day TV: the shirt number boxes are now rounded pills outside the outlined name row.
 //   v3.95.4 04-Dec-2026 Head to head: when two teams have met once it reads "X won the only meeting", not "won all of the only meeting".
 //   v3.95.3 04-Dec-2026 Fixtures team page: Edit the lists keeps its place when a line is changed, and the page opens on today's date or the nearest saved day.
 //   v3.95.2 03-Dec-2026 Phone view: the changing room numbers line up when one team name wraps onto more lines than the other.
@@ -470,8 +471,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.95.4";
-const BUILD_DATE = "04-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.95.5";
+const BUILD_DATE = "05-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -506,6 +507,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.5 | 05-Dec-2026 | RFU_Club_Dashboard_v3.95.5_roundpills.zip | v3.95.4
 v3.95.4 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.4_onemeeting.zip | v3.95.3
 v3.95.3 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.3_listsday.zip | v3.95.2
 v3.95.2 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.2_roomsline.zip | v3.95.1
@@ -949,9 +951,16 @@ v3.74.0 - Sponsors thank-you TV page
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
 
+v3.95.5 - Rounded shirt number pills on the Match day TV page
+- Owner request (05-Dec-2026): the green shirt number boxes on the Match day TV page looked square and heavy.
+- Changed: the number boxes (1 to 15 and the replacements) are now fully rounded pills, slightly smaller, and sit on their own to the left: the outlined row for the name and sponsor starts after the pill.
+- Not changed: colours, the number of rows, the sponsor panel, the stats strip, or any other page.
+- Tests: all suites pass; the Match day TV layout test still checks that nothing overflows.
+- Docs: none - a colour and shape change only; no feature or setting changed.
+
 v3.95.4 - Head to head wording when the teams have met once
 - Owner report (04-Dec-2026): on the At a glance card, when the two teams had only met once, the Head to head line read "The Vandals won all of the only meeting".
-- Changed: one meeting now reads "The Vandals won the only meeting", "Salcombe won the only meeting" or "The only meeting was a draw". Two or more meetings read as before ("won all of the last 3 meetings", "won 2, lost 2, drew 1 of the last 5"). The same sentence is used on the Head to head part of the Opposition report, so it is fixed there too.
+- Changed: one meeting now reads "The Vandals won the only meeting", "Salcombe won the only meeting" or "The only meeting was a draw". Two or more meetings read as before ("won all of the last 3 meetings", "won 2, lost 2, drew 1 of the last 5"). The same sentence starts the Head to head part further down the same card (the You v them tab), so it is fixed there too.
 - Not changed: the colour of the dot, the head to head bars, the scores listed and every other page.
 - Tests: new t_v3954 (every wording: one meeting won, lost and drawn, all won or lost, mixed, none).
 - Docs: none - wording fix only
@@ -4151,6 +4160,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.95.5", "Match day TV page: the shirt number boxes are now rounded pills, with the outlined name row starting after them."],
       ["v3.95.4", "Head to head on the Match Centre: when two teams have met only once it now reads, for example, \"The Vandals won the only meeting\" (or \"The only meeting was a draw\")."],
       ["v3.95.3", "Fixtures team page: the Edit the lists box no longer jumps back to the top after a change, and the page opens on today's date or the nearest day with allocations instead of an old date."],
       ["v3.95.2", "Phone view: the Home and Away changing room numbers now sit level with each other, even when one team name is longer."],
@@ -5895,8 +5905,8 @@ body.md{padding-bottom:max(2.8rem,46px)}
 .mdb{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}.mdb.nl{grid-template-columns:1fr}
 .lc{display:flex;flex-direction:column;gap:.5rem;min-height:0;min-width:0}
 .lu{flex:15 1 0;display:grid;grid-template-rows:repeat(15,1fr);gap:.2rem;min-height:0}
-.rw{display:flex;align-items:center;gap:.7rem;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:.45rem;padding:0 .7rem;font-size:1.3rem;overflow:hidden}
-.rw .sh{flex:none;min-width:2.7em;text-align:center;font-size:1.45em;font-weight:900;line-height:1.2;padding:.02em .3em;border-radius:.4em;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.rw .pn1{flex:1 1 auto;min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .pn1 i{font-style:normal;color:var(--mu);font-size:.8em;margin-left:.4rem}.rw .pn1 em{font-style:italic;color:var(--mu)}
+.rw{display:flex;align-items:stretch;gap:.45rem;min-width:0;font-size:1.3rem}.rw .rb{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.7rem;background:var(--card);border:1px solid var(--bd);border-radius:.45rem;padding:0 .7rem;overflow:hidden}
+.rw .sh{flex:none;align-self:center;font-variant-numeric:tabular-nums;min-width:2.4em;text-align:center;font-size:1.25em;font-weight:900;line-height:1.15;padding:.05em .5em;border-radius:999px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.rw .pn1{flex:1 1 auto;min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .pn1 i{font-style:normal;color:var(--mu);font-size:.8em;margin-left:.4rem}.rw .pn1 em{font-style:italic;color:var(--mu)}
 .rw .sp{line-height:1.4;flex:0 1 auto;max-width:48%;margin-left:auto;font-size:1.05rem;font-weight:700;color:var(--ca);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.rw .sp.av{color:var(--av)}
 .fh{font-size:.95rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--tx)}
 .rp{display:flex;flex-direction:column;gap:.25rem;min-height:0}.rp .g{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--r),1fr);grid-auto-flow:column;gap:.2rem .5rem}.rp .rw{font-size:1.1rem}.rp .rw .sp{font-size:.95rem}
@@ -5933,7 +5943,7 @@ function mdTvInner(o) {
   const sCol = mdLegible(meCol, light), avCol = mdAvailColour(meCol, light);
   const show = v => v === null || v === undefined || v === "" ? "-" : String(v);
   const nameCell = p => p.hidden ? `<em>Name not shown</em>` : p.name ? e(p.name) + (p.tag === "Captain" ? "<i>(C)</i>" : p.tag === "Vice captain" ? "<i>(VC)</i>" : "") : `<em>Name redacted</em>`;
-  const rows = sheet.starters.map(p => `<div class="rw">${mdShirt(p.no, meCol)}<span class="pn1">${nameCell(p)}</span>${p.hidden ? "" : p.sponsor ? `<span class="sp">${e(p.sponsor)}</span>` : `<span class="sp av">Available to sponsor</span>`}</div>`).join("");
+  const rows = sheet.starters.map(p => `<div class="rw">${mdShirt(p.no, meCol)}<div class="rb"><span class="pn1">${nameCell(p)}</span>${p.hidden ? "" : p.sponsor ? `<span class="sp">${e(p.sponsor)}</span>` : `<span class="sp av">Available to sponsor</span>`}</div></div>`).join("");
   const pos = v => v ? ord(Number(v)) : "-";
   const dots = f => (f || []).map((x, i) => `<span class="fx"><span class="dot ${e(x)}${i === 0 ? " new" : ""}">${e(x)}</span></span>`).join("");
   const idMe = String(me.id), idOpp = String(opp.id), ha = Array.isArray(h2hAll) ? h2hAll : [];
@@ -5941,7 +5951,7 @@ function mdTvInner(o) {
     const lm = ha[0], lmTxt = lm ? (lm.wo ? (String(lm.winId) === idMe ? e(me.name) : e(opp.name)) + " won (walkover)" : (() => { const mine = String(lm.homeId) === idMe ? lm.homeScore : lm.awayScore, theirs = String(lm.homeId) === idMe ? lm.awayScore : lm.homeScore; return (mine > theirs ? e(me.name) + " won " : mine < theirs ? e(opp.name) + " won " : "Drawn ") + e(Math.max(mine, theirs)) + "&ndash;" + e(Math.min(mine, theirs)); })()) : "";
   const kick = /^\d{1,2}:\d{2}$/.test(String(n.time || "")) ? String(n.time) : "";
   const home = !!n.mineHome, tag = (h, cls) => `<span class="tag" style="background:var(--${cls === "a" ? "ca" : "cb"});color:var(--${cls === "a" ? "ka" : "kb"})">${h ? "Home" : "Away"}</span>`;
-  const subRows = sheet.subs.map(p => `<div class="rw">${mdShirt(p.no, meCol)}<span class="pn1">${nameCell(p)}</span>${p.hidden ? "" : p.sponsor ? `<span class="sp">${e(p.sponsor)}</span>` : `<span class="sp av">Available to sponsor</span>`}</div>`).join("");
+  const subRows = sheet.subs.map(p => `<div class="rw">${mdShirt(p.no, meCol)}<div class="rb"><span class="pn1">${nameCell(p)}</span>${p.hidden ? "" : p.sponsor ? `<span class="sp">${e(p.sponsor)}</span>` : `<span class="sp av">Available to sponsor</span>`}</div></div>`).join("");
   const nSub = sheet.subs.length, rp = nSub ? `<div class="rp" style="flex:${(Math.ceil(nSub / 2) * 1.15 + .45).toFixed(2)} 1 0;--ca:${sCol};--av:${avCol}"><div class="fh">Replacements</div><div class="g" style="--r:${Math.ceil(nSub / 2)}">${subRows}</div></div>` : "";
   const panel = mdPanelHtml(sheet.starters.concat(sheet.subs), e);
   const cell = (lab, v) => `<div><b>${e(show(v))}</b><span>${lab}</span></div>`;

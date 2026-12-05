@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.5 | 05-Dec-2026 | RFU_Club_Dashboard_v3.95.5_roundpills.zip | v3.95.4
 v3.95.4 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.4_onemeeting.zip | v3.95.3
 v3.95.3 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.3_listsday.zip | v3.95.2
 v3.95.2 | 03-Dec-2026 | RFU_Club_Dashboard_v3.95.2_roomsline.zip | v3.95.1
@@ -472,6 +473,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.5 - Rounded shirt number pills on the Match day TV page
+- Owner request (05-Dec-2026): the green shirt number boxes on the Match day TV page looked square and heavy.
+- Changed: the number boxes (1 to 15 and the replacements) are now fully rounded pills, slightly smaller, and sit on their own to the left: the outlined row for the name and sponsor starts after the pill.
+- Not changed: colours, the number of rows, the sponsor panel, the stats strip, or any other page.
+- Tests: all suites pass; the Match day TV layout test still checks that nothing overflows.
+- Docs: none - a colour and shape change only; no feature or setting changed.
 
 v3.95.4 - Head to head wording when the teams have met once
 - Owner report (04-Dec-2026): on the At a glance card, when the two teams had only met once, the Head to head line read "The Vandals won all of the only meeting".
