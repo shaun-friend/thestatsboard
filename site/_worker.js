@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.95.6 06-Dec-2026 Pitch allocation overview: Last saved now shows the day as well as the time.
 //   v3.95.5 05-Dec-2026 Match day TV: the shirt number boxes are now rounded pills outside the outlined name row.
 //   v3.95.4 04-Dec-2026 Head to head: when two teams have met once it reads "X won the only meeting", not "won all of the only meeting".
 //   v3.95.3 04-Dec-2026 Fixtures team page: Edit the lists keeps its place when a line is changed, and the page opens on today's date or the nearest saved day.
@@ -471,8 +472,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.95.5";
-const BUILD_DATE = "05-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.95.6";
+const BUILD_DATE = "06-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -507,6 +508,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.95.6 | 06-Dec-2026 | RFU_Club_Dashboard_v3.95.6_savedday.zip | v3.95.5
 v3.95.5 | 05-Dec-2026 | RFU_Club_Dashboard_v3.95.5_roundpills.zip | v3.95.4
 v3.95.4 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.4_onemeeting.zip | v3.95.3
 v3.95.3 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.3_listsday.zip | v3.95.2
@@ -950,6 +952,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.95.6 - Pitch allocation Last saved shows the day
+- Owner report (06-Dec-2026): the Today card on the Pitch allocation overview said only "Last saved 20:56", with no day, so a save from the day before looked like one from today.
+- Changed: it now reads "Last saved today at 20:56" or, for an earlier day, "Last saved Sat 5 Dec at 20:56" (UK time).
+- Not changed: anything else on the overview or the allocation pages.
+- Tests: new t_v3956 (today, an earlier day, no time saved).
+- Docs: none - wording only.
 
 v3.95.5 - Rounded shirt number pills on the Match day TV page
 - Owner request (05-Dec-2026): the green shirt number boxes on the Match day TV page looked square and heavy.
@@ -4160,6 +4169,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.95.6", "Pitch and changing room allocation overview: Last saved now shows the day as well as the time."],
       ["v3.95.5", "Match day TV page: the shirt number boxes are now rounded pills, with the outlined name row starting after them."],
       ["v3.95.4", "Head to head on the Match Centre: when two teams have met only once it now reads, for example, \"The Vandals won the only meeting\" (or \"The only meeting was a draw\")."],
       ["v3.95.3", "Fixtures team page: the Edit the lists box no longer jumps back to the top after a change, and the page opens on today's date or the nearest day with allocations instead of an old date."],
@@ -5534,7 +5544,7 @@ function dl(d){return new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{weekd
 function row(ok,t,d,l,h){return '<div class="rd"><span class="ri '+(ok?"ok":"wn")+'" aria-hidden="true">'+(ok?"&#10003;":"!")+'</span><div class="rb"><div><b>'+t+'</b><span class="rs '+(ok?"ok":"wn")+'">'+(ok?"Done":"Not set")+'</span></div><small>'+d+'</small></div>'+(l?'<a href="'+h+'">'+l+' &rsaquo;</a>':"")+'</div>'}
 function tile(id,lab,big,sub,warn,lnk){var e=$(id);e.className="pt"+(warn?" w":"");e.innerHTML="<small>"+H(lab)+"</small><b>"+big+"</b>"+(lnk?'<a href="'+CP.m+'">Open the fixtures page &rsaquo;</a>':"<span>"+H(sub)+"</span>")}
 fetch("/api/pitch/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
-var t=j.today,n=j.next,tm="";if(t.at){var d=new Date(t.at);if(!isNaN(d.getTime()))tm="Last saved "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
+var t=j.today,n=j.next,tm="";if(t.at){var d=new Date(t.at);if(!isNaN(d.getTime())){var hm=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}),sd=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London"}).format(d);tm="Last saved "+(sd===t.date?"today":d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Europe/London"}))+" at "+hm}}
 tile("pt1","Today, "+dl(t.date),t.n?"<b>"+t.n+" game"+(t.n===1?"":"s")+"</b> published":"<b>Nothing published today</b>",tm,!1,!1);
 tile("pt2","Next up, "+dl(n.date),n.n?"<b>"+n.n+" game"+(n.n===1?"":"s")+"</b> set up":"<b>Nothing set up yet</b>","",!n.n,!n.n);
 $("pt1").querySelector("b").outerHTML=$("pt1").querySelector("b").innerHTML;$("pt2").querySelector("b").outerHTML=$("pt2").querySelector("b").innerHTML;

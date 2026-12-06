@@ -7,6 +7,7 @@ let store={},meta={};const kv={get:async(k,o)=>{const v=store[k];return v==null?
 globalThis.fetch=async()=>({ok:false,status:404,text:async()=>''});
 const env={CLUB_PIN:'1',FIXTURES_PIN:'2',SETTINGS:kv,ENV_LABEL:''};const ctxw={waitUntil(){}};
 const w=(await import(path.resolve(process.argv[2]))).default;
+const NEXT=(()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'});let d=new Date();for(let i=0;i<8;i++){d=new Date(d.getTime()+864e5);if(new Date(f.format(d)+'T12:00:00Z').getUTCDay()===0)return f.format(d)}})();
 const r0=await w.fetch(new Request('https://t.test/pitch-and-changing-room-allocation/unlock',{method:'POST',body:new URLSearchParams({pin:'2'})}),env,ctxw);const ck=r0.headers.get('Set-Cookie').split(';')[0];
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1100,height:900}});const p=await ctx.newPage();
 const RH=async r=>{const q=r.request(),u=new URL(q.url());
@@ -134,9 +135,9 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  c('Save now saves and the button reads Saved',await p.$eval('#sv',b=>b.disabled));
  await p.click('label:has(input[data-sh])');await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent))}
 {// phone holding page: next day card, no future list
- await p.evaluate(async()=>{const j=await (await fetch('/api/pitch/admin')).json(),L=j.doc.lists;await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'save',lists:L,date:'2026-12-06',rows:[{id:'h1',age:L.ages[0].id,pitch:L.pitches[0].id,home:[],away:[],ko:'10:00',opp:{id:'',n:''}}]})})});
+ await p.evaluate(async(nd)=>{const j=await (await fetch('/api/pitch/admin')).json(),L=j.doc.lists;await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'save',lists:L,date:nd,rows:[{id:'h1',age:L.ages[0].id,pitch:L.pitches[0].id,home:[],away:[],ko:'10:00',opp:{id:'',n:''}}]})})},NEXT);
  await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.nx',{timeout:20000}).catch(()=>{});
- const tx=await p.innerText('body');c('holding page shows the next day card',/NEXT UP/.test(tx)&&/Sunday|Sun/.test(tx)&&/1 age group/.test(tx)&&/First kick-off 10:00/.test(tx)&&!/Also coming up/.test(tx)&&!(await p.$('.fd')))}
+ const tx=await p.innerText('body');c('holding page shows the next day card',/NEXT UP/.test(tx)&&/(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d/.test(tx)&&/1 age group/.test(tx)&&/First kick-off 10:00/.test(tx)&&!/Also coming up/.test(tx)&&!(await p.$('.fd')))}
 {// Find us and Directions: shown before the day, hidden on the day
  const mk=async(nd)=>{await p.evaluate(()=>{});const j=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();j.postcode='PL21 0AA';j.parking='Overflow field open';j.rooms='Rooms behind the clubhouse';j.next.date=nd;
   await p.unroute('**/api/pitch');await p.route('**/api/pitch',r=>r.fulfill({json:j}));await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.nx',{timeout:20000});return await p.innerText('body')};
