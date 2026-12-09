@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.96.0 | 09-Dec-2026 | RFU_Club_Dashboard_v3.96.0_wherefrom.zip | v3.95.6
 v3.95.6 | 06-Dec-2026 | RFU_Club_Dashboard_v3.95.6_savedday.zip | v3.95.5
 v3.95.5 | 05-Dec-2026 | RFU_Club_Dashboard_v3.95.5_roundpills.zip | v3.95.4
 v3.95.4 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.4_onemeeting.zip | v3.95.3
@@ -474,6 +475,16 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.96.0 - Usage page: where visits come from, which network, busiest hours
+- Owner request (09-Dec-2026): more insight into where the Welcome page and other pages are opened from.
+- New on the Usage page: "Where from" (town or city, different people), "Which network" (the internet provider or mobile network; a cloud or hosting company here is usually a robot or link preview) and "Busiest hours" (UK time, 00 to 23).
+- Recorded from now on: town or city (blob16) and network name (blob17) on page rows only, each cut to 40 characters. Earlier visits have no town or network; the hours chart works on all data.
+- Still true: no IP addresses, no cookies, no names. The one-way visitor code still changes every day, so nobody can be followed from one day to the next. TV screens, wrong-PIN and other rows are unchanged.
+- Docs: Usage data columns, Privacy and security
+- Note: if the club has its own separate privacy notice, add town or city and network to it as well.
+- Not built (owner decision): "how they arrived" source tags on links.
+- Tests: new t_v3960 (what is written, a refused query losing only its own card, the page showing the cards).
 
 v3.95.6 - Pitch allocation Last saved shows the day
 - Owner report (06-Dec-2026): the Today card on the Pitch allocation overview said only "Last saved 20:56", with no day, so a save from the day before looked like one from today.

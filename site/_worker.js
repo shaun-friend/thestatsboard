@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.96.0 09-Dec-2026 Usage page: new Where from (town or city), Which network and Busiest hours cards. Town and network are recorded from now on; no IP address is stored.
 //   v3.95.6 06-Dec-2026 Pitch allocation overview: Last saved now shows the day as well as the time.
 //   v3.95.5 05-Dec-2026 Match day TV: the shirt number boxes are now rounded pills outside the outlined name row.
 //   v3.95.4 04-Dec-2026 Head to head: when two teams have met once it reads "X won the only meeting", not "won all of the only meeting".
@@ -472,8 +473,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.95.6";
-const BUILD_DATE = "06-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.96.0";
+const BUILD_DATE = "09-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -508,6 +509,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.96.0 | 09-Dec-2026 | RFU_Club_Dashboard_v3.96.0_wherefrom.zip | v3.95.6
 v3.95.6 | 06-Dec-2026 | RFU_Club_Dashboard_v3.95.6_savedday.zip | v3.95.5
 v3.95.5 | 05-Dec-2026 | RFU_Club_Dashboard_v3.95.5_roundpills.zip | v3.95.4
 v3.95.4 | 04-Dec-2026 | RFU_Club_Dashboard_v3.95.4_onemeeting.zip | v3.95.3
@@ -952,6 +954,16 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.96.0 - Usage page: where visits come from, which network, busiest hours
+- Owner request (09-Dec-2026): more insight into where the Welcome page and other pages are opened from.
+- New on the Usage page: "Where from" (town or city, different people), "Which network" (the internet provider or mobile network; a cloud or hosting company here is usually a robot or link preview) and "Busiest hours" (UK time, 00 to 23).
+- Recorded from now on: town or city (blob16) and network name (blob17) on page rows only, each cut to 40 characters. Earlier visits have no town or network; the hours chart works on all data.
+- Still true: no IP addresses, no cookies, no names. The one-way visitor code still changes every day, so nobody can be followed from one day to the next. TV screens, wrong-PIN and other rows are unchanged.
+- Docs: Usage data columns, Privacy and security
+- Note: if the club has its own separate privacy notice, add town or city and network to it as well.
+- Not built (owner decision): "how they arrived" source tags on links.
+- Tests: new t_v3960 (what is written, a refused query losing only its own card, the page showing the cards).
 
 v3.95.6 - Pitch allocation Last saved shows the day
 - Owner report (06-Dec-2026): the Today card on the Pitch allocation overview said only "Last saved 20:56", with no day, so a save from the day before looked like one from today.
@@ -4065,6 +4077,7 @@ const DOC_SECTIONS = [
       ["blob12", "One-way visitor code. It changes every day, so it counts a person once a day and cannot follow anyone from one day to the next."],
       ["blob13", "HTTP status returned."],
       ["blob14", "Page cache: hit or miss."],
+      ["blob16 / blob17", "Town or city and network (internet provider or mobile network), as Cloudflare places the connection. Added in v3.96.0."],
       ["double1 / double2", "double1 is always 1 (a count). double2 is the time taken in milliseconds."]
     ] },
     { h: "Wrong-PIN rows (kind pinfail)" },
@@ -4169,6 +4182,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.96.0", "Usage page: new Where from (town or city), Which network and Busiest hours cards."],
       ["v3.95.6", "Pitch and changing room allocation overview: Last saved now shows the day as well as the time."],
       ["v3.95.5", "Match day TV page: the shirt number boxes are now rounded pills, with the outlined name row starting after them."],
       ["v3.95.4", "Head to head on the Match Centre: when two teams have met only once it now reads, for example, \"The Vandals won the only meeting\" (or \"The only meeting was a draw\")."],
@@ -4525,7 +4539,7 @@ const DOC_SECTIONS = [
       "The Documentation and Admin pages are marked so search engines skip them, and are never cached. Team, Fixtures, Match Stats, Match Centre and Opposition pages are marked the same way (v3.14); only the welcome page is left for search engines to find.",
       "A cookie is set only after a PIN is entered. The browser also remembers your theme and chosen team on your own device; this stays in the browser and is not sent to us.",
       "Saving on the Admin page needs the club PIN cookie and must come from this site. Notice text is shown as plain text, so it cannot add code to a page.",
-      "Visit counting (v3.10) is anonymous. For each page view the site stores the page type, the team and league being viewed, phone, tablet or computer, the country and county, and a one-way code that lets it count a person once a day. The code is made from the connection and browser details plus a secret and the date, so it cannot be turned back into who someone is or linked from one day to the next. How long a page took to build, and how long each fetch from RFU or the weather service took, is recorded as a number and nothing else. The same is done for the Usage, Admin, Documentation and Links pages (how often they were opened, once signed in) and for a wrong PIN typed on a PIN page (no PIN text is kept, only that it was wrong, a one-way code for the source, and the country and county). No cookies, no IP addresses and no typed search text are stored. Known robots are left out (except for wrong PINs, where a guessing robot is exactly what the count is for) and the data is kept for about 3 months. It can be switched off on the Admin page.",
+      "Visit counting (v3.10) is anonymous. For each page view the site stores the page type, the team and league being viewed, phone, tablet or computer, the country, county and town or city, the internet provider or mobile network (for example BT or Vodafone, never a name or an address), and a one-way code that lets it count a person once a day. The code is made from the connection and browser details plus a secret and the date, so it cannot be turned back into who someone is or linked from one day to the next. How long a page took to build, and how long each fetch from RFU or the weather service took, is recorded as a number and nothing else. The same is done for the Usage, Admin, Documentation and Links pages (how often they were opened, once signed in) and for a wrong PIN typed on a PIN page (no PIN text is kept, only that it was wrong, a one-way code for the source, and the country and county). No cookies, no IP addresses and no typed search text are stored. Known robots are left out (except for wrong PINs, where a guessing robot is exactly what the count is for) and the data is kept for about 3 months. It can be switched off on the Admin page.",
       "To look up forecasts the site contacts Open-Meteo (and postcodes.io when a ground has no map position), sending only a map position, venue name or postcode and a date, never anything about a visitor."
     ] }
   ] }
@@ -7591,7 +7605,7 @@ async function usageRecord(request, url, ms, status, hit) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([request.headers.get("CF-Connecting-IP") || "", c.ua, day, salt].join("|")));
   const who = Array.from(new Uint8Array(h)).slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
   const cf = request.cf || {};
-  ds.writeDataPoint({ indexes: [usageScope()], blobs: [usageScope(), c.kind, c.view, c.team, c.teamName, c.comp, c.div, c.device, String(cf.country || ""), String(cf.region || "").slice(0, 40), c.known, who, String(status || ""), hit ? "hit" : "miss", c.screen || ""], doubles: [1, Math.max(1, Math.round(ms || 0))] });
+  ds.writeDataPoint({ indexes: [usageScope()], blobs: [usageScope(), c.kind, c.view, c.team, c.teamName, c.comp, c.div, c.device, String(cf.country || ""), String(cf.region || "").slice(0, 40), c.known, who, String(status || ""), hit ? "hit" : "miss", c.screen || "", String(cf.city || "").slice(0, 40), String(cf.asOrganization || "").slice(0, 40)], doubles: [1, Math.max(1, Math.round(ms || 0))] });
 }
 // v3.37.12: a page that Cloudflare stops part-way (Error 1102, too much CPU) never reaches usageRecord, so it is invisible. Just before a page is
 // built we write one small "start" point (no hashing, no outside request, not counted against the 50 limit); on the Usage page "started" minus
@@ -7683,7 +7697,13 @@ async function usageApi(url) {
       usageQuery(`SELECT blob3 AS view, SUM(IF(blob2 = 'start', _sample_interval, 0)) AS started, SUM(IF(blob2 = 'done', _sample_interval, 0)) AS done ${W} AND blob2 IN ('start','done') AND blob15 != '' GROUP BY view ORDER BY started DESC LIMIT 20`).catch(() => null),
       usageQuery(`SELECT blob15 AS screen, blob3 AS view, COUNT(DISTINCT blob12) AS devices, SUM(_sample_interval) AS loads, MAX(timestamp) AS last ${W} AND blob2 = 'tv' AND blob15 != '' GROUP BY screen, view ORDER BY loads DESC LIMIT 40`).catch(() => null)
     ]);
-    return J({ ok: true, days, limitBasis: dayStart ? "utcday" : "rolling", screensOn: st.features.screens !== false, countOn: st.features.count !== false, tvDay, tvPages, clubPg, pinDay, pinWhere, secDay, secWhere, screens: scr, cut: cutRows, speed: { pages: spPages, up: spUp, day: spDay }, perDay, tot, pages, teams, devs, others: await nameTeamRows(mergeTeamRows(others), W), srch, today: today[0] ? Number(today[0].n) || 0 : 0, teamsKnown: TEAMS.map(t => ({ id: String(t.team), name: t.name })) });
+    // v3.96.0: where visits come from (town or city, network) and the busiest hours. Each is optional: a refusal only hides its own part.
+    const [towns, nets, hours] = await Promise.all([
+      usageQuery(`SELECT blob16 AS town, blob10 AS region, COUNT(DISTINCT blob12) AS who ${W} AND blob2 = 'page' AND blob16 != '' GROUP BY town, region ORDER BY who DESC LIMIT 10`).catch(() => null),
+      usageQuery(`SELECT blob17 AS net, COUNT(DISTINCT blob12) AS who ${W} AND blob2 = 'page' AND blob17 != '' GROUP BY net ORDER BY who DESC LIMIT 10`).catch(() => null),
+      usageQuery(`SELECT toHour(timestamp, 'Europe/London') AS h, COUNT(DISTINCT blob12) AS who ${W} AND blob2 = 'page' GROUP BY h ORDER BY h`).catch(() => null)
+    ]);
+    return J({ ok: true, towns, nets, hours, days, limitBasis: dayStart ? "utcday" : "rolling", screensOn: st.features.screens !== false, countOn: st.features.count !== false, tvDay, tvPages, clubPg, pinDay, pinWhere, secDay, secWhere, screens: scr, cut: cutRows, speed: { pages: spPages, up: spUp, day: spDay }, perDay, tot, pages, teams, devs, others: await nameTeamRows(mergeTeamRows(others), W), srch, today: today[0] ? Number(today[0].n) || 0 : 0, teamsKnown: TEAMS.map(t => ({ id: String(t.team), name: t.name })) });
   } catch (e) { return J({ ok: false, error: "Could not read the usage data: " + String(e && e.message || e).slice(0, 120) }, 502); }
 }
 // v3.40.0: Cloudflare's own figures for the free-plan limits (Usage page card "Cloudflare limits").
@@ -7800,6 +7820,12 @@ function num(x){return Number(x||0).toLocaleString("en-GB")}
 function rows(a,fn){return a.length?"<table>"+a.map(fn).join("")+"</table>":'<p class="msg mu">Nothing yet.</p>'}
 var VN={team:"Team dashboard",home:"Welcome page",fixtures:"Fixtures",match:"Match Stats",opposition:"Opposition Report",stack:"Match Centre",builder:"Link builder",docs:"Documentation"};
 var SN={stack:"Match Centre",fixtures:"Fixtures board",match:"Match Stats",opposition:"Opposition Report",team:"Team dashboard (TV layout)",home:"Welcome page",leaders:"League Leaders",table:"League table"};
+function whereCard(d){
+ var T=d.towns,N=d.nets,H=d.hours;if(!T&&!N&&!H)return"";
+ var hv={},mx=1,i,v,bars="";(H||[]).forEach(function(r){hv[Number(r.h)]=Number(r.who);mx=Math.max(mx,Number(r.who))});
+ for(i=0;i<24;i++){v=hv[i]||0;bars+='<div class="col"><div class="bv">'+(v?num(v):"")+'</div><div class="bar" style="height:'+Math.max(3,v/mx*120)+'px"></div><div class="bl">'+(i%3===0?(i<10?"0":"")+i:"")+"</div></div>"}
+ return'<div class="tw"><div class="cd"><h2>Where from</h2><p class="n">Town or city, as best the network can tell (a phone on mobile data is often placed in a nearby city). Different people, not page views. Recorded since v3.96.0.</p>'+rows(T||[],function(r){return"<tr><td>"+esc(r.town)+(r.region?' <span class="mu">&middot; '+esc(r.region)+"</span>":"")+'</td><td class="nu">'+num(r.who)+"</td></tr>"})+'</div><div class="cd"><h2>Which network</h2><p class="n">The internet provider or mobile network. A cloud or hosting company here is usually a robot or a link preview, not a person.</p>'+rows(N||[],function(r){return"<tr><td>"+esc(r.net)+'</td><td class="nu">'+num(r.who)+"</td></tr>"})+"</div></div>"+
+ '<div class="cd"><h2>Busiest hours</h2><p class="n">UK time. Different people active in each hour of the day, over the days chosen above.</p><div class="ch" style="height:170px">'+bars+"</div></div>"}
 function screensCard(d){
  if(!d.screensOn&&!(d.tvPages||[]).length)return"";
  var m={};(d.tvPages||[]).forEach(function(r){var key=r.view+"|"+(r.known==="1"?r.team:r.name||r.team);var o2=m[key]||(m[key]={view:r.view,known:r.known==="1",team:r.team,name:r.name,loads:0,screens:0});o2.loads+=Number(r.loads);o2.screens=Math.max(o2.screens,Number(r.screens))});
@@ -7867,7 +7893,7 @@ function show(d){
  '<div class="kp"><div class="k"><span>Visits by people</span><b>'+num(tot)+'</b><em>person-days (a person counts once a day)</em></div><div class="k"><span>Page views</span><b>'+num(pv)+'</b><em>screens not included</em></div><div class="k"><span>Clubhouse screens</span><b>'+num(tvs)+'</b><em>most on one day</em></div><div class="k"><span>Calendar subscribers</span><b>'+num(cals)+'</b><em>subscriber-days</em></div></div>'+
  '<div class="cd"><h2>'+(d.days===1?"People per hour":"People per day")+'</h2><p class="n">'+(d.days===1?"Today so far, by hour (UTC). Someone active in two hours is counted in both, so the bars add up to more than the number of people today.":"Weekends are shown in gold.")+'</p><div class="ch">'+bars+'</div></div>'+
  '<div class="cd"><h2>Clubhouse screen loads per '+(d.days===1?"hour":"day")+'</h2><p class="n">'+(d.screensOn?"Each time a TV screen loads or reloads the page. The small number under each bar is the number of different screens that day.":"Screen counting is switched off on the Admin page, so nothing new is recorded here.")+'</p>'+(d.tvDay.length?'<div class="ch" style="height:170px">'+d.tvDay.map(function(r){var m2=Math.max.apply(null,d.tvDay.map(function(x){return Number(x.loads)})),hr=d.days===1&&String(r.d).length>10,dt=new Date(hr?String(r.d).replace(" ","T")+"Z":r.d+"T12:00:00Z"),lab=hr?String(r.d).slice(11,16):dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});return'<div class="col"><div class="bv">'+num(r.loads)+'</div><div class="bar" style="background:#4a8fd6;height:'+Math.max(3,Number(r.loads)/m2*120)+'px"></div><div class="bl">'+esc(lab)+'</div><div class="bv">'+num(r.screens)+(Number(r.screens)===1?" screen":" screens")+"</div></div>"}).join("")+"</div>":'<p class="msg mu">Nothing yet.</p>')+"</div>"+
- screensCard(d)+'<div class="tw"><div class="cd"><h2>What people look at</h2><p class="n">Share of page views</p>'+rows(d.pages,function(r){return"<tr><td>"+esc(VN[r.view]||r.view)+'</td><td class="nu">'+num(r.n)+'</td><td class="nu mu">'+Math.round(Number(r.n)/pt*100)+"%</td></tr>"})+"</div>"+
+ whereCard(d)+screensCard(d)+'<div class="tw"><div class="cd"><h2>What people look at</h2><p class="n">Share of page views</p>'+rows(d.pages,function(r){return"<tr><td>"+esc(VN[r.view]||r.view)+'</td><td class="nu">'+num(r.n)+'</td><td class="nu mu">'+Math.round(Number(r.n)/pt*100)+"%</td></tr>"})+"</div>"+
  '<div class="cd"><h2>Our teams</h2><p class="n">Views of teams on the club list</p>'+rows(ours,function(r){return"<tr><td>"+esc(r.n)+'</td><td class="nu">'+num(r.v)+"</td></tr>"})+"</div></div>"+
  '<div class="cd hl"><h2>Teams people look up</h2><p class="n">Every team opened on a phone, tablet or computer, or picked in the link builder, whether or not it is in our list (ours are marked). TV screens are not counted here. Only the team, league ids and county are kept. Searches: '+num((d.srch.filter(function(r){return r.kind==="search"})[0]||{}).n)+", teams picked from a search: "+num((d.srch.filter(function(r){return r.kind==="pick"})[0]||{}).n)+". Typed search text is never stored.</p>"+
  rows(d.others,function(r){return"<tr><td>"+esc(r.name||("Team "+r.team))+(String(r.own)==="1"?' <span class="mu">&middot; ours</span>':"")+' <span class="mu">&middot; no. '+esc(r.team)+'</span>'+'</td><td class="mu">'+esc(r.comp?"comp "+r.comp+(r.div?" / "+r.div:""):"")+'</td><td class="mu">'+esc(r.region||r.country||"")+'</td><td class="nu">'+num(r.n)+"</td></tr>"})+"</div>"+
