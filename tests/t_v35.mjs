@@ -106,7 +106,7 @@ ok('tv notice off',!(await has(tvp('11039'))));
 await save(good({tv:{on:true,text:'Bar closed Saturday',style:'info',applies:'club',teams:[],until:''}}));
 ok('phone Fixtures page never gets the TV notice',!/id="sbnt"/.test(await (await w.fetch(req('/?'+own+'&view=fixtures'),env,ctx)).text()));
 ok('Match Centre (view=stack) gets it',await has('/?view=stack&layout=tv')||await has('/?view=stack'));
-const std=await (await w.fetch(req('/?'+own+'&layout=tv'),env,ctx)).text();
+const std=await (await w.fetch(req('/?'+own+'&layout=tv&theme=light'),env,ctx)).text(); // theme=light: the seasonal snow overlay (from 10 Dec) also sits right after <body>
 ok('standard TV page gets exactly one strip after <body>',(std.match(/id="sbnt"/g)||[]).length===1&&/<body[^>]*>(<style>[^<]*<\/style>)?<div class="sbn/.test(std.replace(/\n/g,'')));
 ok('phone team page does not',!/id="sbnt"/.test(await (await w.fetch(req('/?'+own),env,ctx)).text()));
 // rows shrink to make room

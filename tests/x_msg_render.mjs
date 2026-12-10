@@ -39,5 +39,5 @@ globalThis.fetch=async u=>{const s=String(u);globalThis.__urls.push(s);const x=n
 // enough games that the rows are not at their size cap, so the room made for strips shows in --rh
 for(let k=0;k<14;k++){const g=mk(200+k,'fixture',20+k*7,k%2===0,[9300+k,'Filler '+k+' U18'],null,null);leagueFx.push(g);teamFx.push(g)}
 
-const r=await w.fetch(new Request('https://thestatsboard.co.uk/?season=2026-2027&competition=1699&division=75791&team=55001&teamName=Ivybridge+U18&friendlyName=Ivybridge+U18&view=fixtures'),{CLUB_PIN:'1234',SETTINGS:{get:async()=>null,put:async()=>{},delete:async()=>{}}},{waitUntil(){}});
+const r=await w.fetch(new Request('https://thestatsboard.co.uk/?season=2026-2027&competition=1699&division=75791&team=55001&teamName=Ivybridge+U18&friendlyName=Ivybridge+U18&view=fixtures&theme=light'),{CLUB_PIN:'1234',SETTINGS:{get:async()=>null,put:async()=>{},delete:async()=>{}}},{waitUntil(){}});
 fs.writeFileSync('w/msg_page.html',await r.text());console.log(r.status);

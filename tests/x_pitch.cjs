@@ -135,7 +135,7 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  c('Save now saves and the button reads Saved',await p.$eval('#sv',b=>b.disabled));
  await p.click('label:has(input[data-sh])');await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent))}
 {// phone holding page: next day card, no future list
- await p.evaluate(async(nd)=>{const j=await (await fetch('/api/pitch/admin')).json(),L=j.doc.lists;await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'save',lists:L,date:nd,rows:[{id:'h1',age:L.ages[0].id,pitch:L.pitches[0].id,home:[],away:[],ko:'10:00',opp:{id:'',n:''}}]})})},NEXT);
+ await p.evaluate(async(nd)=>{const j=await (await fetch('/api/pitch/admin')).json(),L=j.doc.lists;for(const x of (j.days||[])){if(x.date!==nd)await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'delday',date:x.date})})}await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'save',lists:L,date:nd,rows:[{id:'h1',age:L.ages[0].id,pitch:L.pitches[0].id,home:[],away:[],ko:'10:00',opp:{id:'',n:''}}]})})},NEXT);
  await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.nx',{timeout:20000}).catch(()=>{});
  const tx=await p.innerText('body');c('holding page shows the next day card',/NEXT UP/.test(tx)&&/(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d/.test(tx)&&/1 age group/.test(tx)&&/First kick-off 10:00/.test(tx)&&!/Also coming up/.test(tx)&&!(await p.$('.fd')))}
 {// Find us and Directions: shown before the day, hidden on the day
