@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.96.3 12-Dec-2026 Opposition report: the Danger players card now says why it is not showing (too few team sheets, no named scorers, RFU not answering, under-18 side) and why nobody is listed as played out of position.
 //   v3.96.2 12-Dec-2026 Match day TV: the team sheet rows have no outlines; every second row has a soft band instead.
 //   v3.96.1 12-Dec-2026 Match day TV: fixed the number pills overlapping the Replacements block on a full team sheet.
 //   v3.96.0 09-Dec-2026 Usage page: new Where from (town or city), Which network and Busiest hours cards. Town and network are recorded from now on; no IP address is stored.
@@ -475,7 +476,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.96.2";
+const VERSION = "v3.96.3";
 const BUILD_DATE = "12-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -511,6 +512,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.96.3 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.3_dangerwhy.zip | v3.96.2
 v3.96.2 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.2_softbands.zip | v3.96.1
 v3.96.1 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.1_pillfit.zip | v3.96.0
 v3.96.0 | 09-Dec-2026 | RFU_Club_Dashboard_v3.96.0_wherefrom.zip | v3.95.6
@@ -958,6 +960,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.96.3 - Danger players says why it is not showing
+- Owner request (12-Dec-2026): the Danger players card on the Opposition report sometimes does not appear, with no clue why.
+- Changed: the card now stays on the page and gives one plain sentence instead: too early in their season or not enough team sheets (with the real counts, for example 2 of their last 5 games), no named try scorers yet, no games to look at yet, the RFU did not answer, or an under-18 side (names are never shown). When the card does show but nobody is listed as played somewhere different, it now says "No one played out of position".
+- Not changed: the rules for when danger players are named (at least 3 team sheets and a named scorer), the request allowance, how long answers are kept, and under-18 names, which are still never shown.
+- Tests: new t_v3963 covers every message and the two cases with a list.
+- Docs: What's new
 
 v3.96.2 - Match day TV: softer team sheet rows
 - Owner request (12-Dec-2026): the team sheet looked busy with a line round every row.
@@ -4200,6 +4209,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.96.3", "Opposition report: the Danger players card now says why it is not showing."],
       ["v3.96.2", "Match day TV page: the team sheet rows have no outlines; every second row has a soft band instead."],
       ["v3.96.1", "Match day TV page: fixed the number pills overlapping the Replacements block on a full team sheet."],
       ["v3.96.0", "Usage page: new Where from (town or city), Which network and Busiest hours cards."],
@@ -8370,13 +8380,22 @@ function positionHistory(table, results, ids, dayOf) { // results: [{d,hId,aId,h
 const DANGER_SCRIPT = String.raw`<script>(function(){var C=__CFG__,el=document.getElementById("dgc");if(!el)return;
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function ds(x){var m=/^\d{4}-(\d{2})-(\d{2})$/.exec(x||"");if(!m)return"";var mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[1]-1];return +m[2]+" "+mo}
+function why(b,t){el.innerHTML="<h2>Danger players</h2><div class=\"why\"><i>i</i><div><b>"+b+"</b>"+t+"</div></div>";el.hidden=false}
 fetch("/api/danger?opp="+encodeURIComponent(C.o)+"&season="+encodeURIComponent(C.s)).then(function(r){return r.json()}).then(function(j){
-if(!j||!j.ok||!j.show||(!j.top.length&&!j.moved.length))return;
+if(!j||!j.ok){why("Couldn't reach the RFU just now","This is usually brief. Refresh the page in a few minutes.");return}
+if(!j.show||(!j.top.length&&!j.moved.length)){
+if(C.u){why("Names aren't shown for under-18 players","The RFU withholds young players' names, so there are no danger players to show for this side.");return}
+if(!j.games){why("No games to look at yet","They haven't played a game this season that we can read, so there is nothing to show yet.");return}
+if(j.games<3){why("Too early in their season","They have only played "+j.games+" game"+(j.games===1?"":"s")+" so far. We need at least 3 before naming danger players.");return}
+if(j.sheets<3){why("Not enough team sheets yet","The RFU has a full team sheet for "+j.sheets+" of their last "+j.games+" games. We need 3 before naming danger players, so we don't point at the wrong people.");return}
+if(!j.tryTotal){why("No tries to show","No tries were recorded for them in their last "+j.games+" games.");return}
+why("No named try scorers yet","Team sheets found for "+j.sheets+" of "+j.games+" games, but none of their "+j.tryTotal+" tries has a named scorer. Clubs often add scorers a day or two after the game.");return}
 var h="<h2>Danger players</h2>";
 if(j.top.length){h+='<p class="note" style="margin:0 0 6px">Most tries in their last '+j.games+" games</p>";j.top.forEach(function(x){h+='<div class="row"><span>'+esc(x.name)+(x.pos?' <small style="color:#6b7c73">'+esc(x.pos)+"</small>":"")+"</span><b>"+x.n+" "+(x.n===1?"try":"tries")+"</b></div>"})}
 if(j.moved.length){h+='<p class="note" style="margin:10px 0 6px">Recently played somewhere different</p>';j.moved.forEach(function(x){h+='<div class="row"><span>'+esc(x.name)+"</span><b>"+esc(x.last)+" ("+esc(x.no)+") "+esc(ds(x.d))+"</b></div>";h+='<p class="note" style="margin:0 0 4px">Usually '+esc(x.usual)+"</p>"})}
+if(!j.moved.length)h+='<div class="why"><i>i</i><div><b>No one played out of position</b>Players seen in two or more of their last '+j.games+' games are all in their usual shirt group.</div></div>';
 h+='<p class="note">From the team sheets and scorers the RFU lists for their last '+j.games+" games ("+j.tryNamed+" of "+j.tryTotal+" tries have a named scorer). Names the RFU withholds are left out.</p>";
-el.innerHTML=h;el.hidden=false}).catch(function(){})})();</script>
+el.innerHTML=h;el.hidden=false}).catch(function(){why("Couldn't reach the RFU just now","This is usually brief. Refresh the page in a few minutes.")})})();</script>
 `;
 const OPP_COLOUR_SCRIPT = String.raw`<script>(function(){var root=document.documentElement;var C=__CFG__;
 function lum(c){return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255}
@@ -9635,7 +9654,7 @@ const worker = {
         const r = await oppDangerCore(opp, season, true);
         if (r.error) return out({ ok: false });
         const ok = r.sheets >= 3 && r.tryNamed > 0;
-        return out({ ok: true, show: ok, games: r.games.length, tryNamed: r.tryNamed, tryTotal: r.tryTotal, top: ok ? r.top.map(x => ({ name: x.name, n: x.n, pos: x.pos || "" })) : [], moved: ok ? r.moved.slice(0, 4).map(o => ({ name: o.name, usual: o.usual, last: o.last, no: o.lastNo, d: o.lastDate })) : [] });
+        return out({ ok: true, show: ok, games: r.games.length, sheets: r.sheets, tryNamed: r.tryNamed, tryTotal: r.tryTotal, top: ok ? r.top.map(x => ({ name: x.name, n: x.n, pos: x.pos || "" })) : [], moved: ok ? r.moved.slice(0, 4).map(o => ({ name: o.name, usual: o.usual, last: o.last, no: o.lastNo, d: o.lastDate })) : [] });
       } catch (_) { return out({ ok: false }); }
     }
     if (url.pathname === "/api/crest") {
@@ -10488,7 +10507,7 @@ body.light .gh{color:#18221c}body.light .gbox,body.light .gfold summary{backgrou
 ${wide ? `.grid{grid-template-columns:1fr 1fr;align-items:stretch}` : ""}
 .card{background:#111719;border:1px solid #26312d;border-radius:14px;padding:14px 16px}.card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b8c8bf;margin:0 0 10px}
 .big{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}.big div{background:#19221e;border-radius:10px;padding:10px 4px}.big b{display:block;font-size:22px}.big span{font-size:11px;color:#a9b8af;text-transform:uppercase;letter-spacing:.05em}
-.note{font-size:13px;color:#b4c4bb;margin:10px 0 0;line-height:1.4}.up{color:#7fd89a}.dn{color:#f09595}.am{color:#e0b44e}
+.note{font-size:13px;color:#b4c4bb;margin:10px 0 0;line-height:1.4}.up{color:#7fd89a}.why{display:flex;gap:9px;align-items:flex-start;background:#19221e;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:13px;line-height:1.4;color:#b4c4bb}.why i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #8fa89a;color:#8fa89a;font:700 12px/15px Georgia,serif;text-align:center}.why b{display:block;color:#f5f7f6;margin-bottom:2px}body.light .why{background:#eef3ef;color:#41524a}body.light .why b{color:#18221c}body.light .why i{border-color:#6b7c73;color:#6b7c73}.dn{color:#f09595}.am{color:#e0b44e}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;text-align:center;border-top:1px solid #1f2a26}th{font-size:11px;color:#91a49a;text-transform:uppercase;letter-spacing:.06em;border-top:0}td:first-child,th:first-child{text-align:left}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar .d{width:76px;color:#91a49a;flex:0 0 76px}.bar .o{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip{display:inline-block;min-width:44px;text-align:center;border-radius:6px;padding:3px 6px;font-weight:800;font-size:12px;color:#fff}.chip.w{background:#1d6539}.chip.l{background:#762e31}.chip.d2{background:#80621c}
@@ -10523,7 +10542,7 @@ ${bodyHtml}
 <p class="ver">${VERSION_LABEL}</p>
 </div>
 ${themeToggleScript}
-${ok && d.opp && d.opp.id ? DANGER_SCRIPT.replace("__CFG__", JSON.stringify({ o: String(d.opp.id), s: String(season) })) : ""}${ok && d.history ? OPP_COLOUR_SCRIPT.replace("__CFG__", JSON.stringify({ ida: team, idb: d.opp.id, a: hexParam(url.searchParams.get("colour")) || hexParam((TEAMS.find(t => String(t.team) === String(team)) || {}).accent), b: hexParam(url.searchParams.get("oppColour")) })) : ""}
+${ok && d.opp && d.opp.id ? DANGER_SCRIPT.replace("__CFG__", JSON.stringify({ o: String(d.opp.id), s: String(season), u: sheetHidesNames(String(d.opp.name || "") + " " + String(d.league || "")) ? 1 : 0 })) : ""}${ok && d.history ? OPP_COLOUR_SCRIPT.replace("__CFG__", JSON.stringify({ ida: team, idb: d.opp.id, a: hexParam(url.searchParams.get("colour")) || hexParam((TEAMS.find(t => String(t.team) === String(team)) || {}).accent), b: hexParam(url.searchParams.get("oppColour")) })) : ""}
 </body></html>`;
       return new Response(page, { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-cache" } });
     }

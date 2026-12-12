@@ -15,7 +15,7 @@ for(const vw of [390,1280]){
  const ok=o&&!o.hidden&&/danger players/i.test(o.text)&&/J Cantin/.test(o.text)&&/4 tries/.test(o.text)&&/Usually back row/.test(o.text)&&/29 of 30/.test(o.text)&&o.sw<=o.cw+1&&!errs.length;
  console.log(vw,'card shown',ok);if(!ok){bad++;console.log(JSON.stringify(o),errs)}
 }
-let r=await run('hide',{ok:true,show:false,games:5,tryNamed:0,tryTotal:0,top:[],moved:[]},390);
-console.log('hidden when not enough data',!!(r.o&&r.o.hidden));if(!(r.o&&r.o.hidden))bad++;
-r=await run('fail',{ok:false},390);console.log('hidden when the call fails',!!(r.o&&r.o.hidden));if(!(r.o&&r.o.hidden))bad++;
+let r=await run('hide',{ok:true,show:false,games:5,sheets:2,tryNamed:0,tryTotal:0,top:[],moved:[]},390);
+const w1=!!(r.o&&!r.o.hidden&&/Not enough team sheets yet/.test(r.o.text)&&/2 of their last 5 games/.test(r.o.text));console.log('says why when there is not enough data',w1);if(!w1)bad++;
+r=await run('fail',{ok:false},390);const w2=!!(r.o&&!r.o.hidden&&/Couldn't reach the RFU/.test(r.o.text));console.log('says so when the call fails',w2);if(!w2)bad++;
 await b.close();console.log(bad?'FAIL':'ALL OK');process.exit(bad?1:0)})();

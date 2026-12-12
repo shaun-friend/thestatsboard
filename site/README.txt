@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.96.3 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.3_dangerwhy.zip | v3.96.2
 v3.96.2 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.2_softbands.zip | v3.96.1
 v3.96.1 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.1_pillfit.zip | v3.96.0
 v3.96.0 | 09-Dec-2026 | RFU_Club_Dashboard_v3.96.0_wherefrom.zip | v3.95.6
@@ -477,6 +478,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.96.3 - Danger players says why it is not showing
+- Owner request (12-Dec-2026): the Danger players card on the Opposition report sometimes does not appear, with no clue why.
+- Changed: the card now stays on the page and gives one plain sentence instead: too early in their season or not enough team sheets (with the real counts, for example 2 of their last 5 games), no named try scorers yet, no games to look at yet, the RFU did not answer, or an under-18 side (names are never shown). When the card does show but nobody is listed as played somewhere different, it now says "No one played out of position".
+- Not changed: the rules for when danger players are named (at least 3 team sheets and a named scorer), the request allowance, how long answers are kept, and under-18 names, which are still never shown.
+- Tests: new t_v3963 covers every message and the two cases with a list.
+- Docs: What's new
 
 v3.96.2 - Match day TV: softer team sheet rows
 - Owner request (12-Dec-2026): the team sheet looked busy with a line round every row.

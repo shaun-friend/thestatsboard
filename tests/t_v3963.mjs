@@ -1,0 +1,27 @@
+// v3.96.3: the Danger players card says why it is hidden, and why there is no "played somewhere different" part
+import fs from 'fs';import {createRequire} from 'module';
+const src=fs.readFileSync(process.argv[2],'utf8');let ok=0,bad=0;const c=(n,x,d)=>{if(x)ok++;else{bad++;console.log('FAIL',n,d||'')}};
+const m=/const DANGER_SCRIPT = String\.raw`([\s\S]*?)`;/.exec(src);c('script found',!!m);
+c('server sends the sheet count',/show: ok, games: r\.games\.length, sheets: r\.sheets,/.test(src));
+c('page tells the card when the opponent is an under-18 side',/u: sheetHidesNames\(String\(d\.opp\.name/.test(src));
+const {chromium}=createRequire(import.meta.url)('playwright');const br=await chromium.launch();
+const run=async(cfg,body,fail)=>{const pg=await br.newPage();
+ await pg.route('https://t.test/**',r=>{const u=new URL(r.request().url());
+  if(u.pathname==='/api/danger')return fail?r.abort():r.fulfill({json:body});
+  return r.fulfill({contentType:'text/html',body:'<!doctype html><div class="card" id="dgc" hidden></div>'+m[1].replace('__CFG__',JSON.stringify(cfg))})});
+ await pg.goto('https://t.test/');await pg.waitForTimeout(400);
+ const t=await pg.evaluate(()=>{const e=document.getElementById('dgc');return {hidden:e.hidden,text:e.innerText}});await pg.close();return t};
+const base={ok:true,show:false,games:5,sheets:5,tryNamed:0,tryTotal:6,top:[],moved:[]};
+let t=await run({o:'1',s:'2026-2027',u:0},{ok:false});c('RFU did not answer',!t.hidden&&/Couldn't reach the RFU/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},null,true);c('request fails: same message',!t.hidden&&/Couldn't reach the RFU/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:1},base);c('under-18 side',/under-18/.test(t.text)&&/withholds/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},{...base,games:0,sheets:0,tryTotal:0});c('no games yet',/No games to look at yet/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},{...base,games:2,sheets:2});c('too early in the season',/Too early in their season/.test(t.text)&&/only played 2 games/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},{...base,games:1,sheets:1});c('one game: singular',/only played 1 game so far/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},{...base,sheets:2});c('too few team sheets, with the real counts',/Not enough team sheets yet/.test(t.text)&&/2 of their last 5 games/.test(t.text)&&/need 3/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},{...base,tryTotal:0});c('no tries recorded',/No tries to show/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},{...base,sheets:4});c('no named scorers, with the real counts',/No named try scorers yet/.test(t.text)&&/4 of 5 games/.test(t.text)&&/none of their 6 tries/.test(t.text),t.text);
+const good={ok:true,show:true,games:5,sheets:5,tryNamed:9,tryTotal:11,top:[{name:'J Smith',n:4,pos:'flanker'}],moved:[]};
+t=await run({o:'1',s:'2026-2027',u:0},good);c('scorers shown and a note that no one moved',/J Smith/.test(t.text)&&/No one played out of position/.test(t.text)&&/9 of 11 tries/.test(t.text),t.text);
+t=await run({o:'1',s:'2026-2027',u:0},{...good,moved:[{name:'T Hayes',usual:'wing',last:'fly half',no:'10',d:'2026-12-05'}]});c('someone moved: the list shows and no "no one moved" note',/Recently played somewhere different/.test(t.text)&&!/No one played out of position/.test(t.text),t.text);
+await br.close();console.log(ok+' pass, '+bad+' fail');process.exit(bad?1:0);
