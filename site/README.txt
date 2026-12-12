@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.96.2 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.2_softbands.zip | v3.96.1
 v3.96.1 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.1_pillfit.zip | v3.96.0
 v3.96.0 | 09-Dec-2026 | RFU_Club_Dashboard_v3.96.0_wherefrom.zip | v3.95.6
 v3.95.6 | 06-Dec-2026 | RFU_Club_Dashboard_v3.95.6_savedday.zip | v3.95.5
@@ -476,6 +477,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.96.2 - Match day TV: softer team sheet rows
+- Owner request (12-Dec-2026): the team sheet looked busy with a line round every row.
+- Changed: the outline round each row (players and replacements) is gone. Every second row has a faint lighter band with rounded ends instead, so the eye can still follow a name across to its sponsor. Works in the light theme too.
+- Not changed: the number pills, names, sponsor text, the sponsor panel, the stats strip, or any other page.
+- Docs: none - appearance only; no feature or setting changed.
 
 v3.96.1 - Match day TV: number pills no longer overlap the Replacements
 - Owner report (12-Dec-2026, photo of the clubhouse TV): with a full team sheet the number pills ran into each other and the Replacements block sat on top of rows 14 and 15.
