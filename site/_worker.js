@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.96.1 12-Dec-2026 Match day TV: fixed the number pills overlapping the Replacements block on a full team sheet.
 //   v3.96.0 09-Dec-2026 Usage page: new Where from (town or city), Which network and Busiest hours cards. Town and network are recorded from now on; no IP address is stored.
 //   v3.95.6 06-Dec-2026 Pitch allocation overview: Last saved now shows the day as well as the time.
 //   v3.95.5 05-Dec-2026 Match day TV: the shirt number boxes are now rounded pills outside the outlined name row.
@@ -473,8 +474,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.96.0";
-const BUILD_DATE = "09-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.96.1";
+const BUILD_DATE = "12-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -509,6 +510,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.96.1 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.1_pillfit.zip | v3.96.0
 v3.96.0 | 09-Dec-2026 | RFU_Club_Dashboard_v3.96.0_wherefrom.zip | v3.95.6
 v3.95.6 | 06-Dec-2026 | RFU_Club_Dashboard_v3.95.6_savedday.zip | v3.95.5
 v3.95.5 | 05-Dec-2026 | RFU_Club_Dashboard_v3.95.5_roundpills.zip | v3.95.4
@@ -954,6 +956,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.96.1 - Match day TV: number pills no longer overlap the Replacements
+- Owner report (12-Dec-2026, photo of the clubhouse TV): with a full team sheet the number pills ran into each other and the Replacements block sat on top of rows 14 and 15.
+- Cause: in v3.95.5 the outlined row was moved to start after the pill, which stopped the rows being able to shrink to fit; the pills were taller than the room available.
+- Fixed: each pill now takes its height from its own row, and the rows can shrink again, so the Replacements block always sits below row 15 whatever the screen height.
+- Not changed: how the pill looks, colours, the sponsor panel, the stats strip, or any other page.
+- Tests: the Match day TV layout test now checks 1920x1080, 1366x768 and 1280x600 with 15 starters and 4 replacements.
+- Docs: none - layout fix only; no feature or setting changed.
 
 v3.96.0 - Usage page: where visits come from, which network, busiest hours
 - Owner request (09-Dec-2026): more insight into where the Welcome page and other pages are opened from.
@@ -4182,6 +4192,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.96.1", "Match day TV page: fixed the number pills overlapping the Replacements block on a full team sheet."],
       ["v3.96.0", "Usage page: new Where from (town or city), Which network and Busiest hours cards."],
       ["v3.95.6", "Pitch and changing room allocation overview: Last saved now shows the day as well as the time."],
       ["v3.95.5", "Match day TV page: the shirt number boxes are now rounded pills, with the outlined name row starting after them."],
@@ -5929,8 +5940,8 @@ body.md{padding-bottom:max(2.8rem,46px)}
 .mdb{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}.mdb.nl{grid-template-columns:1fr}
 .lc{display:flex;flex-direction:column;gap:.5rem;min-height:0;min-width:0}
 .lu{flex:15 1 0;display:grid;grid-template-rows:repeat(15,1fr);gap:.2rem;min-height:0}
-.rw{display:flex;align-items:stretch;gap:.45rem;min-width:0;font-size:1.3rem}.rw .rb{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.7rem;background:var(--card);border:1px solid var(--bd);border-radius:.45rem;padding:0 .7rem;overflow:hidden}
-.rw .sh{flex:none;align-self:center;font-variant-numeric:tabular-nums;min-width:2.4em;text-align:center;font-size:1.25em;font-weight:900;line-height:1.15;padding:.05em .5em;border-radius:999px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.rw .pn1{flex:1 1 auto;min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .pn1 i{font-style:normal;color:var(--mu);font-size:.8em;margin-left:.4rem}.rw .pn1 em{font-style:italic;color:var(--mu)}
+.rw{display:flex;align-items:stretch;gap:.45rem;min-width:0;min-height:0;font-size:1.3rem}.rw .rb{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.7rem;background:var(--card);border:1px solid var(--bd);border-radius:.45rem;padding:0 .7rem;overflow:hidden}
+.rw .sh{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;margin:.08em 0;min-height:0;font-variant-numeric:tabular-nums;min-width:2.4em;font-size:1.25em;font-weight:900;line-height:1;padding:0 .5em;border-radius:999px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.rw .pn1{flex:1 1 auto;min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .pn1 i{font-style:normal;color:var(--mu);font-size:.8em;margin-left:.4rem}.rw .pn1 em{font-style:italic;color:var(--mu)}
 .rw .sp{line-height:1.4;flex:0 1 auto;max-width:48%;margin-left:auto;font-size:1.05rem;font-weight:700;color:var(--ca);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.rw .sp.av{color:var(--av)}
 .fh{font-size:.95rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--tx)}
 .rp{display:flex;flex-direction:column;gap:.25rem;min-height:0}.rp .g{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--r),1fr);grid-auto-flow:column;gap:.2rem .5rem}.rp .rw{font-size:1.1rem}.rp .rw .sp{font-size:.95rem}

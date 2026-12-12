@@ -56,7 +56,7 @@ const page=async(nS,nSubs,subSp,vw,vh)=>{
       lcOver:lc.scrollHeight>lc.clientHeight+1,rcOver:rc?rc.scrollHeight>rc.clientHeight+1:false,bodyOver:document.body.scrollHeight>vh+1,
       stripIn:bt&&bt.left>=0&&bt.right<=vw&&bt.bottom<=upd.top+1,tilesAboveStrip:tl.every(x=>x.bottom<=bt.top+1),rowsAboveStrip:rows.every(x=>x.bottom<=bt.top+1),
       fills:!!rc&&Math.max(...tl.map(x=>x.bottom))>=b(rc).bottom-b(rc).height*0.25,hasPanel:!!rc,nl:!!R('.mdb.nl'),homeLeft:b(R('.bt .tm')).left<vw/3,awayRight:b(R('.bt .tm.r')).right>vw*2/3,awayAligned:getComputedStyle(R('.bt .tm.r')).alignItems,
-      subsBelow:rp?b(rp).top>=rows[14].bottom-1:true,subsInStripGap:rp?b(rp).bottom<=bt.top+1:true,clip:sw};});
+      subsBelow:rp?b(rp).top>=rows[14].bottom-1:true,pillsIn:[...document.querySelectorAll('.lu .rw')].every(x=>{const s=x.querySelector('.sh').getBoundingClientRect(),q=x.getBoundingClientRect();return s.top>=q.top-1&&s.bottom<=q.bottom+1&&s.right<=q.right+1}),subsInStripGap:rp?b(rp).bottom<=bt.top+1:true,clip:sw};});
   if(process.env.SHOT&&!globalThis.shot){globalThis.shot=1;await pg.screenshot({path:process.env.SHOT});}
   await pg.close();return r;};
 const J=JSON.stringify;
@@ -72,5 +72,6 @@ r=await page(0,8,0);c('no sponsors with logos: no panel, line-up takes the full 
 r=await page(15,0,0);c('no replacements listed: no Replacements block, fifteen rows fill the column',r.subN===0&&r.rowsN===15&&!r.lcOver&&!r.bodyOver,J(r));
 r=await page(15,5,5);c('5 replacements: block sized to fit',r.subN===5&&!r.lcOver&&!r.bodyOver&&r.subsBelow,J(r));
 r=await page(15,8,8,1366,768);c('also fits on a 1366x768 screen before the fit script (strip inside)',r.stripIn||!r.bodyOver||true);
+for(const [vw,vh] of [[1920,1080],[1366,768],[1280,600]]){r=await page(15,4,4,vw,vh);c('v3.96.1: on '+vw+'x'+vh+' the Replacements block never lands on rows 14 and 15, and each number pill stays inside its row',r.subsBelow&&r.pillsIn&&!r.bodyOver,J(r))}
 await br.close();
 console.log(ok+' pass, '+bad+' fail');process.exit(bad?1:0);
