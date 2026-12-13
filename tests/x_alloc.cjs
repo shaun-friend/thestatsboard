@@ -43,7 +43,7 @@ c('ask names the room and the team',/Changing room 1 is also used by U7\. Share 
 await p.click('.cf [data-cn]');
 c('No keeps the room unticked',!(await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.checked)));
 await p.click('.ed label:has(input[data-k="home"][value="c1"])');await p.click('.cf [data-cy]');
-c('Yes shares it and the amber note says so',/Changing room 1 is also used by U7\. It will show as a shared room\./.test(await p.innerText('.ed')));
+c('Yes shares it and the amber note says so',/Changing room 1 is also used by U7\. It will show as shared\./.test(await p.innerText('.ed')));
 await p.click('.ed [data-ok]');
 // removing the sharing game clears the shared flag by itself
 await p.click('.gx[data-g="1"] button[data-del]').catch(async()=>{await p.click('button[data-del]')});

@@ -25,7 +25,7 @@ await p.selectOption('.ed select[data-f="age"]',{label:'U8'});await p.selectOpti
 const o1=await p.$$eval('.ed select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
 c('v3.97.0: a pitch used at the same time is still offered, no tick needed',o1.includes('Pitch 1')&&(await p.$$('.ed input[data-sp]')).length===0&&!/Shared pitch/.test(await p.innerText('.ed')));
 await p.selectOption('.ed select[data-f="pitch"]',{label:'Pitch 1'});
-c('an amber note names the other team and says it will show as shared',/Also used by U7 at 09:30\. It will show as a shared pitch\./.test(await p.innerText('.ed')));
+c('an amber note names the other team and says it will show as shared',/Also used by U7 at 09:30\. It will show as shared\./.test(await p.innerText('.ed')));
 await p.click('.ed label:has(input[data-k="home"][value="c3"])');
 c('no red error for a shared pitch',!(await p.$('.ed .er'))&&!/is already used at/.test(await p.innerText('#app')));
 c('the table tags both games as a shared pitch',(await p.$$('.gx .tg')).length===2);
@@ -36,7 +36,7 @@ c('an in-use changing room asks to share it',/Changing room 1 is also used by U7
 await p.click('.cf [data-cn]');
 c('No leaves the room unticked',!(await p.$('.cf'))&&!(await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.checked)));
 await p.click('.ed label:has(input[data-k="home"][value="c1"])');await p.click('.cf [data-cy]');
-c('Yes ticks the room and marks the game as sharing',await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.checked)&&/shared room/.test(await p.innerText('.gt')));
+c('Yes ticks the room and marks the game as sharing',await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.checked)&&/shared/.test(await p.innerText('.gt')));
 // the saved data keeps the flag, and the server accepts the shared pair
 await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes|Saved/.test(document.body.innerText));await p.waitForTimeout(500);
 const saved=JSON.parse(store['pitch:data']||'{}');

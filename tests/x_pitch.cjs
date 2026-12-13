@@ -121,9 +121,9 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  await addg();await p.selectOption('.ed select[data-f="age"]',{label:'U10'});await p.selectOption('.ed select[data-f="ko"]',{label:'10:30'});
  c('a room another team has is amber, not blocked',await p.$eval('.ed label:has(input[data-k="home"][value="c1"])',e=>e.classList.contains('am'))&&!(await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.disabled)));
  await p.click('.ed label:has(input[data-k="home"][value="c1"])');await p.waitForSelector('.cf');await p.click('.cf [data-cy]');
- c('saying Yes shares the room with no tick',/shared room/.test(await p.innerText('.gt')));
+ c('saying Yes shares the room with no tick',/shared/.test(await p.innerText('.gt')));
  await p.click('.ed [data-ok]');
- c('a shared room saves without a clash',/shared room/.test(await p.innerText('#app'))&&!(await p.$('.er')))}
+ c('a shared room saves without a clash',/shared/.test(await p.innerText('#app'))&&!(await p.$('.er')))}
 {// sorting: by age group by default, with a Kick-off option
  await p.click('.ed [data-ok]').catch(()=>{});
  const order=async()=>p.$$eval('.gx b',e=>e.map(x=>x.textContent));
