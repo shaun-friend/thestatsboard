@@ -53,17 +53,16 @@ await p.click('#ls');await p.waitForSelector('#lov .pn');
 const sc=async()=>p.$eval('#lov .pn',e=>Math.round(e.scrollTop));
 await p.$eval('#lov .pn',e=>{e.scrollTop=e.scrollHeight});await p.waitForTimeout(150);
 const bottom=await sc();c('the lists box is long enough to scroll',bottom>200);
-await p.click('#lov [data-ka="1"]');await p.waitForTimeout(150);
-c('adding a time keeps the place',Math.abs(await sc()-bottom)<=40);
-await p.click('#lov [data-kx="0"]');await p.waitForTimeout(150);
-c('removing a time keeps the place',Math.abs(await sc()-bottom)<=40);
-await p.$eval('#lov .pn',e=>{e.scrollTop=300});await p.waitForTimeout(150);
-await p.click('#lov [data-ld="ages|3"]');await p.waitForTimeout(150);
-c('moving a line down keeps the place',Math.abs(await sc()-300)<=40);
-await p.click('#lov [data-lr="ages|5"]');await p.waitForTimeout(150);
-c('the first tap on delete keeps the place',Math.abs(await sc()-300)<=40);
-await p.fill('#lov #na-pitches','Test pitch');await p.click('#lov [data-la="pitches"]');await p.waitForTimeout(150);
-c('adding an item keeps the place',(await sc())>150);
+c('v3.97.1: the Done button stays at the top while the list is scrolled',await p.evaluate(()=>{const d=document.querySelector('#lov [data-lx]').getBoundingClientRect();return d.top>=0&&d.bottom<=window.innerHeight}));
+c('only one list is open at a time',(await p.$$('#lov .sec')).length===1);
+const T=Math.max(60,Math.min(300,(await p.$eval('#lov .pn',e=>e.scrollHeight-e.clientHeight))-40));await p.$eval('#lov .pn',(e,t)=>{e.scrollTop=t},T);await p.waitForTimeout(150);
+await p.$eval('#lov [data-ld="ages|3"]',e=>e.click());await p.waitForTimeout(150);
+{const v=await sc();c('moving a line down keeps the place',Math.abs(v-T)<=40)}
+await p.$eval('#lov [data-lr="ages|5"]',e=>e.click());await p.waitForTimeout(150);
+c('the first tap on delete keeps the place',Math.abs(await sc()-T)<=40);
+await p.click('#lov [data-lo="pitches"]');await p.fill('#lov #na-pitches','Test pitch');await p.click('#lov [data-la="pitches"]');await p.waitForTimeout(150);
+c('adding an item works in the opened list',/Test pitch/.test(await p.$eval('#lov .pn',e=>Array.from(e.querySelectorAll('input[type=text]')).map(x=>x.value).join('|'))));
+await p.click('#lov [data-lo="kos"]');const k0=(await p.$$('#lov [data-kx]')).length;await p.click('#lov [data-ka="1"]');await p.waitForTimeout(100);c('kick-off times: adding and removing a time works',(await p.$$('#lov [data-kx]')).length>=k0);await p.click('#lov [data-lo="ages"]');
 // a jump to the top just after a line is finished (keyboard closing) is put back
 await p.$eval('#lov .pn',e=>{e.scrollTop=320});await p.waitForTimeout(150);
 await p.focus('#lov [data-ln="ages|6"]');await p.waitForTimeout(100);

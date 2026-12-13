@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.97.1 13-Dec-2026 Fixtures team page: Edit the lists in tap-to-open sections with a Done button that stays in view; table columns centred.
 //   v3.97.0 13-Dec-2026 Fixtures team page: aligned table, shared pitch and room worked out automatically (no ticks), Date options menu, Usage page Pitch allocation card.
 //   v3.96.3 12-Dec-2026 Opposition report: the Danger players card now says why it is not showing (too few team sheets, no named scorers, RFU not answering, under-18 side) and why nobody is listed as played out of position.
 //   v3.96.2 12-Dec-2026 Match day TV: the team sheet rows have no outlines; every second row has a soft band instead.
@@ -477,7 +478,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.97.0";
+const VERSION = "v3.97.1";
 const BUILD_DATE = "13-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -513,6 +514,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.97.1 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.1_tidylists.zip | v3.97.0
 v3.97.0 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.0_easyalloc.zip | v3.96.3
 v3.96.3 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.3_dangerwhy.zip | v3.96.2
 v3.96.2 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.2_softbands.zip | v3.96.1
@@ -962,6 +964,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.97.1 - Fixtures team page: tidier Edit the lists, centred table columns
+- Owner request (13-Dec-2026): the Edit the lists box was bulky and its Done button sat at the top, out of reach on a long list. The Pitch, Home, Away and KO columns in the games table should be centred.
+- Changed: Edit the lists is now four tap-to-open sections (Age groups, Pitches, Changing rooms, Kick-off times) with one open at a time, shorter rows, and a Done button that stays visible at the top while the list scrolls.
+- Changed: the Pitch, Home, Away and KO columns in the games table are centred, headings included.
+- Not changed: what can be edited in the lists, the saved data and every other page.
+- Tests: x_listday updated for the sections and the fixed Done button.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.97.0 - Fixtures team page: clearer weekly set-up
 - Owner request (13-Dec-2026): setting up the weekly allocations had too many boxes and buttons that did not flow, especially on a phone, and the page looked like the TV screen without lining up.
@@ -4222,6 +4232,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.97.1", "Fixtures team page: Edit the lists is tidier, with a Done button that stays in view."],
       ["v3.97.0", "Fixtures team page: a clearer table, no more Shared ticks (sharing is worked out and confirmed with one tap), a Date options menu, and a Pitch allocation card on the Usage page."],
       ["v3.96.3", "Opposition report: the Danger players card now says why it is not showing."],
       ["v3.96.2", "Match day TV page: the team sheet rows have no outlines; every second row has a soft band instead."],
@@ -13460,11 +13471,11 @@ button{font:700 16px Arial;cursor:pointer}.bt{height:48px;padding:0 18px;border-
 .pv .g{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1d3327;flex-wrap:wrap}.pv .g:last-child{border-bottom:0}.pv .g b{min-width:84px}.pv .g .x{flex:1;min-width:150px;color:#cfe4d6;line-height:1.35}.pv .g .k{color:#ffd166;font-weight:800}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b120e;border-top:1px solid #234032;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}#bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center}#bar .in>*{flex:1}#bar small{flex:1.2;color:#9fb5a8;font-size:13px;line-height:1.25}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}.ov .pn{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#0f1a15;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
-.li{display:flex;gap:6px;align-items:center;margin-bottom:8px}.li input[type=text]{flex:1;min-width:0;height:44px}.li button{height:44px;min-width:44px;border-radius:10px;border:1px solid #2a3b33;background:#16231d;color:#e9f3ec;padding:0 8px}.li label{display:flex;align-items:center;gap:6px;font-size:13px;color:#9fb5a8;min-width:52px}.li label input{width:22px;height:22px}
+.ov .hd{position:sticky;top:-16px;z-index:2;background:#0f1a15;margin:-16px -16px 6px;padding:14px 16px 8px;border-bottom:1px solid #1f3028;display:flex;justify-content:space-between;align-items:center;gap:10px}.ov .hd h2{margin:0;font-size:19px}.ov .hd .bt{min-width:84px;height:44px}.ov .ac{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:6px 0 0;padding:0 14px;border:1px solid #234032;border-radius:12px;background:#13201a;color:#f2f6f4;font:700 15px Arial;text-align:left}.ov .ac small{font:400 13px Arial;color:#9fb5a8;margin-left:8px}.ov .ac.on{border-color:#2f9e5b}.ov .sec{padding:8px 0 4px}.ov .li{margin-bottom:6px}.ov .li input[type=text]{height:40px}.ov .li button{height:40px;min-width:40px}.li{display:flex;gap:6px;align-items:center;margin-bottom:8px}.li input[type=text]{flex:1;min-width:0;height:44px}.li button{height:44px;min-width:44px;border-radius:10px;border:1px solid #2a3b33;background:#16231d;color:#e9f3ec;padding:0 8px}.li label{display:flex;align-items:center;gap:6px;font-size:13px;color:#9fb5a8;min-width:52px}.li label input{width:22px;height:22px}
 .ks{display:flex;flex-wrap:wrap;gap:8px}.ks button{height:44px;padding:0 14px;border-radius:999px;border:1px solid #2a3b33;background:#111a16;color:#e9f3ec}
 .gt{border:1px solid #234032;border-radius:14px;overflow:hidden;background:#0f1a15;margin:0 0 12px}.gh,.gx{display:grid;grid-template-columns:56px minmax(0,1fr) 150px 92px 84px 72px 132px;gap:10px;align-items:center;padding:9px 14px}.gh{background:#13201a;border-bottom:1px solid #234032;padding:11px 14px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#9fb5a8}.gh button{font:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer}.gh button.on{color:#7fd89a}
 .gx{min-height:66px;border-bottom:1px solid #1a2a22;font-size:15px;line-height:1.25}.gx:last-child{border-bottom:0}.gx:nth-child(even){background:#0c1612}.gx.on{background:#13201a;box-shadow:inset 0 0 0 1px #2f9e5b}.gx b{font-size:17px}.gx .ac{display:flex;gap:6px;justify-content:flex-end;align-items:center}.gx .xb{height:44px;width:40px;border:0;background:transparent;color:#9fb5a8;border-radius:8px;font-size:20px}
-.tg{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#ffd166;border:1px solid #4a3a16;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.gh>:nth-child(n+3):nth-child(-n+6),.gx>:nth-child(n+3):nth-child(-n+6){text-align:center}.gh>button:nth-child(6){text-align:center}.tg{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#ffd166;border:1px solid #4a3a16;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .gn{border:1px solid #234032;border-radius:14px;overflow:hidden;background:#0f1a15;margin:0 0 12px}.gn>div{border-top:1px solid #1a2a22}.gn>div:first-child{border-top:0}.gn .hd2{display:grid;grid-template-columns:28px minmax(0,1fr) auto 16px;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:12px 14px;min-height:64px;font:inherit;cursor:pointer}.gn .hd2 b{display:block;font-size:16px}.gn .hd2 small{display:block;color:#9fb5a8;font-size:13.5px;line-height:1.35;margin-top:2px;font-weight:400}.gn .hd2 .ko{font-weight:800;font-size:16px}.gn .op2{background:#13201a;box-shadow:inset 0 0 0 1px #2f9e5b}.gn .op2 .ed{border:0;border-radius:0;margin:0;background:transparent;padding:4px 14px 16px}
 .tk{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1d3a29;color:#7fd89a;font-weight:800;font-size:14px}.tk.wn{background:#3a2f12;color:#ffd166}
 .ed{border:1px solid #2f9e5b;border-radius:14px;background:#13201a;padding:18px;margin:0 0 12px}.et{display:block;font-size:18px;margin:0 0 12px}.eg{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;align-items:start}.fl .lb{margin:0 0 5px}.fl{min-width:0}.nt{font-size:13px;color:#ffd166;line-height:1.4;margin:6px 0 0}.gy{font-size:12.5px;color:#9fb5a8;line-height:1.4;margin:6px 0 0}.rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rg .ch span{min-width:0;width:100%}.ch.am span{border-color:#6b5a22}.ch.am small{color:#ffd166}.ch.am input:checked+span{border-color:#ffd166}.ch.am input:checked+span small{color:#3a2f00}.ch.pd span{background:#2a220c;border-color:#ffd166}.ch input:disabled+span{opacity:.5}
@@ -13479,7 +13490,7 @@ details summary{cursor:pointer;font-weight:800;font-size:18px;padding:4px 0}deta
 <div id="bar" hidden><div class="in" id="bi"></div></div><div id="ovl"></div>
 <script>${QR_JS}</script>
 <script>(function(){${PT_COMMON}
-var LSC=0,LSO=0,LDC="",OPN={},DAYS=[],DELC=false,DDC="",PS="",PVW="tv",PVT=0,S=null,PUB=null,TODAY="",V="edit",TAB="am",ERR=[],MSG="",PUBD=false,CALM="",CALO=false,SAVING=0,SV=null,LST=false,OPQ={},OPR={},MAPV=0;
+var LSC=0,LSO=0,LDC="",LOPEN="ages",OPN={},DAYS=[],DELC=false,DDC="",PS="",PVW="tv",PVT=0,S=null,PUB=null,TODAY="",V="edit",TAB="am",ERR=[],MSG="",PUBD=false,CALM="",CALO=false,SAVING=0,SV=null,LST=false,OPQ={},OPR={},MAPV=0;
 var CAP={age:${PT_CAP.age},pitch:${PT_CAP.pitch},room:${PT_CAP.room}};
 function rid(){return"r"+Math.random().toString(36).slice(2,7)}
 function nm(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i].n;return""}
@@ -13587,10 +13598,12 @@ $("bst").textContent=st;var sb=$("sv");sb.disabled=!DIRTY||!!(SAVING||SPEND);sb.
 $("app").addEventListener("toggle",function(e){if(e.target.id==="hp")HELP=e.target.open},true);
 window.addEventListener("beforeunload",function(e){if(DIRTY||SAVING){e.preventDefault();e.returnValue=""}});
 function srt(){S.lists.pitches.sort(function(a,b){return a.n.localeCompare(b.n,"en",{numeric:true,sensitivity:"base"})})}
-function lists(){srt();var o0=document.querySelector("#ovl .pn"),sv=o0?o0.scrollTop:0,L=S.lists,h='<div class="ov" id="lov"><div class="pn"><div class="rw" style="justify-content:space-between"><h2 style="margin:0">Edit the lists</h2><button type="button" class="bt sm" data-lx="1">Done</button></div><p class="sub">Rename, reorder, add or delete items. Days already published keep the names they had.</p>';
-[["ages","Age groups (youngest first)",CAP.age],["pitches","Pitches (A to Z)",CAP.pitch],["rooms","Changing rooms",CAP.room]].forEach(function(g){h+='<span class="lb">'+g[1].toUpperCase()+"</span>";L[g[0]].forEach(function(x,j){h+='<div class="li"><input type="text" maxlength="'+g[2]+'" value="'+E(x.n)+'" data-ln="'+g[0]+'|'+j+'">'+(g[0]==="pitches"?"":'<button type="button" data-lu="'+g[0]+'|'+j+'" aria-label="Move up">&uarr;</button><button type="button" data-ld="'+g[0]+'|'+j+'" aria-label="Move down">&darr;</button>')+'<button type="button" data-lr="'+g[0]+'|'+j+'"'+(LDC===g[0]+'|'+j?' style="border-color:#c0494f;color:#ffb8bc;min-width:64px"':"")+' aria-label="Delete">'+(LDC===g[0]+'|'+j?"Sure?":"&times;")+"</button></div>"});
-h+='<div class="li"><input type="text" maxlength="'+g[2]+'" placeholder="Add new" id="na-'+g[0]+'"><button type="button" data-la="'+g[0]+'">Add</button></div>'});
-h+='<span class="lb">KICK-OFF TIMES</span><div class="ks">';L.kos.forEach(function(k,j){h+='<button type="button" data-kx="'+j+'">'+k+" &times;</button>"});h+='</div><div class="li" style="margin-top:10px"><select id="kh" style="flex:1">';for(var a=7;a<=18;a++)h+="<option>"+(a<10?"0":"")+a+"</option>";h+='</select><select id="km" style="flex:1"><option>00</option><option>15</option><option>30</option><option>45</option></select><button type="button" data-ka="1">Add time</button></div></div></div>';$("ovl").innerHTML=h;var n0=document.querySelector("#ovl .pn");if(n0&&sv){n0.scrollTop=sv}LSC=sv}
+function lists(){srt();var o0=document.querySelector("#ovl .pn"),sv=o0?o0.scrollTop:0,L=S.lists,h='<div class="ov" id="lov"><div class="pn"><div class="hd"><h2>Edit the lists</h2><button type="button" class="bt go" data-lx="1">Done</button></div><p class="sub" style="margin:6px 0 4px">Tap a list to open it. Rename, reorder, add or delete items. Days already published keep the names they had.</p>';
+[["ages","Age groups","youngest first",CAP.age],["pitches","Pitches","A to Z",CAP.pitch],["rooms","Changing rooms","",CAP.room]].forEach(function(g){var op=LOPEN===g[0];h+='<button type="button" class="ac'+(op?" on":"")+'" data-lo="'+g[0]+'" aria-expanded="'+(op?"true":"false")+'"><span>'+g[1]+"<small>"+L[g[0]].length+(g[2]?" &middot; "+g[2]:"")+"</small></span><span>"+(op?"&#9652;":"&#9662;")+"</span></button>";if(!op)return;h+='<div class="sec">';L[g[0]].forEach(function(x,j){h+='<div class="li"><input type="text" maxlength="'+g[3]+'" value="'+E(x.n)+'" data-ln="'+g[0]+'|'+j+'">'+(g[0]==="pitches"?"":'<button type="button" data-lu="'+g[0]+'|'+j+'" aria-label="Move up">&uarr;</button><button type="button" data-ld="'+g[0]+'|'+j+'" aria-label="Move down">&darr;</button>')+'<button type="button" data-lr="'+g[0]+'|'+j+'"'+(LDC===g[0]+'|'+j?' style="border-color:#c0494f;color:#ffb8bc;min-width:64px"':"")+' aria-label="Delete">'+(LDC===g[0]+'|'+j?"Sure?":"&times;")+"</button></div>"});
+h+='<div class="li"><input type="text" maxlength="'+g[3]+'" placeholder="Add new" id="na-'+g[0]+'"><button type="button" data-la="'+g[0]+'">Add</button></div></div>'});
+var ko=LOPEN==="kos";h+='<button type="button" class="ac'+(ko?" on":"")+'" data-lo="kos" aria-expanded="'+(ko?"true":"false")+'"><span>Kick-off times<small>'+L.kos.length+"</small></span><span>"+(ko?"&#9652;":"&#9662;")+"</span></button>";
+if(ko){h+='<div class="sec"><div class="ks">';L.kos.forEach(function(k,j){h+='<button type="button" data-kx="'+j+'">'+k+" &times;</button>"});h+='</div><div class="li" style="margin-top:10px"><select id="kh" style="flex:1">';for(var a=7;a<=18;a++)h+="<option>"+(a<10?"0":"")+a+"</option>";h+='</select><select id="km" style="flex:1"><option>00</option><option>15</option><option>30</option><option>45</option></select><button type="button" data-ka="1">Add time</button></div></div>'}
+h+="</div></div>";$("ovl").innerHTML=h;var n0=document.querySelector("#ovl .pn");if(n0&&sv){n0.scrollTop=sv}LSC=sv}
 function closeLists(){$("ovl").innerHTML="";LST=false;LSC=0;changed();render()}
 function find(q,i){var box=document.querySelector('[data-sr="'+i+'"]');if(q.length<2){box.hidden=true;return}box.hidden=false;box.innerHTML='<button type="button" disabled>Searching...</button>';
 fetch("/api/builder/search?name="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){if(OPQ[i]!==q)return;var g=groupTeams(d.teams||[]),h="";g.forEach(function(t,k){h+='<button type="button" data-pk="'+i+'|'+k+'">'+cr(t.id,t.n)+"<span>"+E(t.n)+"</span></button>"});OPR[i]=g;h+='<button type="button" data-pn="'+i+'|'+E(q)+'"><span>Use &ldquo;'+E(q)+'&rdquo; without a crest</span></button>';box.innerHTML=h;wire(box)}).catch(function(){box.innerHTML='<button type="button" disabled>Search failed. Try again.</button>'})}
@@ -13641,6 +13654,7 @@ if(t.id==="sv"){ERR=vals(S.rows);save();return}if(t.id==="pr"){ERR=vals(S.rows);
 if(t.id==="pb-unused"){if(V==="edit"){ERR=vals(S.rows);var bk2=ERR.some(function(e){return !e.w});if(bk2||!S.date||!(S.rows.length||PUB&&PUB.date===S.date)){clearTimeout(SV);api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()});return}}t.disabled=true;t.textContent="Publishing...";clearTimeout(SV);api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(j){if(!j.ok)throw j;return api({a:"publish"})}).then(function(j){if(j&&j.ok){PUBD=true;PUB=j.pub;DAYS=j.days||DAYS;MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="ok">'+(j.pub?"Published for "+E(fmtL(S.date))+". Screens and phones update within about 3 minutes.":"Cleared. The screen and phones now show waiting for allocations.")+'</div>')}else{MSG=(j&&j.error)||"Could not publish.";if(j&&j.errors)ERR=j.errors;render()}}).catch(function(j){MSG=(j&&j.error)||"Could not publish. Try again.";render()})}});
 $("ovl").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var L=S.lists,p;
 if(t.getAttribute("data-lx")){closeLists();return}
+if(p=t.getAttribute("data-lo")){LOPEN=LOPEN===p?"":p;LDC="";lists();return}
 function mv(a,j,dl){if(j+dl<0||j+dl>=L[a].length)return;var x=L[a][j];L[a][j]=L[a][j+dl];L[a][j+dl]=x;lists()}
 if(p=t.getAttribute("data-lu")){var s=p.split("|");mv(s[0],+s[1],-1);return}if(p=t.getAttribute("data-ld")){var s2=p.split("|");mv(s2[0],+s2[1],1);return}
 if(p=t.getAttribute("data-la")){var inp=$("na-"+p),v=inp.value.trim();if(!v)return;var pre=p==="ages"?"a":p==="pitches"?"p":"c",n=1;while(L[p].some(function(x){return x.id===pre+n}))n++;L[p].push({id:pre+n,n:v.slice(0,40),on:true});lists();return}

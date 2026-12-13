@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.97.1 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.1_tidylists.zip | v3.97.0
 v3.97.0 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.0_easyalloc.zip | v3.96.3
 v3.96.3 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.3_dangerwhy.zip | v3.96.2
 v3.96.2 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.2_softbands.zip | v3.96.1
@@ -479,6 +480,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.97.1 - Fixtures team page: tidier Edit the lists, centred table columns
+- Owner request (13-Dec-2026): the Edit the lists box was bulky and its Done button sat at the top, out of reach on a long list. The Pitch, Home, Away and KO columns in the games table should be centred.
+- Changed: Edit the lists is now four tap-to-open sections (Age groups, Pitches, Changing rooms, Kick-off times) with one open at a time, shorter rows, and a Done button that stays visible at the top while the list scrolls.
+- Changed: the Pitch, Home, Away and KO columns in the games table are centred, headings included.
+- Not changed: what can be edited in the lists, the saved data and every other page.
+- Tests: x_listday updated for the sections and the fixed Done button.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.97.0 - Fixtures team page: clearer weekly set-up
 - Owner request (13-Dec-2026): setting up the weekly allocations had too many boxes and buttons that did not flow, especially on a phone, and the page looked like the TV screen without lining up.
