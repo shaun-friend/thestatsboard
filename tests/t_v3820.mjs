@@ -37,12 +37,14 @@ const row=(a,p,ko,home,away,opp)=>({id:'r'+Math.random().toString(36).slice(2,6)
 let r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c2']),row('U9','Pitch 2 (Top)','10:30',['c3'],[])]});
 c('same age twice in a session is flagged',r.j.errors.some(e=>/already in the morning/.test(e.m)));
 r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c2']),row('U10','Pitch 2 (Top)','10:30',['c2'],[])]});
-c('room used twice in a session is flagged',r.j.errors.some(e=>/Changing room 2 is already used by U9/.test(e.m)));
+c('room used twice at different kick-offs is allowed (v3.97.0: shown as shared on the page)',!r.j.errors.some(e=>!e.w));
+r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c2']),row('U10','Pitch 2 (Top)','10:00',['c2'],[])]});
+c('room used twice at the same kick-off is flagged until shared',r.j.errors.some(e=>/Changing room 2 is used by U9 at the same kick-off/.test(e.m)));
 r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c2']),row('U10','Pitch 1','10:00',['c3'],[])]});
-c('pitch twice at the same time is flagged',r.j.errors.some(e=>/Pitch 1 is already used at 10:00/.test(e.m)));
+c('pitch twice at the same time is no longer an error (shown as shared)',!r.j.errors.some(e=>!e.w));
 r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c1'])]});
 c('room on both sides cleaned',r.j.doc.rows[0].home.length===1&&r.j.doc.rows[0].away.length===0);
-r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],[]),row('U10','Pitch 1','10:00',['c3'],[])]});r=await adm({a:'publish'});c('publish refused with problems',r.s===422&&r.j.errors.length>0);
+r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],[]),row('U10','Pitch 2 (Top)','10:00',['c1'],[])]});r=await adm({a:'publish'});c('publish refused with problems',r.s===422&&r.j.errors.length>0);
 // a clean allocation, with the pitch, rooms and age groups recycled between morning and afternoon
 const opp={id:'11039',n:'Newton Abbot'};
 r=await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U10','Pitch 2 (Top)','10:30',['c3'],[]),row('U9','Pitch 1','10:00',['c1'],['c2'],opp),row('U9','Pitch 1','13:00',['c1'],['c2']),row('Girls U11','Pitch 3','10:00',['c4'],['c5'])]});
@@ -108,7 +110,7 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  c('admin has its own Pitch allocation section',/data-s="pitch">Pitch allocation</.test(a)&&/id="s-pitch"/.test(a)&&/id="pu"/.test(a)&&/Usage by day/.test(a));
  const acc=a.slice(a.indexOf('id="s-access"'),a.indexOf('id="s-pitch"'));c('club name no longer in Club PIN and access',!/id="pcn"/.test(acc));
  const m=await rq('/pitch-and-changing-room-allocation/manage',{headers:{Cookie:fix}}).then(x=>x.text());
- c('manage page is a table with Home and Away columns',/class="tb2"/.test(m)||/tb2/.test(m))&&c('manage: taken options are removed not labelled',!/taken by/.test(m)&&!/other side/.test(m));
+ c('manage page is a table with Home and Away columns',/class="gt"/.test(m)||/function gtable/.test(m))&&c('manage: taken options are removed not labelled',!/taken by/.test(m)&&!/other side/.test(m));
  c('manage has TV and phone previews and Edit the lists',/data-pv="tv"/.test(m)&&/data-pv="ph"/.test(m)&&/Edit the lists/.test(m));
  const tv=await rq('/pitch-and-changing-room-allocation').then(x=>x.text());
  c('tv screen follows the approved mockup',/Changing room/.test(tv)&&/>Home</.test(tv)&&/>Away</.test(tv)&&/skewX\(-6deg\)/.test(tv)&&/repeating-linear-gradient\(115deg/.test(tv));
@@ -131,7 +133,7 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  c('saving an empty day clears the screen',r.j.ok&&pb.date!=='2027-12-27'&&pb.date!=='2026-12-27');
  // a day with a clash is saved as a draft and the last live day stays on screen
  await adm({a:'save',lists:L,date:'2027-01-17',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
- await adm({a:'save',lists:L,date:'2027-01-17',rows:[row('U9','Pitch 1','10:00',['c1'],['c2']),row('U10','Pitch 2 (Btm)','10:30',['c1'],[])]});
+ await adm({a:'save',lists:L,date:'2027-01-17',rows:[row('U9','Pitch 1','10:00',['c1'],['c2']),row('U10','Pitch 2 (Btm)','10:00',['c1'],[])]});
  const pc=await rq('/api/pitch').then(x=>x.json());c('a clash stays a draft; last good version stays live',pc.rows.length===1&&pc.date==='2027-01-17')
  await adm({a:'save',lists:L,date:'2027-01-03',rows:[]});r=await adm({a:'publish'});c('empty publish for an unpublished date is refused',r.s===422)}
 // missing pitch or changing rooms is a warning, not a blocker
@@ -162,9 +164,9 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  await adm({a:'movday',from:'2026-11-29',to:'2026-12-20'});p=await rq('/api/pitch').then(x=>x.json());
  c('moving a day clears the cached copy straight away',p.date!=='2026-11-29'||p.rows.length===0);delete globalThis.caches}
 // a team marked as sharing may use a room another team already has
-{const ra=row('U9','Pitch 1','10:00',['c1'],['c2']),rb=row('U10','Pitch 2 (Btm)','10:30',['c1'],['c3']);
+{const ra=row('U9','Pitch 1','10:00',['c1'],['c2']),rb=row('U10','Pitch 2 (Btm)','10:00',['c1'],['c3']);
  let r=await adm({a:'save',lists:L,date:'2027-07-04',rows:[ra,rb]});
- c('the same room for two teams is a clash',r.j.errors.some(e=>!e.w&&/Changing room 1 is already used by U9/.test(e.m)));
+ c('the same room for two teams at one kick-off is a clash',r.j.errors.some(e=>!e.w&&/Changing room 1 is used by U9 at the same kick-off/.test(e.m)));
  r=await adm({a:'save',lists:L,date:'2027-07-04',rows:[ra,{...rb,shr:true}]});
  c('ticking Shared changing room allows it',!r.j.errors.some(e=>!e.w)&&r.j.doc.rows.some(x=>x.shr===true));
  r=await adm({a:'save',lists:L,date:'2027-07-04',rows:[{...ra,shr:true},rb]});
@@ -189,9 +191,9 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
  kv.put=op;delete globalThis.caches}
 // a pitch needs an hour between kick-offs
 {let r=await adm({a:'save',lists:L,date:'2027-04-04',rows:[row('U9','Pitch 1','09:30',['c1'],['c2']),row('U10','Pitch 1','10:00',['c3'],['c4'])]});
- c('30 minutes on the same pitch is a clash',r.j.errors.some(e=>!e.w&&/Pitch 1 is already used at 09:30/.test(e.m)));
+ c('30 minutes on the same pitch is allowed (shown as a shared pitch)',!r.j.errors.some(e=>!e.w));
  r=await adm({a:'save',lists:L,date:'2027-04-04',rows:[row('U9','Pitch 1','09:30',['c1'],['c2']),row('U10','Pitch 1','10:30',['c3'],['c4'])]});
  c('an hour apart on the same pitch is fine',!r.j.errors.some(e=>!e.w));
  r=await adm({a:'save',lists:L,date:'2027-04-04',rows:[row('U9','Pitch 1','11:30',['c1'],['c2']),row('U10','Pitch 1','12:00',['c3'],['c4'])]});
- c('the hour rule also applies across the noon change',r.j.errors.some(e=>!e.w&&/is already used at/.test(e.m)))}
+ c('close kick-offs across the noon change are allowed too',!r.j.errors.some(e=>!e.w))}
 console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0);

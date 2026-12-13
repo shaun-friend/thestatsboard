@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.97.0 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.0_easyalloc.zip | v3.96.3
 v3.96.3 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.3_dangerwhy.zip | v3.96.2
 v3.96.2 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.2_softbands.zip | v3.96.1
 v3.96.1 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.1_pillfit.zip | v3.96.0
@@ -478,6 +479,17 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.97.0 - Fixtures team page: clearer weekly set-up
+- Owner request (13-Dec-2026): setting up the weekly allocations had too many boxes and buttons that did not flow, especially on a phone, and the page looked like the TV screen without lining up.
+- Changed: on a wide screen the games are one aligned table (age group, opposition, pitch, home, away, kick-off) with Edit and a cross on each row and one editor under the table. On a phone each game is a tidy one-line row that opens in place.
+- Changed: the Shared pitch and Shared changing room ticks are gone. A pitch another game uses within the hour shows an amber note and a shared tag. An amber changing room can still be tapped: the page asks "Share it with them?" with Yes, share changing room X or No, pick another. Games that share a room show a shared room tag.
+- Changed: the only red error left is the same changing room at exactly the same kick-off when it has not been shared. Two games on one pitch within an hour is now a reminder, not an error.
+- Changed: Remove game is a solid red button the same size as Done; a new game shows Cancel instead. A Date options menu holds Change date, New date, Copy last week, Move to another date and Delete this day (red). An empty day shows Copy last week's games and Add age group.
+- New: the Usage page has a Pitch allocation card (phones, QR code and TV loads for the last few days).
+- Not changed: the saved data, the TV and phone screens, Save now and Preview, and the season record. Old games with a shared tick keep working.
+- Tests: new t_v3970 covers sharing, the single red error and the Date options menu; the older pitch page tests were updated to the new layout.
+- Docs: Pitch and changing room allocation, What's new
 
 v3.96.3 - Danger players says why it is not showing
 - Owner request (12-Dec-2026): the Danger players card on the Opposition report sometimes does not appear, with no clue why.

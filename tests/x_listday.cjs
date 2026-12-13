@@ -17,7 +17,9 @@ const RH=async r=>{const q=r.request(),u=new URL(q.url());
  r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})};await p.route('https://t.test/**',RH);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('#ad');
-async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('tr[data-i="'+i+'"] select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home)await p.click('tr[data-i="'+i+'"] input[data-k="home"][value="c'+h+'"] + span');for(const a of away)await p.click('tr[data-i="'+i+'"] input[data-k="away"][value="c'+a+'"] + span')}
+const dm=async(id)=>{if(!(await p.$('.dm')))await p.click('#do');await p.click('.dm '+(id[0]==='['?id:'#'+id))};
+const addg=async()=>{const d=await p.$('.ed [data-ok]');if(d)await p.click('.ed [data-ok]');await p.click('#ad')};
+async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('.ed select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home){await p.click('.ed label:has(input[data-k="home"][value="c'+h+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}for(const a of away){await p.click('.ed label:has(input[data-k="away"][value="c'+a+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}}
 const uk=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
 const add=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const TODAY=uk(),nextSun=(t)=>{const w=new Date(t+'T12:00:00Z').getUTCDay();return add(t,w===0?0:7-w)};
@@ -26,8 +28,8 @@ const hist=(d,opp)=>({at:'2026-01-01T00:00:00.000Z',rows:[row(opp)],rep:{}});
 async function openWith(draft,days){
   for(const k of Object.keys(store))if(!/^(settings|admin)/.test(k)&&k.startsWith('pitch:'))delete store[k];
   store['pitch:data']=JSON.stringify(draft);store['pitch:hist']=JSON.stringify(days);
-  await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('#dt');await p.waitForTimeout(700);
-  return {label:(await p.innerText('#dt')).replace(/\s+/g,' '),text:await p.innerText('#app')};
+  await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('.dn');await p.waitForTimeout(700);
+  return {label:(await p.innerText('.dn')).replace(/\s+/g,' '),text:await p.innerText('#app')};
 }
 const lab=(d)=>{const x=new Date(d+'T12:00:00Z');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getUTCDay()]+' '+x.getUTCDate()};
 // ---- the day the page opens on

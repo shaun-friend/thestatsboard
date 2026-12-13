@@ -17,28 +17,31 @@ const RH=async r=>{const q=r.request(),u=new URL(q.url());
  r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})};await p.route('https://t.test/**',RH);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('#ad');
-async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('tr[data-i="'+i+'"] select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home)await p.click('tr[data-i="'+i+'"] input[data-k="home"][value="c'+h+'"] + span');for(const a of away)await p.click('tr[data-i="'+i+'"] input[data-k="away"][value="c'+a+'"] + span')}
-await p.click('#ad');await fill(0,'U7','Pitch 1','09:30',[1],[2]);
-await p.click('#ad');
-await p.selectOption('tr[data-i="1"] select[data-f="age"]',{label:'U8'});await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'09:30'});
-const o1=await p.$$eval('tr[data-i="1"] select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
-c('a pitch used at the same time is not offered without the tick',!o1.includes('Pitch 1'));
-c('each row has a Shared pitch tick',(await p.$$('tr[data-i="1"] input[data-sp="1"]')).length===1);
-await p.click('tr[data-i="1"] label.ch:has(input[data-sp="1"])');
-const o2=await p.$$eval('tr[data-i="1"] select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
-c('with Shared pitch ticked the pitch is offered',o2.includes('Pitch 1'));
-await p.selectOption('tr[data-i="1"] select[data-f="pitch"]',{label:'Pitch 1'});
-await p.click('tr[data-i="1"] input[data-k="home"][value="c3"] + span');
-c('no clash message while shared',!/is already used at/.test(await p.innerText('#app')));
-// untick: the clash comes back with a hint
-await p.click('tr[data-i="1"] label.ch:has(input[data-sp="1"])');
-c('unticking brings the clash back with a hint',/already used at 09:30/.test(await p.innerText('#app'))&&/Tick Shared pitch/.test(await p.innerText('#app')));
-await p.click('tr[data-i="1"] label.ch:has(input[data-sp="1"])');
+const addg=async()=>{const d=await p.$('.ed [data-ok]');if(d)await p.click('.ed [data-ok]');await p.click('#ad')};
+async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('.ed select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home){await p.click('.ed label:has(input[data-k="home"][value="c'+h+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}for(const a of away){await p.click('.ed label:has(input[data-k="away"][value="c'+a+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}}
+await addg();await fill(0,'U7','Pitch 1','09:30',[1],[2]);
+await addg();
+await p.selectOption('.ed select[data-f="age"]',{label:'U8'});await p.selectOption('.ed select[data-f="ko"]',{label:'09:30'});
+const o1=await p.$$eval('.ed select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
+c('v3.97.0: a pitch used at the same time is still offered, no tick needed',o1.includes('Pitch 1')&&(await p.$$('.ed input[data-sp]')).length===0&&!/Shared pitch/.test(await p.innerText('.ed')));
+await p.selectOption('.ed select[data-f="pitch"]',{label:'Pitch 1'});
+c('an amber note names the other team and says it will show as shared',/Also used by U7 at 09:30\. It will show as a shared pitch\./.test(await p.innerText('.ed')));
+await p.click('.ed label:has(input[data-k="home"][value="c3"])');
+c('no red error for a shared pitch',!(await p.$('.ed .er'))&&!/is already used at/.test(await p.innerText('#app')));
+c('the table tags both games as a shared pitch',(await p.$$('.gx .tg')).length===2);
+await p.selectOption('.ed select[data-f="ko"]',{label:'10:30'});await p.selectOption('.ed select[data-f="ko"]',{label:'09:30'});
+// changing room: tapping a room the other team has asks once
+await p.click('.ed label:has(input[data-k="home"][value="c1"])');
+c('an in-use changing room asks to share it',/Changing room 1 is also used by U7\. Share it with them\?/.test(await p.innerText('.cf'))&&/Yes, share changing room 1/.test(await p.innerText('.cf'))&&/No, pick another/.test(await p.innerText('.cf')));
+await p.click('.cf [data-cn]');
+c('No leaves the room unticked',!(await p.$('.cf'))&&!(await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.checked)));
+await p.click('.ed label:has(input[data-k="home"][value="c1"])');await p.click('.cf [data-cy]');
+c('Yes ticks the room and marks the game as sharing',await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.checked)&&/shared room/.test(await p.innerText('.gt')));
 // the saved data keeps the flag, and the server accepts the shared pair
 await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes|Saved/.test(document.body.innerText));await p.waitForTimeout(500);
 const saved=JSON.parse(store['pitch:data']||'{}');
 c('the saved day holds both games on one pitch',saved.rows&&saved.rows.length===2&&saved.rows[0].pitch===saved.rows[1].pitch);
-c('the flag is saved on the ticked game only',saved.rows.filter(r=>r.shp===true).length===1);
+c('only the confirmed room share is saved, never a pitch flag',saved.rows.filter(r=>r.shp).length===0&&saved.rows.filter(r=>r.shr===true).length===1);
 // a one-sided tick is enough on the server too: save the pair with only the second row ticked and read it back
 const dbl=await p.evaluate(async()=>{const r=await fetch('/api/pitch/admin',{method:'GET'}).then(x=>x.json());return r.doc.rows.length});c('the admin data returns both games',dbl===2);
 // preview: TV and phone show who shares

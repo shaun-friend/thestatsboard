@@ -18,31 +18,34 @@ const RH=async r=>{const q=r.request(),u=new URL(q.url());
  r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})};await p.route('https://t.test/**',RH);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('#ad');
-async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('tr[data-i="'+i+'"] select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home)await p.click('tr[data-i="'+i+'"] input[data-k="home"][value="c'+h+'"] + span');for(const a of away)await p.click('tr[data-i="'+i+'"] input[data-k="away"][value="c'+a+'"] + span')}
-await p.click('#ad');await fill(0,'U7','Pitch 1','09:30',[1],[2]);
+const dm=async(id)=>{if(!(await p.$('.dm')))await p.click('#do');await p.click('.dm '+(id[0]==='['?id:'#'+id))};
+const addg=async()=>{const d=await p.$('.ed [data-ok]');if(d)await p.click('.ed [data-ok]');await p.click('#ad')};
+async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('.ed select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home){await p.click('.ed label:has(input[data-k="home"][value="c'+h+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}for(const a of away){await p.click('.ed label:has(input[data-k="away"][value="c'+a+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}}
+await addg();await fill(0,'U7','Pitch 1','09:30',[1],[2]);
 // search for the opposition and pick one entry per club
 await p.fill('input[data-q="0"]','new');await p.waitForSelector('button[data-pk]');
 c('one entry per club (3 Newton Abbot teams collapse to one)',(await p.$$('button[data-pk]')).length===2);
 await p.click('button[data-pk="0|1"]');
-await p.click('#ad');
-c('adding a group collapses the finished one',(await p.$$('tr.cl')).length===1&&/U7/.test(await p.innerText('tr.cl')));
+await addg();
+c('adding a group closes the finished one: one row is open, U7 is in the table',(await p.$$('.gx.on')).length===1&&(await p.$$('.gx')).length===2&&/U7/.test(await p.innerText('.gt')));
 await fill(1,'U8','Pitch 2 (Top)','10:00',[3],[]);
 // pitch already used at 09:30 is removed from the drop-down at the same time, taken age removed
-const pitchOpts=await p.$$eval('tr[data-i="1"] select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
-await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'09:30'});
-const p2=await p.$$eval('tr[data-i="1"] select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
-c('a pitch used within the hour is removed from the list',!p2.includes('Pitch 1')&&!pitchOpts.includes('Pitch 1')&&pitchOpts.includes('Pitch 2 (Top)'));
-const ageOpts=await p.$$eval('tr[data-i="1"] select[data-f="age"] option',o=>o.map(x=>x.textContent));
+const pitchOpts=await p.$$eval('.ed select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
+await p.selectOption('.ed select[data-f="ko"]',{label:'09:30'});
+const p2=await p.$$eval('.ed select[data-f="pitch"] option',o=>o.map(x=>x.textContent));
+c('v3.97.0: a pitch used within the hour stays in the list, with an amber shared note',p2.includes('Pitch 1')&&pitchOpts.includes('Pitch 2 (Top)'));
+await p.selectOption('.ed select[data-f="pitch"]',{label:'Pitch 1'});c('amber shared pitch note names the other team',/Also used by U7 at 09:30/.test(await p.innerText('.ed')));await p.selectOption('.ed select[data-f="pitch"]',{label:'Pitch 2 (Top)'});
+const ageOpts=await p.$$eval('.ed select[data-f="age"] option',o=>o.map(x=>x.textContent));
 c('age group already set up is removed from the list',!ageOpts.includes('U7')&&ageOpts.includes('U8'));
-const dis=await p.$$eval('tr[data-i="1"] input[data-k="home"]',a=>a.map(x=>x.disabled));
-c('rooms used by the other team are greyed out (home 1 and 2)',dis[0]&&dis[1]&&!dis[3]);
-await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'10:00'});
+const am=await p.$$eval('.ed .rg .ch',a=>a.map(x=>x.classList.contains('am')));
+c('rooms used by the other team are amber (1 and 2 for home), not blocked',am[0]&&am[1]&&!am[2]);
+await p.selectOption('.ed select[data-f="ko"]',{label:'10:00'});
 c('summary lists the age groups set up',/Set up for/.test(await p.innerText('#app'))&&/Morning \(2\): U7, U8/.test(await p.innerText('#app')));
 // preview step: TV and phone
 await p.evaluate(()=>{document.getElementById('pr').setAttribute('data-mark','1')});
-await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'10:30'});await p.waitForTimeout(300);
+await p.selectOption('.ed select[data-f="ko"]',{label:'10:30'});await p.waitForTimeout(300);
 c('the Preview button is not replaced by a change, so one press is enough',await p.evaluate(()=>document.getElementById('pr').getAttribute('data-mark')==='1'));
-await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'10:00'});
+await p.selectOption('.ed select[data-f="ko"]',{label:'10:00'});
 await p.click('#pr');await p.waitForSelector('iframe');await p.waitForTimeout(1200);
 const tvf=p.frames().find(f=>/preview=1/.test(f.url())&&!/phone/.test(f.url()));
 c('preview shows the real TV screen with the draft',!!tvf&&/U7/.test(await tvf.innerText('body'))&&/Newton Abbot/.test(await tvf.innerText('body'))&&/HOME/i.test(await tvf.innerText('body')));
@@ -50,8 +53,8 @@ await p.click('button[data-pv="ph"]');await p.waitForTimeout(1200);
 const phf=p.frames().find(f=>/phone\?preview=1/.test(f.url()));c('preview shows the phone view',!!phf&&/Please select your age group/.test(await phf.innerText('body')));
 await p.waitForSelector('button[data-eg]');
 c('preview lists each game with an Edit button',(await p.$$('button[data-eg]')).length===2);
-await p.click('.st button[data-sv="e"]');await p.waitForSelector('#pr');c('step pill 1 goes back to edit',true);await p.click('.st button[data-sv="p"]');await p.waitForSelector('button[data-eg]');c('step pill 2 goes to preview',true);await p.click('button[data-eg="0"]');await p.waitForSelector('tr[data-i="0"] select[data-f="pitch"]');
-c('Edit from the preview opens that game for editing, others stay collapsed',(await p.$$('tr.cl')).length===1);
+await p.click('.st button[data-sv="e"]');await p.waitForSelector('#pr');c('step pill 1 goes back to edit',true);await p.click('.st button[data-sv="p"]');await p.waitForSelector('button[data-eg]');c('step pill 2 goes to preview',true);await p.click('button[data-eg="0"]');await p.waitForSelector('.ed select[data-f="pitch"]');
+c('Edit from the preview opens that game for editing, others stay closed',(await p.$$('.gx.on')).length===1);
 await p.click('#pr');await p.waitForSelector('button[data-eg]');
 c('no Publish button: changes go live by themselves',!(await p.$('#pb')));
 await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
@@ -60,12 +63,12 @@ const pub=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)
 c('published',pub.rows.length===2);
 // once created, entries are not in edit mode: after a reload every one is collapsed with an Edit button
 await p.goto('https://t.test/pitch-and-changing-room-allocation/manage');await p.waitForSelector('#ad');
-{const total=(await p.$$('tr[data-i]')).length;c('after a reload every entry is collapsed',total===0&&(await p.$$('tr.cl')).length===2&&(await p.$$('tr[data-i] select')).length===0);
- await p.click('tr.cl button[data-ex]');await p.waitForSelector('tr[data-i] select');
- c('Edit opens just that entry',(await p.$$('tr.cl')).length===1&&(await p.$$('tr[data-i] select[data-f="age"]')).length===1);
- await p.click('button[data-ok]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl').length===2);c('Done collapses it again',true);await p.click('#pr');await p.waitForSelector('#bk')}
+{c('after a reload every entry is closed',(await p.$$('.gx')).length===2&&(await p.$$('.gx.on')).length===0&&(await p.$$('.ed')).length===0);
+ await p.click('.gx button[data-ex]');await p.waitForSelector('.ed select');
+ c('Edit opens just that entry',(await p.$$('.gx.on')).length===1&&(await p.$$('.ed select[data-f="age"]')).length===1);
+ await p.click('button[data-ok]');await p.waitForFunction(()=>document.querySelectorAll('.gx.on').length===0);c('Done closes it again',true);await p.click('#pr');await p.waitForSelector('#bk')}
 // delete the whole day
-await p.click('#bk');await p.waitForSelector('[data-dd]');await p.click('[data-dd]');await p.click('[data-dy]');await p.waitForFunction(()=>/Deleted everything/.test(document.body.innerText));
+await p.click('#bk');await p.waitForSelector('#do');await dm('[data-dd]');await p.click('[data-dy]');await p.waitForFunction(()=>/Deleted everything/.test(document.body.innerText));
 const pub2=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
 // instructions: top link opens the bottom section, WhatsApp button carries the page link and no PIN
@@ -100,40 +103,39 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  await q.goto('https://t.test/pitch-and-changing-room-allocation/phone');await q.waitForSelector('.top',{state:'attached'});await q.waitForTimeout(500);c('no logo means no pill on the phone',(await q.$$('.lgp')).length===0);
  await q.goto('https://t.test/pitch-and-changing-room-allocation');await q.waitForTimeout(800);c('no logo means no pill on the TV',(await q.$$('.lgp')).length===0);await q.close()}
 // several days: set up one date, start a new date (empty), and open the first again from the calendar at the bottom
-{await p.click('#dt');await p.click('#cal button[data-d$="-10"]');await p.waitForFunction(()=>/10 [A-Z][a-z]{2}/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
+{await dm('dt');await p.click('#cal button[data-d$="-10"]');await p.waitForFunction(()=>/10 [A-Z][a-z]{2}/.test(document.querySelector('.dn').textContent));await addg();await fill(0,'U9','Pitch 1','10:00',[1],[2]);
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
- await p.click('#nd');await p.waitForSelector('#cal');c('New date explains it starts empty',/starts empty/.test(await p.innerText('#app')));
- await p.click('#cal button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);
+ await dm('nd');await p.waitForSelector('#cal');c('New date explains it starts empty',/starts empty/.test(await p.innerText('#app')));
+ await p.click('#cal button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('.gx').length===0);
  c('a new date starts empty, not a copy of the day before',true);
  c('the calendar at the bottom marks the day that is set up',(await p.$$('#ov button.has')).length===1);
- await p.click('#ov button.has');await p.waitForSelector('tr.cl');c('tapping a marked day opens it',(await p.$$('tr.cl')).length===1);
- await p.click('#ov button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('tr.cl,tr[data-i]').length===0);c('tapping an empty day starts a new one',true)}
-{await p.click('#dt');await p.click('#cal button[data-d$="-11"]');await p.waitForFunction(()=>/11 [A-Z][a-z]{2}/.test(document.querySelector('#dt').textContent));await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
- await p.click('#ad');await p.waitForSelector('tr.cl');c('three rooms read 1, 2 & 3 and two read 4 & 5',/Home 1, 2 & 3/.test(await p.innerText('tr.cl'))&&/Away 4 & 5/.test(await p.innerText('tr.cl')));
- await p.click('button[data-del="1"]');
+ await p.click('#ov button.has');await p.waitForSelector('.gx');c('tapping a marked day opens it',(await p.$$('.gx')).length===1);
+ await p.click('#ov button[data-d$="-17"]');await p.waitForFunction(()=>document.querySelectorAll('.gx').length===0);c('tapping an empty day starts a new one',true)}
+{await dm('dt');await p.click('#cal button[data-d$="-11"]');await p.waitForFunction(()=>/11 [A-Z][a-z]{2}/.test(document.querySelector('.dn').textContent));await addg();await fill(0,'U9','Pitch 1','10:00',[1,2,3],[4,5]);
+ await p.click('.ed [data-ok]');await p.waitForSelector('.gx');c('three rooms read 1, 2 & 3 and two read 4 & 5',/1, 2 & 3/.test(await p.innerText('.gx'))&&/4 & 5/.test(await p.innerText('.gx')));
  await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
- await p.click('button[data-mv]');await p.waitForSelector('#cal');c('Move explains itself',/Pick the new date/.test(await p.innerText('#app')));
+ await dm('[data-mv]');await p.waitForSelector('#cal');c('Move explains itself',/Pick the new date/.test(await p.innerText('#app')));
  await p.click('#cal button[data-d$="-12"]');await p.waitForFunction(()=>/Moved to/.test(document.body.innerText));
- c('the day moved to the new date',/12 [A-Z][a-z]{2}/.test(await p.innerText('#dt'))&&(await p.$$('tr.cl')).length===1&&(await p.$$('#ov button.has')).length===2)}
-{await p.click('#dt');await p.click('#cal button[data-d$="-20"]');await p.click('#ad');await fill(0,'U9','Pitch 1','10:00',[1],[2]);
- await p.click('#ad');await p.selectOption('tr[data-i="1"] select[data-f="age"]',{label:'U10'});await p.selectOption('tr[data-i="1"] select[data-f="ko"]',{label:'10:30'});
- c('a room another team has is greyed out',await p.$eval('tr[data-i="1"] input[data-k="home"][value="c1"]',e=>e.disabled));
- await p.click('tr[data-i="1"] label:has(input[data-sh])');
- c('Shared changing room lifts the grey-out',!(await p.$eval('tr[data-i="1"] input[data-k="home"][value="c1"]',e=>e.disabled)));
- await p.click('tr[data-i="1"] label:has(input[data-k="home"][value="c1"])');await p.click('button[data-ok="1"]');
- c('a shared room saves without a clash',/shared changing room/.test(await p.innerText('#app'))&&!/already used by/.test(await p.innerText('#app')))}
+ c('the day moved to the new date',/12 [A-Z][a-z]{2}/.test(await p.innerText('.dn'))&&(await p.$$('.gx')).length===1&&(await p.$$('#ov button.has')).length===2)}
+{await dm('dt');await p.click('#cal button[data-d$="-20"]');await addg();await fill(0,'U9','Pitch 1','10:00',[1],[2]);
+ await addg();await p.selectOption('.ed select[data-f="age"]',{label:'U10'});await p.selectOption('.ed select[data-f="ko"]',{label:'10:30'});
+ c('a room another team has is amber, not blocked',await p.$eval('.ed label:has(input[data-k="home"][value="c1"])',e=>e.classList.contains('am'))&&!(await p.$eval('.ed input[data-k="home"][value="c1"]',e=>e.disabled)));
+ await p.click('.ed label:has(input[data-k="home"][value="c1"])');await p.waitForSelector('.cf');await p.click('.cf [data-cy]');
+ c('saying Yes shares the room with no tick',/shared room/.test(await p.innerText('.gt')));
+ await p.click('.ed [data-ok]');
+ c('a shared room saves without a clash',/shared room/.test(await p.innerText('#app'))&&!(await p.$('.er')))}
 {// sorting: by age group by default, with a Kick-off option
- await p.click('button[data-ok="1"]').catch(()=>{});
- const order=async()=>p.$$eval('tr.cl b',e=>e.map(x=>x.textContent));
+ await p.click('.ed [data-ok]').catch(()=>{});
+ const order=async()=>p.$$eval('.gx b',e=>e.map(x=>x.textContent));
  const byAge=await order();await p.click('button[data-sort="ko"]');const byKo=await order();await p.click('button[data-sort="age"]');
  c('entries are in age group order by default',JSON.stringify(byAge)===JSON.stringify(['U9','U10'])||byAge.length<2);
  c('Kick-off sort option works',byKo.length===byAge.length)}
 {// Save now: changes are held until the button is pressed
- await p.click('button[data-ex]');await p.click('label:has(input[data-sh])');
+ await p.click('.gx button[data-ex]');await p.selectOption('.ed select[data-f="ko"]',{label:'09:30'});
  c('unsaved changes are flagged',/Unsaved changes/.test(await p.innerText('#bst'))&&await p.$eval('#sv',b=>!b.disabled));
  await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent));
  c('Save now saves and the button reads Saved',await p.$eval('#sv',b=>b.disabled));
- await p.click('label:has(input[data-sh])');await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent))}
+ await p.selectOption('.ed select[data-f="ko"]',{label:'10:00'});await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent))}
 {// phone holding page: next day card, no future list
  await p.evaluate(async(nd)=>{const j=await (await fetch('/api/pitch/admin')).json(),L=j.doc.lists;for(const x of (j.days||[])){if(x.date!==nd)await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'delday',date:x.date})})}await fetch('/api/pitch/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'save',lists:L,date:nd,rows:[{id:'h1',age:L.ages[0].id,pitch:L.pitches[0].id,home:[],away:[],ko:'10:00',opp:{id:'',n:''}}]})})},NEXT);
  await p.goto('https://t.test/pitch-and-changing-room-allocation/phone');await p.waitForSelector('.nx',{timeout:20000}).catch(()=>{});
