@@ -48,6 +48,20 @@ await p.click('.ed [data-ok]');
 // removing the sharing game clears the shared flag by itself
 await p.click('.gx[data-g="1"] button[data-del]').catch(async()=>{await p.click('button[data-del]')});
 c('removing a game removes it from the table',(await p.$$('.gx')).length===1);
+// opposition quick pick: a club already playing today is offered on the next game
+await p.click('.gx button[data-ex]');await p.fill('.ed input[data-q]','new');await p.waitForSelector('.ed button[data-pk]');await p.click('.ed button[data-pk]');await p.click('.ed [data-ok]');
+await p.click('#ad');await p.waitForSelector('.ed');
+c('a club already playing today is offered as a quick pick',(await p.$$('.ocp button')).length===1&&(await p.innerText('.ocp')).trim().length>2);
+const qn=(await p.innerText('.ocp')).replace(/^[A-Z]{1,3}\s+/,'').trim();await p.click('.ocp button');
+c('tapping it sets the opposition',(await p.innerText('.ed .fxc')).includes(qn)&&/Ivybridge v/.test(await p.innerText('.ed .fxc')));
+await p.click('.ed [data-cx]');
+// Change date lists upcoming days that are set up
+await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent));
+await p.click('#do');await p.click('.dm #dt');
+c('Change date lists the upcoming days that are set up, with game counts',(await p.$$('.dl button')).length>=1&&/1 game/.test(await p.innerText('.dl'))&&(await p.$$('#cal')).length===0);
+await p.click('#do').catch(()=>{});
+c('the all-allocations calendar starts folded away',(await p.$$('#ov')).length===0&&(await p.$$('#ovt')).length===1);
+c('the editor keeps clear of the fixed bottom bar when scrolled to',await p.evaluate(()=>{const e=document.querySelector('.ed');return !e||parseFloat(getComputedStyle(e).scrollMarginBottom)>=100}));
 // phone layout: one-line rows that open in place
 await p.setViewportSize({width:390,height:900});await p.waitForTimeout(300);
 c('phone shows tidy rows, not the table',(await p.$$('.gt')).length===0&&(await p.$$('.gn .hd2')).length===1);

@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.97.2 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.2_quickpick.zip | v3.97.1
 v3.97.1 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.1_tidylists.zip | v3.97.0
 v3.97.0 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.0_easyalloc.zip | v3.96.3
 v3.96.3 | 12-Dec-2026 | RFU_Club_Dashboard_v3.96.3_dangerwhy.zip | v3.96.2
@@ -480,6 +481,17 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.97.2 - Fixtures team page: quick picks, date list, fixes from QA
+- Owner request (13-Dec-2026): QA notes on the new fixtures page.
+- New: under Opposition, clubs already playing other age groups that day are offered as one-tap choices, so there is no need to search again.
+- Changed: Change date now lists the upcoming days that are already set up (with their game counts) instead of a calendar. New date and Move still use the calendar.
+- Changed: the calendar of all allocations at the bottom starts folded away behind a button, and its day boxes are shorter.
+- Fixed: the editor could end up hidden behind the Save now bar when it opened near the bottom of the screen.
+- Fixed: club crests with a white box now blend into the light table on the TV screen.
+- Not changed: the age group list already hides age groups used in that session.
+- Tests: x_alloc covers the quick pick, the date list and the folded calendar; x_pitch updated.
+- Docs: Pitch and changing room allocation, What's new
 
 v3.97.1 - Fixtures team page: tidier Edit the lists, centred table columns
 - Owner request (13-Dec-2026): the Edit the lists box was bulky and its Done button sat at the top, out of reach on a long list. The Pitch, Home, Away and KO columns in the games table should be centred.
