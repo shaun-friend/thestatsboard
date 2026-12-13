@@ -25,7 +25,7 @@ c('empty day: start card with both choices',/Nothing set up for/.test(await p.in
 c('Copy last week is off when nothing is published',await p.$eval('#cp',e=>e.disabled));
 await p.click('#do');
 const mi=await p.$$eval('.dm button',a=>a.map(x=>x.firstChild.textContent.trim()));
-c('Date options holds Change date, New date and Copy last week on an empty day',mi.join('|')==='Change date|+ New date|Copy last week');
+c('Date options holds Change date and Copy last week on an empty day, with + New date beside it',mi.join('|')==='Change date|Copy last week'&&/\+ New date/.test(await p.innerText('#nd')));
 await p.click('#do');
 await p.click('#ad');
 c('a new game offers Cancel, not Remove game',/Cancel/.test(await p.innerText('.ea'))&&!/Remove game/.test(await p.innerText('.ea')));
