@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.0 | 14-Dec-2026 | RFU_Club_Dashboard_v3.98.0_clearcounts.zip | v3.97.5
 v3.97.5 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.5_newdate.zip | v3.97.4
 v3.97.4 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.4_fullnames.zip | v3.97.3
 v3.97.3 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.3_oneline.zip | v3.97.2
@@ -484,6 +485,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.0 - Admin: clear old pitch allocation counts
+- Owner request (14-Dec-2026): the Usage by day table still held test days from before the real start on 13-Dec-2026.
+- New: Admin, Pitch allocation, under Usage by day, has a Clear old counts box. Pick a date and every day before it is removed from the table, after one confirming tap.
+- Not changed: the saved allocations, the season record and the Pitch allocation card on the Usage page (it simply shows the remaining days). Clearing cannot be undone.
+- Tests: new t_v3980 covers sign-in, date checks, clearing and the Admin box.
+- Docs: Pitch and changing room allocation, What's new
 
 v3.97.5 - Fixtures team page: New date button, clearer row buttons on a phone
 - Owner request (13-Dec-2026): make starting a new day more obvious, and make the open and close buttons on a phone easier to see.
