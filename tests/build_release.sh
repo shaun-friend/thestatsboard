@@ -159,6 +159,7 @@ sed -i "s/ly-two\"/ly-two ly-win\"/" w/ly_next.html; NODE_PATH=$(npm root -g) no
 node x_mc_win.mjs "$S/t_worker_exp.mjs" | grep -q "panels with a bar" && NODE_PATH=$(npm root -g) node x_clip_check.cjs w/ly_next_win.html 2>&1 | tail -1 | grep -q "ALL OK" || { echo "MATCH CENTRE WIN PREDICTOR FIT TEST FAILED"; exit 1; }; echo "match centre win predictor fit ok"
 NODE_PATH=$(npm root -g) node x_msg_e2e.mjs "$S/t_worker.mjs" 2>&1 | tail -1 | grep -q "ALL OK" || { echo "MESSAGES BROWSER TEST FAILED"; exit 1; }; echo "messages browser ok"
 node x_admin_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_admin_check.cjs | tail -1 | grep -q "ALL OK" || { echo "ADMIN PAGE TEST FAILED"; exit 1; }; echo "admin page ok"
+NODE_PATH=$(npm root -g) node x_ready.cjs | tail -1 | grep -q "ALL OK" || { echo "READY TEST FAILED"; exit 1; }; echo "ready fold ok"
 NODE_PATH=$(npm root -g) node x_overview.cjs | tail -1 | grep -q "ALL OK" || { echo "ADMIN OVERVIEW TEST FAILED"; exit 1; }; echo "admin overview ok"
 node x_wc_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_wc_shot.cjs | tail -1 | grep -q "ALL OK" || { echo "WIN CHANCE PAGE TEST FAILED"; exit 1; }; echo "win chance pages ok"
 node x_rows.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_rows_check.cjs | tail -1 | grep -q "ALL OK" || { echo "MATCH CENTRE ROWS TEST FAILED"; exit 1; }; echo "match centre rows ok"

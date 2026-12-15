@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.98.3 15-Dec-2026 Admin Pitch allocation: completed Is it ready? checks folded away.
 //   v3.98.2 15-Dec-2026 Admin: Clear old counts no longer enables Save changes.
 //   v3.98.1 15-Dec-2026 Admin, Pitch allocation: Clear old counts box restyled; 1 game wording.
 //   v3.98.0 14-Dec-2026 Admin, Pitch allocation: Clear old counts removes Usage by day rows before a chosen date.
@@ -485,7 +486,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.98.2";
+const VERSION = "v3.98.3";
 const BUILD_DATE = "15-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -521,6 +522,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.3 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.3_foldready.zip | v3.98.2
 v3.98.2 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.2_nosavebar.zip | v3.98.1
 v3.98.1 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.1_tidyclear.zip | v3.98.0
 v3.98.0 | 14-Dec-2026 | RFU_Club_Dashboard_v3.98.0_clearcounts.zip | v3.97.5
@@ -978,6 +980,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.3 - Admin: completed checks are folded away
+- Owner request (15-Dec-2026): the Is it ready? list showed every finished check, which is a lot to scroll past.
+- Changed: when every check is done the list is one line, All 6 checks done, with an arrow to open it. When something is missing only the missing checks show, with a Show completed line to open the rest.
+- Changed: How quickly changes show is folded into a closed section like TV screen and phone view.
+- Not changed: what is checked, the Done and Not set labels and the links to where each is set.
+- Tests: new t_v3983 checks the folded list with everything done and with one check missing.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.98.2 - Admin: Clear old counts no longer enables Save changes
 - Owner report (15-Dec-2026): picking a date in the Clear old counts box turned on Save changes and the Unsaved changes label.
@@ -4305,6 +4315,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.98.3", "Admin, Pitch allocation: finished checks in Is it ready? are folded away."],
       ["v3.98.2", "Admin, Pitch allocation: clearing old counts no longer switches on Save changes."],
       ["v3.98.1", "Admin, Pitch allocation: the Clear old counts box is tidier and the table says 1 game."],
       ["v3.98.0", "Admin, Pitch allocation: a Clear old counts box removes usage days before a date you choose."],
@@ -5674,7 +5685,7 @@ ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When t
 <details class="pmo" id="pmo"><summary><span><b>TV screen and phone view</b><small>Rarely needed: the signage address and the parents' link with its QR code.</small></span></summary><div class="pmb"><div class="pm"><b>TV screen</b><small>For the clubhouse signage. Never part of the TV rotation, so it needs its own address in the signage system.</small><div class="adr" id="ad-t"></div><div class="pb"><a class="pgh" href="/pitch-and-changing-room-allocation">Open</a><button type="button" class="pgh" data-cp="t">Copy address</button></div></div>
 <div class="pm" style="border-top:1px solid #2a3a33;padding-top:14px"><b>Parents' phone view</b><small>What the QR code opens. Today's allocations, weather and ground information.</small><div class="pq"><div style="flex:1;min-width:220px"><div class="adr" id="ad-p"></div><div class="pb"><a class="pgh" href="/pitch-and-changing-room-allocation/phone">Open</a><button type="button" class="pgh" data-cp="p">Copy address</button><button type="button" class="pgh" id="qrdl">Download QR code</button></div></div><span id="qrh" class="qrh" role="img" aria-label="QR code for the parents phone view"></span></div></div></div></details></div>
 <div class="nb"><div class="nh"><div><b>Is it ready?</b><small>Everything the screens need. Anything not done shows what is missing and links to where it is set.</small></div></div><div id="rdy"><div class="rd"><small>Loading...</small></div></div></div>
-<div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
+<div class="nb"><details class="pmo" style="margin-top:0"><summary><span><b>How quickly changes show</b><small>Up to 2 minutes to reach the TV screen and phones.</small></span></summary><div class="pmb"><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></details></div></div>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
 <div class="cd" style="overflow-x:auto"><table id="pu" style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;color:#7fd89a"><th style="padding:6px 8px">Date</th><th style="padding:6px 8px">Allocation</th><th style="padding:6px 8px">Phone visits</th><th style="padding:6px 8px">Via QR code</th><th style="padding:6px 8px">TV loads</th></tr></thead><tbody><tr><td colspan="5" style="padding:8px">Loading...</td></tr></tbody></table></div>
 <div class="cd" id="pcbox" style="margin-top:30px;padding:16px 18px"><b style="font-size:17px">Clear old counts</b><p class="sub" style="margin:6px 0 0">Removes the counts for every day before the date you choose, for example to drop the test days from before launch. The saved allocations and the season record are not touched. This cannot be undone.</p><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:12px"><div><div class="l" style="margin-top:0">Clear counts before</div><input class="in" type="date" id="pcd" style="margin-top:6px;min-width:200px"></div><button type="button" class="btn" id="pcb" style="flex:0 0 auto;width:auto;background:transparent;border:1.5px solid #c8454c;color:#ff9a9f;height:46px;padding:0 22px">Clear</button></div><div id="pcm" role="status" style="margin-top:12px;font-size:14px;color:#ffd166"></div></div>
@@ -5698,12 +5709,15 @@ var t=j.today,n=j.next,tm="";if(t.at){var d=new Date(t.at);if(!isNaN(d.getTime()
 tile("pt1","Today, "+dl(t.date),t.n?"<b>"+t.n+" game"+(t.n===1?"":"s")+"</b> published":"<b>Nothing published today</b>",tm,!1,!1);
 tile("pt2","Next up, "+dl(n.date),n.n?"<b>"+n.n+" game"+(n.n===1?"":"s")+"</b> set up":"<b>Nothing set up yet</b>","",!n.n,!n.n);
 $("pt1").querySelector("b").outerHTML=$("pt1").querySelector("b").innerHTML;$("pt2").querySelector("b").outerHTML=$("pt2").querySelector("b").innerHTML;
-var h="";h+=row(j.pin,"Fixtures PIN",j.pin?"FIXTURES_PIN is set, so the fixtures team can sign in.":"The fixtures team can only sign in with the club PIN. Add a FIXTURES_PIN variable in Cloudflare to give them their own.","","");
-h+=row(j.pitches>0&&j.rooms>0,"Pitches and changing rooms",j.pitches+" pitch"+(j.pitches===1?"":"es")+" and "+j.rooms+" changing room"+(j.rooms===1?"":"s")+" are in the lists.","Edit the lists",CP.m);
-h+=row(!!P.pc,"Ground postcode",P.pc?H(P.pc)+". Used for the weather on the phone view.":"Without it the weather and Directions are off on the phone view.","System settings","#system/pitch/ground");
-h+=row(P.msg,"General message",P.msg?"Shown on the phone view and the TV.":"Nothing is shown to parents apart from the allocations.","System settings","#system/pitch/messages");
-h+=row(j.logo,"Club logo",j.logo?"Shown in the TV header and on the phone view.":"No logo yet, so no logo shows in the TV header or on the phone view.","Upload","#system/pitch/club");
-h+=row(P.loc>0,"Locations",P.loc>0?P.loc+" place"+(P.loc===1?"":"s")+" shown to parents.":"None added. Parents see no map links until you add one.","System settings","#system/pitch/ground");
+var R=[];function r2(ok,t,d,l,h){R.push([!!ok,row(ok,t,d,l,h)])}r2(j.pin,"Fixtures PIN",j.pin?"FIXTURES_PIN is set, so the fixtures team can sign in.":"The fixtures team can only sign in with the club PIN. Add a FIXTURES_PIN variable in Cloudflare to give them their own.","","");
+r2(j.pitches>0&&j.rooms>0,"Pitches and changing rooms",j.pitches+" pitch"+(j.pitches===1?"":"es")+" and "+j.rooms+" changing room"+(j.rooms===1?"":"s")+" are in the lists.","Edit the lists",CP.m);
+r2(!!P.pc,"Ground postcode",P.pc?H(P.pc)+". Used for the weather on the phone view.":"Without it the weather and Directions are off on the phone view.","System settings","#system/pitch/ground");
+r2(P.msg,"General message",P.msg?"Shown on the phone view and the TV.":"Nothing is shown to parents apart from the allocations.","System settings","#system/pitch/messages");
+r2(j.logo,"Club logo",j.logo?"Shown in the TV header and on the phone view.":"No logo yet, so no logo shows in the TV header or on the phone view.","Upload","#system/pitch/club");
+r2(P.loc>0,"Locations",P.loc>0?P.loc+" place"+(P.loc===1?"":"s")+" shown to parents.":"None added. Parents see no map links until you add one.","System settings","#system/pitch/ground");
+var nd=R.filter(function(x){return x[0]}).length,tot=R.length,todo=R.filter(function(x){return !x[0]}).map(function(x){return x[1]}).join(""),dn=R.filter(function(x){return x[0]}).map(function(x){return x[1]}).join("");
+function fo(t,sm,b,o){return '<details class="pmo"'+(o?' open':'')+'><summary><span><b>'+t+'</b><small>'+sm+'</small></span></summary><div class="pmb">'+b+'</div></details>'}
+var h=nd===tot?fo("All "+tot+" checks done","Everything the screens need is set. Tap to see the list.",dn):todo+(nd?fo("Show completed ("+nd+")","The checks that are already done.",dn):"");
 $("rdy").innerHTML=h}).catch(function(){$("rdy").innerHTML='<div class="rd"><small>Could not load the checklist. Reload the page to try again.</small></div>'})})();</script>
 </section>
 <section class="sec" id="s-status" hidden><h1>Site status</h1><p class="sub">Maintenance mode and its pun lines.</p>
