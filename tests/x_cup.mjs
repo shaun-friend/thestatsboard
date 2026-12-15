@@ -80,7 +80,7 @@ const stk=await (await w.fetch(req2('/?view=stack&layout=tv&season=2026-2027&tea
 const sj2=await (await w.fetch(req2('/?season=2026-2027&competition=1699&division=75791&team=55001&teamName=Ivybridge%20U18&friendlyName=Ivybridge%20U18&format=summary'),env2,ctx)).json();
 console.log('summary next:',sj2.next&&(sj2.next.homeName+' v '+sj2.next.awayName+' | '+(sj2.next.comp||'league')),'| last:',sj2.last&&((sj2.last.comp||'league')+' '+sj2.last.homeScore+'-'+sj2.last.awayScore));
 const opp=await (await w.fetch(req2('/?'+base+'&view=opposition'),env2,ctx)).text();
-const oppHead=(/<h1>Opposition report: ([^<]*)</.exec(opp)||[])[1];
+const oppHead=(/<span class="on">([^<]*)</.exec(opp)||[])[1];
 console.log('opposition:',oppHead,'| cup tag:',/<span class="tag">Devon Colts Cup</.test(opp));
 if(SC==='league'){
  ok('Match Centre: league next has no cup name',!/class="ccomp"/.test(stk));

@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.5 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.5_oppname.zip | v3.98.4
 v3.98.4 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.4_oppheader.zip | v3.98.3
 v3.98.3 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.3_foldready.zip | v3.98.2
 v3.98.2 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.2_nosavebar.zip | v3.98.1
@@ -489,6 +490,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.5 - Opposition report: heading and team name on separate lines
+- Owner request (15-Dec-2026): the team name must never sit on the same line as the heading, and the details under it should line up with the left edge.
+- Changed: the top of the report shows Opposition report as a small green label with the team name on its own line below it, beside the crest. The tags, date and ground line now start at the left edge, in line with the crest and the buttons. Phone and wide screens match; the crest is slightly smaller on a phone.
+- Not changed: the wording, the tags, the browser tab title, the WhatsApp share text and the rest of the report.
+- Tests: new t_v3985 checks the label and name are separate and the details sit outside the crest row; the cup test reads the new markup.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.98.4 - Opposition report: header lines up on a phone
 - Owner report (15-Dec-2026): on a phone the crest sat low beside a two-line title, so the top of the report looked out of line.
