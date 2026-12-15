@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.2 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.2_nosavebar.zip | v3.98.1
 v3.98.1 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.1_tidyclear.zip | v3.98.0
 v3.98.0 | 14-Dec-2026 | RFU_Club_Dashboard_v3.98.0_clearcounts.zip | v3.97.5
 v3.97.5 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.5_newdate.zip | v3.97.4
@@ -486,6 +487,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.2 - Admin: Clear old counts no longer enables Save changes
+- Owner report (15-Dec-2026): picking a date in the Clear old counts box turned on Save changes and the Unsaved changes label.
+- Fixed: the Clear old counts box is now left out of the page's unsaved-changes tracking, like the Audit log. Clearing takes effect straight away and was never part of Save changes.
+- Not changed: how clearing works, the saved allocations and the season record.
+- Tests: new t_v3982 checks the box is excluded from the tracker and the rest of Admin still is tracked.
+- Docs: none - behaviour fix only; no feature or setting changed.
 
 v3.98.1 - Admin: tidier Clear old counts box
 - Owner request (15-Dec-2026): the Clear old counts box needed more separation from the table and proper styling.
