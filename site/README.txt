@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.1 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.1_tidyclear.zip | v3.98.0
 v3.98.0 | 14-Dec-2026 | RFU_Club_Dashboard_v3.98.0_clearcounts.zip | v3.97.5
 v3.97.5 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.5_newdate.zip | v3.97.4
 v3.97.4 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.4_fullnames.zip | v3.97.3
@@ -485,6 +486,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.1 - Admin: tidier Clear old counts box
+- Owner request (15-Dec-2026): the Clear old counts box needed more separation from the table and proper styling.
+- Changed: the box has a clear gap above it, a dark date field matching the other Admin fields with its label above, and a red-outlined Clear button that turns solid red on the confirming tap. The confirmation message shows in amber below.
+- Changed: the Usage by day table now says "1 game" instead of "1 games".
+- Not changed: how clearing works, the saved allocations and the season record.
+- Tests: existing tests cover the box and the clearing.
+- Docs: none - styling and wording only; no feature or setting changed.
 
 v3.98.0 - Admin: clear old pitch allocation counts
 - Owner request (14-Dec-2026): the Usage by day table still held test days from before the real start on 13-Dec-2026.

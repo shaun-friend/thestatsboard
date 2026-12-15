@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.98.1 15-Dec-2026 Admin, Pitch allocation: Clear old counts box restyled; 1 game wording.
 //   v3.98.0 14-Dec-2026 Admin, Pitch allocation: Clear old counts removes Usage by day rows before a chosen date.
 //   v3.97.5 13-Dec-2026 Fixtures team page: + New date button beside Date options, larger yellow row arrows on a phone.
 //   v3.97.4 13-Dec-2026 Fixtures team page and screens: bigger yellow list arrows, full day name on the TV, home team name back on the phone list.
@@ -483,8 +484,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.98.0";
-const BUILD_DATE = "14-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.98.1";
+const BUILD_DATE = "15-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -519,6 +520,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.1 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.1_tidyclear.zip | v3.98.0
 v3.98.0 | 14-Dec-2026 | RFU_Club_Dashboard_v3.98.0_clearcounts.zip | v3.97.5
 v3.97.5 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.5_newdate.zip | v3.97.4
 v3.97.4 | 13-Dec-2026 | RFU_Club_Dashboard_v3.97.4_fullnames.zip | v3.97.3
@@ -974,6 +976,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.1 - Admin: tidier Clear old counts box
+- Owner request (15-Dec-2026): the Clear old counts box needed more separation from the table and proper styling.
+- Changed: the box has a clear gap above it, a dark date field matching the other Admin fields with its label above, and a red-outlined Clear button that turns solid red on the confirming tap. The confirmation message shows in amber below.
+- Changed: the Usage by day table now says "1 game" instead of "1 games".
+- Not changed: how clearing works, the saved allocations and the season record.
+- Tests: existing tests cover the box and the clearing.
+- Docs: none - styling and wording only; no feature or setting changed.
 
 v3.98.0 - Admin: clear old pitch allocation counts
 - Owner request (14-Dec-2026): the Usage by day table still held test days from before the real start on 13-Dec-2026.
@@ -4286,6 +4296,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.98.1", "Admin, Pitch allocation: the Clear old counts box is tidier and the table says 1 game."],
       ["v3.98.0", "Admin, Pitch allocation: a Clear old counts box removes usage days before a date you choose."],
       ["v3.97.5", "Fixtures team page: a + New date button beside Date options, and clearer open and close arrows on a phone."],
       ["v3.97.4", "Pitch allocation: the TV shows the full day, the phone list names the home team, and the list sections are easier to spot."],
@@ -5656,7 +5667,7 @@ ${sw("fb", s.features.webfallback, "England Rugby website as a back-up", "When t
 <div class="nb"><div class="nh"><div><b>How quickly changes show</b><small>The allocation is cached to keep Cloudflare usage low, so a change made on the fixtures team page can take up to 2 minutes to reach the TV screen and the parents&rsquo; phones. Set the day up in good time rather than on the morning.</small></div></div></div></div>
 <h1 style="margin-top:26px;font-size:20px">Usage by day</h1><p class="sub">Each day that has an allocation, or any visits. Phone visits are page opens on a phone or computer; Via QR code are the ones that came from the QR code on the screen; TV loads are times the TV screen page opened. Counts are approximate and hold no visitor details.</p>
 <div class="cd" style="overflow-x:auto"><table id="pu" style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;color:#7fd89a"><th style="padding:6px 8px">Date</th><th style="padding:6px 8px">Allocation</th><th style="padding:6px 8px">Phone visits</th><th style="padding:6px 8px">Via QR code</th><th style="padding:6px 8px">TV loads</th></tr></thead><tbody><tr><td colspan="5" style="padding:8px">Loading...</td></tr></tbody></table></div>
-<div class="cd"><b>Clear old counts</b><p class="sub" style="margin:4px 0 10px">Removes the counts for every day before the date you choose, for example to drop the test days from before launch. The saved allocations and the season record are not touched. This cannot be undone.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="sub" for="pcd" style="margin:0">Clear counts before</label><input type="date" id="pcd" style="min-height:44px"><button type="button" class="bt" id="pcb">Clear</button></div><div id="pcm" class="sub" style="margin-top:8px" role="status"></div></div>
+<div class="cd" style="margin-top:30px;padding:16px 18px"><b style="font-size:17px">Clear old counts</b><p class="sub" style="margin:6px 0 0">Removes the counts for every day before the date you choose, for example to drop the test days from before launch. The saved allocations and the season record are not touched. This cannot be undone.</p><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:12px"><div><div class="l" style="margin-top:0">Clear counts before</div><input class="in" type="date" id="pcd" style="margin-top:6px;min-width:200px"></div><button type="button" class="btn" id="pcb" style="flex:0 0 auto;width:auto;background:transparent;border:1.5px solid #c8454c;color:#ff9a9f;height:46px;padding:0 22px">Clear</button></div><div id="pcm" role="status" style="margin-top:12px;font-size:14px;color:#ffd166"></div></div>
 <script>(function(){var $=function(i){return document.getElementById(i)},PT="/pitch-and-changing-room-allocation";
 ${PT_HELP_JS}
 ${PT_QR_FN}
@@ -5797,11 +5808,11 @@ var tvLink=location.origin+"/"+TVI.slug+"/tv";$("tvlk").textContent=tvLink.repla
 $("tvcp").addEventListener("click",function(){var b=$("tvcp");function done(t){b.textContent=t;setTimeout(function(){b.textContent="Copy link"},2500)}try{navigator.clipboard.writeText(tvLink).then(function(){done("Copied")},function(){done("Select and copy it")})}catch(e){done("Select and copy it")}});
 tvDraw();
 (function(){var t=$("pu");if(!t)return;function dl(d){try{return new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}catch(e){return d}}
-fetch("/api/pitch/usage").then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;var h="";j.days.forEach(function(d){h+='<tr style="border-top:1px solid #1d2a27"><td style="padding:6px 8px">'+dl(d.date)+(d.date===j.today?" (today)":"")+'</td><td style="padding:6px 8px">'+(d.pub?d.pub+" games":"-")+'</td><td style="padding:6px 8px">'+d.ph+'</td><td style="padding:6px 8px">'+d.qr+'</td><td style="padding:6px 8px">'+d.tv+'</td></tr>'});t.querySelector("tbody").innerHTML=h||'<tr><td colspan="5" style="padding:8px">No visits counted yet.</td></tr>'}).catch(function(){t.querySelector("tbody").innerHTML='<tr><td colspan="5" style="padding:8px">Could not load.</td></tr>'})})();
-(function(){var d=$("pcd"),bt=$("pcb"),m=$("pcm"),arm="";if(!d||!bt)return;function dl(x){try{return new Date(x+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}catch(e){return x}}function reload(){var t=$("pu");fetch("/api/pitch/usage").then(function(r){return r.json()}).then(function(j){if(!j.ok)return;var h="";j.days.forEach(function(x){h+='<tr style="border-top:1px solid #1d2a27"><td style="padding:6px 8px">'+dl(x.date)+(x.date===j.today?" (today)":"")+'</td><td style="padding:6px 8px">'+(x.pub?x.pub+" games":"-")+'</td><td style="padding:6px 8px">'+x.ph+'</td><td style="padding:6px 8px">'+x.qr+'</td><td style="padding:6px 8px">'+x.tv+'</td></tr>'});t.querySelector("tbody").innerHTML=h||'<tr><td colspan="5" style="padding:8px">No visits counted yet.</td></tr>'})}
-d.addEventListener("change",function(){arm="";bt.textContent="Clear";m.textContent=""});
-bt.addEventListener("click",function(){if(!d.value){m.textContent="Choose a date first.";return}if(arm!==d.value){arm=d.value;bt.textContent="Yes, clear counts before "+d.value;m.textContent="Tap again to confirm. Every day before "+d.value+" will be removed from this table.";return}
-bt.disabled=true;fetch("/api/pitch/usage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:"clear",before:d.value})}).then(function(r){return r.json()}).then(function(j){bt.disabled=false;arm="";bt.textContent="Clear";if(!j.ok){m.textContent=j.error||"Could not clear.";return}m.textContent=j.cleared===1?"Cleared 1 day.":"Cleared "+j.cleared+" days.";reload()}).catch(function(){bt.disabled=false;arm="";bt.textContent="Clear";m.textContent="Could not clear. Try again."})})})();
+fetch("/api/pitch/usage").then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;var h="";j.days.forEach(function(d){h+='<tr style="border-top:1px solid #1d2a27"><td style="padding:6px 8px">'+dl(d.date)+(d.date===j.today?" (today)":"")+'</td><td style="padding:6px 8px">'+(d.pub?(d.pub===1?"1 game":d.pub+" games"):"-")+'</td><td style="padding:6px 8px">'+d.ph+'</td><td style="padding:6px 8px">'+d.qr+'</td><td style="padding:6px 8px">'+d.tv+'</td></tr>'});t.querySelector("tbody").innerHTML=h||'<tr><td colspan="5" style="padding:8px">No visits counted yet.</td></tr>'}).catch(function(){t.querySelector("tbody").innerHTML='<tr><td colspan="5" style="padding:8px">Could not load.</td></tr>'})})();
+(function(){var d=$("pcd"),bt=$("pcb"),m=$("pcm"),arm="";if(!d||!bt)return;function rs(){arm="";bt.textContent="Clear";bt.style.background="transparent";bt.style.color="#ff9a9f"}function dl(x){try{return new Date(x+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}catch(e){return x}}function reload(){var t=$("pu");fetch("/api/pitch/usage").then(function(r){return r.json()}).then(function(j){if(!j.ok)return;var h="";j.days.forEach(function(x){h+='<tr style="border-top:1px solid #1d2a27"><td style="padding:6px 8px">'+dl(x.date)+(x.date===j.today?" (today)":"")+'</td><td style="padding:6px 8px">'+(x.pub?(x.pub===1?"1 game":x.pub+" games"):"-")+'</td><td style="padding:6px 8px">'+x.ph+'</td><td style="padding:6px 8px">'+x.qr+'</td><td style="padding:6px 8px">'+x.tv+'</td></tr>'});t.querySelector("tbody").innerHTML=h||'<tr><td colspan="5" style="padding:8px">No visits counted yet.</td></tr>'})}
+d.addEventListener("change",function(){rs();m.textContent=""});
+bt.addEventListener("click",function(){if(!d.value){m.textContent="Choose a date first.";return}if(arm!==d.value){arm=d.value;bt.textContent="Yes, clear counts before "+d.value;bt.style.background="#c8454c";bt.style.color="#fff";m.textContent="Tap again to confirm. Every day before "+d.value+" will be removed from this table.";return}
+bt.disabled=true;fetch("/api/pitch/usage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:"clear",before:d.value})}).then(function(r){return r.json()}).then(function(j){bt.disabled=false;rs();if(!j.ok){m.textContent=j.error||"Could not clear.";return}m.textContent=j.cleared===1?"Cleared 1 day.":"Cleared "+j.cleared+" days.";reload()}).catch(function(){bt.disabled=false;rs();m.textContent="Could not clear. Try again."})})})();
 var SG="pitch",SECS=["home","teams","notices","system","tv","pitch","paired","data","status","audit"],OLD={screens:"system/mc",privacy:"system/cnt",access:"system/signin"};
 function route(){var h=location.hash.replace("#",""),gp="";if(OLD[h])h=OLD[h];if(h.indexOf("/")>0){gp=h.slice(h.indexOf("/")+1);h=h.slice(0,h.indexOf("/"))}var tb="";if(gp.indexOf("/")>0){tb=gp.slice(gp.indexOf("/")+1);gp=gp.slice(0,gp.indexOf("/"))}if(gp==="club"||gp==="ground"){tb=gp;gp="pitch"}if(gp==="pitch"&&tb)ptTab(tb);if(SECS.indexOf(h)<0)h="home";SECS.forEach(function(k){$("s-"+k).hidden=k!==h});[].forEach.call(document.querySelectorAll(".adn a[data-s]"),function(a){var on=a.getAttribute("data-s")===h;a.classList.toggle("on",on);if(on&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}});if(h==="system")sgShow(gp||SG)}
 addEventListener("hashchange",route);route();
