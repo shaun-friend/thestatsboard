@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.4 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.4_oppheader.zip | v3.98.3
 v3.98.3 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.3_foldready.zip | v3.98.2
 v3.98.2 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.2_nosavebar.zip | v3.98.1
 v3.98.1 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.1_tidyclear.zip | v3.98.0
@@ -488,6 +489,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.4 - Opposition report: header lines up on a phone
+- Owner report (15-Dec-2026): on a phone the crest sat low beside a two-line title, so the top of the report looked out of line.
+- Fixed: on a narrow screen the crest now lines up with the top of the title. Wide screens are unchanged.
+- Not changed: the title wording, the tags and the rest of the report.
+- Tests: new t_v3984 checks the narrow-screen rule is present and applies to this page only.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.98.3 - Admin: completed checks are folded away
 - Owner request (15-Dec-2026): the Is it ready? list showed every finished check, which is a lot to scroll past.

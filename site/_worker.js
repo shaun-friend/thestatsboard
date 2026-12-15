@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.98.4 15-Dec-2026 Opposition report: header crest lines up with the title on a phone.
 //   v3.98.3 15-Dec-2026 Admin Pitch allocation: completed Is it ready? checks folded away.
 //   v3.98.2 15-Dec-2026 Admin: Clear old counts no longer enables Save changes.
 //   v3.98.1 15-Dec-2026 Admin, Pitch allocation: Clear old counts box restyled; 1 game wording.
@@ -486,7 +487,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.98.3";
+const VERSION = "v3.98.4";
 const BUILD_DATE = "15-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -522,6 +523,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.4 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.4_oppheader.zip | v3.98.3
 v3.98.3 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.3_foldready.zip | v3.98.2
 v3.98.2 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.2_nosavebar.zip | v3.98.1
 v3.98.1 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.1_tidyclear.zip | v3.98.0
@@ -980,6 +982,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.4 - Opposition report: header lines up on a phone
+- Owner report (15-Dec-2026): on a phone the crest sat low beside a two-line title, so the top of the report looked out of line.
+- Fixed: on a narrow screen the crest now lines up with the top of the title. Wide screens are unchanged.
+- Not changed: the title wording, the tags and the rest of the report.
+- Tests: new t_v3984 checks the narrow-screen rule is present and applies to this page only.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.98.3 - Admin: completed checks are folded away
 - Owner request (15-Dec-2026): the Is it ready? list showed every finished check, which is a lot to scroll past.
@@ -4315,6 +4324,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.98.4", "Opposition report: the crest and title at the top line up properly on a phone."],
       ["v3.98.3", "Admin, Pitch allocation: finished checks in Is it ready? are folded away."],
       ["v3.98.2", "Admin, Pitch allocation: clearing old counts no longer switches on Save changes."],
       ["v3.98.1", "Admin, Pitch allocation: the Clear old counts box is tidier and the table says 1 game."],
@@ -10629,7 +10639,7 @@ ${themeToggleScript}
       const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${theme === "light" ? "#eef2ef" : "#080b0d"}"><title>Opposition report${oppTitle ? " - " + e(oppTitle) : ""}</title>
 <style>
 ${MENU_CSS}
-.ph{display:flex;align-items:center;gap:12px;margin:8px 0 14px}.ph>div:last-child{min-width:0}.crest.hdc{width:56px;height:56px;flex-basis:56px}.crest.hdc .ini{font-size:17px}.sub .dt{display:block;margin-top:2px}h1{font-size:21px;margin:0 0 4px;line-height:1.15}.sub{color:#93a59b;font-size:14px;margin:0;line-height:1.7}table.wdl td:not(:first-child),table.wdl th:not(:first-child){width:15%;font-weight:700}table.wdl td:not(:first-child){font-size:16px}.pl{display:flex;gap:8px}
+.ph{display:flex;align-items:center;gap:12px;margin:8px 0 14px}.ph>div:last-child{min-width:0}@media(max-width:600px){.ph{align-items:flex-start}.ph .crest.hdc{margin-top:2px}}.crest.hdc{width:56px;height:56px;flex-basis:56px}.crest.hdc .ini{font-size:17px}.sub .dt{display:block;margin-top:2px}h1{font-size:21px;margin:0 0 4px;line-height:1.15}.sub{color:#93a59b;font-size:14px;margin:0;line-height:1.7}table.wdl td:not(:first-child),table.wdl th:not(:first-child){width:15%;font-weight:700}table.wdl td:not(:first-child){font-size:16px}.pl{display:flex;gap:8px}
 .tag{display:inline-block;background:#1d2b36;color:#9ccaf0;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin:0 6px 6px 0}
 .grid{display:flex;flex-direction:column;gap:12px}
 .gc{display:flex;flex-direction:column;gap:14px;min-width:0}.gh{font-size:15px;margin:0 0 6px 2px;color:#eef4f0;font-weight:700;letter-spacing:0;text-transform:none}
