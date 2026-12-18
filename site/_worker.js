@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.0 18-Dec-2026 TV: Top scorers page (10 or 15 rows) and a Preview eye on every rotation row.
 //   v3.98.6 18-Dec-2026 DEV probe: new Scorers search card (testing only).
 //   v3.98.5 15-Dec-2026 Opposition report: heading label and team name on separate lines, details aligned left.
 //   v3.98.4 15-Dec-2026 Opposition report: header crest lines up with the title on a phone.
@@ -489,7 +490,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.98.6";
+const VERSION = "v3.99.0";
 const BUILD_DATE = "18-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -504,6 +505,7 @@ How releases are controlled
 - Test on DEV first (PIN protected), compare /version on both sites, then deploy the same zip to PROD.
 
 Parked ideas (not built; move a line to the release table when it ships). Tidied 02-Dec-2026: finished items removed.
+- Quieter test runs (idea 18-Dec-2026, banked by the owner as number 9; nothing built): the release build repeats many near-identical checks; trim the repeats so a build and the CI run are quicker without losing coverage.
 - Club sponsors on the TV (idea 26-Nov-2026, parked by the owner: not now): the data side is built (v3.8x: a Club sponsors section and a description for each sponsor). Showing club sponsors on a TV page or an all-club slide is not built.
 - Shorter links (idea 14-Nov-2026, follows v3.29 Our teams; nothing built): now that Admin holds each team's number, league and name, a link could be just /?team=11039&view=fixtures&layout=tv, with the competition, division, team name and friendly name looked up from the Our teams list. The long links keep working. A later step could stop honouring friendlyName in a link at all, so names are only ever set in Admin and every link stays short.
 - Club-name addresses for several clubs (idea 14-Nov-2026, the eventual address the owner wants; nothing built): thestatsboard.co.uk/<name> (for example /ivybridge) opens that club's own site, with its own Our teams list, colours, PIN and settings. v3.29 stores the team list inside the club's own settings record, and every page reads it through one lookup, so this can be added without reworking the pages. To settle later: whether the name in the address is the club or a team, how a club signs up, one PIN and settings record per club, and what the bare address shows.
@@ -525,6 +527,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.0 | 18-Dec-2026 | RFU_Club_Dashboard_v3.99.0_topscorers.zip | v3.98.6
 v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
 v3.98.5 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.5_oppname.zip | v3.98.4
 v3.98.4 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.4_oppheader.zip | v3.98.3
@@ -985,6 +988,16 @@ v3.74.0 - Sponsors thank-you TV page
 - Sponsors tab: new All logos and players view (cards with logo and player chips; filters and team box apply; click a card to edit it).
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
+- Docs: TV rotation (one rotating link), What's new
+
+v3.99.0 - TV: Top scorers page, and a Preview eye on every TV rotation row
+- Owner request (18-Dec-2026): a TV page showing the top try scorers and top points scorers for each team, with a quick way to preview a page from the rotation list.
+- New: Top scorers TV page (/scorers-tv). Two panels, Top try scorers and Top points scorers, for this season. Full names, positions as 1st 2nd 3rd (tied players share a position, shown 4th=), a gold silver and bronze cup beside the first three, and the team crest in the header. Source is the RFU team statistics.
+- New: in TV rotation, each team can add Top scorers from Add a page. A Rows choice sets 10 or 15 players per list (10 by default; players tied at the last place are all shown). It is off by default for every team and is not part of Add all pages.
+- New: a small eye button on every TV rotation row opens a live preview of that page under the row, with today's real data and an Open full screen link. Opening a preview does not mark the page as changed.
+- Left out on purpose: names the RFU withholds (shown as stars) and youth teams (Under 18 and below), which the RFU does not publish. A team with no scorers yet is skipped in the rotation until there are some.
+- Request limit: 1 outside call per team page (the RFU team statistics), kept for 6 hours. The rotation itself makes no outside calls.
+- Not changed: the other TV pages, phone pages and the Match Centre.
 - Docs: TV rotation (one rotating link), What's new
 
 v3.98.6 - Test site only: Scorers search card on the RFU testing page
@@ -3966,6 +3979,7 @@ const DOCS = [
     { v: "/contact", values: "from", where: "Public", what: "The Message the Stats Board form. from is the page the visitor came from (a path on this site), filled in by the Message us link.", ex: [["Message form", "/contact"]] },
     { v: "/matchday", values: "none", where: "Club PIN", what: "Match day: the team sheets our teams have entered for a chosen match day, in shirt order, with each player's sponsor, who is available to sponsor, withheld names and new players, and a Copy list button. When more than one of our teams plays on the chosen day, a team box above the sheets lists each of them (team v opposition, Home or Away, and whether the sheet is ready); choose a team to see only that team. It starts on a team whose sheet is ready. Copy all still copies every team that has a sheet.", ex: [["Match day", "/matchday"]] },
     { v: "/sponsor-players", values: "none", where: "Club PIN", what: "Players: the club's players by team and season, with the sponsor for each, a Current tick and the team-sheet scan (Sponsors and Players).", ex: [["Player sponsors", "/sponsor-players"]] },
+    { v: "/scorers-tv", values: "team, n, theme", where: "Open (a TV frame)", what: "The Top scorers page for the TV rotation: a team's top try scorers and top points scorers this season from the RFU. team is the team number, n is 10 or 15 rows in each list. Used by the rotator; switched on per team in Admin, TV rotation.", ex: [["Ten rows", "/scorers-tv?team=1&n=10"]] },
     { v: "/sponsors-tv", values: "g, p", where: "Open (a TV frame)", what: "One slide of the sponsors thank-you page for the TV rotation: g is the group (0 is the first) and p the slide (1 is the first). Used by the rotator; set up in Admin, TV rotation.", ex: [["First slide", "/sponsors-tv?g=0&p=1"]] },
     { v: "/games-off", values: "none", where: "Club PIN", what: "Games called off: mark one of a team's upcoming games as cancelled or postponed when the RFU feed has not been updated yet. Every screen then skips that game and moves on to the following one, and the Match Centre, Next game page and Fixtures board show a notice. The mark clears itself the day after the game, or press Remove if the game is back on.", ex: [["Games called off", "/games-off"]] },
     { v: "/past-meetings", values: "none", where: "Club PIN", what: "Past meetings: choose one of our teams and search for another club to see every meeting the RFU results feed holds, with the score and a win, draw or loss, and how far back the feed goes. One season is read at a time, from the current season back.", ex: [["Past meetings", "/past-meetings"]] },
@@ -4342,6 +4356,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.0", "TV rotation has a new Top scorers page (top try scorers and top points scorers, 10 or 15 per list) and a small eye button on every row that previews the page with today's real data."],
       ["v3.98.6", "Test site only: the RFU testing page has a new Scorers search card. It does not change anything on the live site."],
       ["v3.98.5", "Opposition report: the heading is a small label with the team name on its own line, and the details line up with the left edge."],
       ["v3.98.4", "Opposition report: the crest and title at the top line up properly on a phone."],
@@ -4857,6 +4872,73 @@ async function spTvCounts(s, url, anyState) {
   const season = dateSeasonName(todayIso(url, false)), teams = Array.isArray(s.club && s.club.teams) ? s.club.teams : [];
   try { return (await spTvSlides(kv, season, item, teams)).map(g => ({ n: g.n, count: g.slides.length })); } catch (_) { return []; }
 }
+// v3.99.0: Top scorers TV page. The RFU data service already ranks a team's players for a season and group (/stats/teamStats:
+// topTryScorers {individualId, name, count} and topBonusPointsScorers {id, name, points}, which holds the points table despite its name).
+// Names the RFU withholds come back as asterisks and are left out; sides called Under 12s, U18s and so on are never shown.
+const SC_YOUTH = /(^|[^a-z0-9])(u|under)[ -]?\d{1,2}s?([^a-z0-9]|$)|junior|youth|mini/i;
+const scName = x => String(x == null ? "" : x).replace(/\s+/g, " ").trim();
+const scMasked = x => /\*|withheld/i.test(String(x || "")) || !scName(x);
+function scRank(list, n) { // sorted by value; equal values share a position (shown 4th=); everyone up to position n is kept, so a tie at the cut is not split
+  const a = list.slice().sort((p, q) => q.v - p.v || p.name.localeCompare(q.name)), out = [];
+  let rk = 0, prev = null;
+  for (let i = 0; i < a.length; i++) { if (a[i].v !== prev) { rk = i + 1; prev = a[i].v; } if (rk > n) break; out.push({ rk, name: a[i].name, v: a[i].v }); }
+  return out.map((r, i) => ({ ...r, tie: (i > 0 && out[i - 1].rk === r.rk) || (i < out.length - 1 && out[i + 1].rk === r.rk) }));
+}
+async function scorersData(tm, season) {
+  if (SC_YOUTH.test(String(tm.name || "") + " " + String(tm.teamName || ""))) return { youth: true, tries: [], points: [], games: 0, group: "" };
+  const j = await dsJson("/stats/teamStats", { teamId: tm.team, season, competitionId: tm.competition, groupId: tm.division });
+  const clean = (arr, key) => (Array.isArray(arr) ? arr : []).map(x => ({ name: scName(x && x.name), v: Number(x && x[key]) })).filter(x => !scMasked(x.name) && Number.isFinite(x.v) && x.v > 0);
+  const games = (Number(j && j.totalWin) || 0) + (Number(j && j.totalDraw) || 0) + (Number(j && j.totalLose) || 0);
+  return { youth: false, tries: clean(j && j.topTryScorers, "count"), points: clean(j && j.topBonusPointsScorers, "points"), games, group: scName(j && j.group && j.group.name) };
+}
+async function scorersFilter(plan, ts, url) { // drops a Top scorers step when the RFU has no scorers yet for that team (or it is a youth side)
+  if (!plan.some(p => p.k === "scorers")) return plan;
+  const teams = Array.isArray(ts.club && ts.club.teams) ? ts.club.teams : [], season = dateSeasonName(todayIso(url, false));
+  const keep = await Promise.all(plan.map(async p => {
+    if (p.k !== "scorers") return true;
+    const tm = teams.find(x => String(x.team) === p.tm); if (!tm) return false;
+    try { const d = await scorersData(tm, season); return !d.youth && (d.tries.length > 0 || d.points.length > 0); } catch (_) { return true; }
+  }));
+  return plan.filter((p, i) => keep[i]);
+}
+async function scorersTvResponse(url) {
+  const s = await siteSettings(), teams = Array.isArray(s.club && s.club.teams) ? s.club.teams : [];
+  const tm = teams.find(x => String(x.team) === String(url.searchParams.get("team")) && !x.hidden);
+  const n = url.searchParams.get("n") === "15" ? 15 : 10, theme = url.searchParams.get("theme") === "light" ? "light" : "dark";
+  let d = null;
+  if (tm) { try { d = await scorersData(tm, dateSeasonName(todayIso(url, false))); } catch (_) { d = null; } }
+  return new Response(scorersTvPage(tm, d, n, theme), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
+}
+function scOrd(n) { const v = n % 100, x = ["th", "st", "nd", "rd"]; return n + (x[(v - 20) % 10] || x[v] || x[0]); }
+const SC_CUP = { 1: ["#f2c14e", "#a67c14", "Gold"], 2: ["#cfd6d3", "#7d8884", "Silver"], 3: ["#d08a52", "#8a5226", "Bronze"] };
+function scCup(k) { const c = SC_CUP[k]; return `<svg viewBox="0 0 24 24" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.2" stroke-linejoin="round" role="img" aria-label="${c[2]}"><path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none"/><path d="M12 14v4M8 21h8M9 18h6v3H9z"/></svg>`; }
+function scorersTvPage(tm, d, n, theme) {
+  const E = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const light = theme === "light", fs = n === 15 ? "1.25cqw" : "1.7cqw";
+  const name = tm ? String(tm.name || tm.short || tm.teamName || "") : "";
+  const col = (title, rows) => `<div class="pn"><h3>${title}</h3>${rows.length ? rows.map(r => `<div class="r${r.rk <= 3 ? " p" : ""}"><span class="n">${scOrd(r.rk)}${r.tie ? "=" : ""}</span><span class="c">${r.rk <= 3 ? scCup(r.rk) : ""}</span><span class="nm">${E(r.name)}</span><span class="v">${r.v}</span></div>`).join("") : '<div class="none">Nothing entered yet</div>'}</div>`;
+  let body;
+  if (!tm || !d || d.youth || (!d.tries.length && !d.points.length)) body = `<div class="msg">Top scorers will show here once scorers have been entered for this season.</div>`;
+  else body = `<div class="cols">${col("Top try scorers", scRank(d.tries, n))}${col("Top points scorers", scRank(d.points, n))}</div>`;
+  const sub = d && d.games > 0 && d.games < 80 ? "This season, " + d.games + (d.games === 1 ? " game" : " games") : "This season";
+  const crest = tm ? `<span class="cr"><img alt="" src="/api/crest?id=${E(tm.team)}" onerror="this.remove()"></span>` : "";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Top scorers - The Stats Board</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:${light ? "#f4f8f5" : "#0a100e"}}
+.w{position:fixed;inset:0;container-type:size;display:flex;align-items:center;justify-content:center}
+.f{width:min(100cqw,177.78cqh);height:min(100cqh,56.25cqw);container-type:inline-size;background:${light ? "#f4f8f5" : "#0b1110"};color:${light ? "#14231b" : "#f5f7f6"}}
+.i{box-sizing:border-box;width:100%;height:100%;padding:2.4cqw 3cqw;display:flex;flex-direction:column;--fs:${fs}}
+.hd{display:flex;align-items:center;gap:1.4cqw}.cr{width:4.6cqw;height:4.6cqw;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}.cr img{max-width:88%;max-height:88%;object-fit:contain}
+.k{font-size:1.2cqw;letter-spacing:.12em;color:${light ? "#14602f" : "#7fd89a"};font-weight:700}.tn{font-size:2.6cqw;font-weight:700}
+.mu{color:${light ? "#5b6e63" : "#91a49a"}}.rt{margin-left:auto;font-size:1.15cqw;text-align:right;line-height:1.4}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;flex:1;min-height:0;margin-top:1.6cqw}
+.pn{background:${light ? "#fff" : "#111b17"};border:1px solid ${light ? "#d5e2da" : "#1f2925"};border-radius:1.2cqw;padding:1.2cqw 1.8cqw;display:flex;flex-direction:column;min-height:0}
+.pn h3{margin:0 0 .6cqw;font-size:1.9cqw;font-weight:700}
+.r{display:grid;grid-template-columns:5.2cqw 3cqw 1fr 5cqw;align-items:center;border-top:1px solid ${light ? "#e3ece6" : "#1f2925"};flex:1;min-height:0;font-size:var(--fs)}
+.r .n{color:${light ? "#5b6e63" : "#91a49a"}}.r.p .n{font-weight:700;color:inherit}.r .v{text-align:right;font-weight:700}.r .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .c{display:flex;align-items:center}.r svg{height:calc(var(--fs)*1.5);width:calc(var(--fs)*1.5);display:block}
+.none,.msg{color:#91a49a;font-size:1.6cqw;padding:2cqw 0}.msg{margin:auto;text-align:center;max-width:70%;font-size:2.2cqw}
+.ft{font-size:1cqw;margin-top:1cqw}</style></head><body><div class="w"><div class="f"><div class="i"><div class="hd">${crest}<div><div class="k">TOP SCORERS</div><div class="tn">${E(name)}</div></div><div class="rt mu">${E(sub)}${d && d.group ? "<br>" + E(d.group) : ""}</div></div>${body}<div class="ft mu">Source: RFU Game Management System. Updated after each game. Names the RFU withholds are left out.</div></div></div></div><script>(function(){function go(){try{parent.postMessage("rfu-ver|${VERSION}","*");parent.postMessage("rfu-sr-ready","*")}catch(e){}}if(top!==self){if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)})}})();</script></body></html>`;
+}
 async function sponsorsTvResponse(url) {
   const s = await siteSettings(), item = (s.tv.items || []).find(x => x.page === "sponsors"), kv = kvOf();
   const gi = Math.max(0, parseInt(url.searchParams.get("g"), 10) || 0), pi = Math.max(1, parseInt(url.searchParams.get("p"), 10) || 1);
@@ -4905,8 +4987,8 @@ function spTvPage(slide) {
 // its own request with its own 50-call budget; this page makes no outside calls. Settings (tv): items [{page, team, secs, on}] (order
 // inside a team is the list order; d, optional, the days it is shown: numbers 1 to 7, Monday is 1, left out for every day), order (group keys: "all" for the Match Centre, else a team number), off (group keys switched off),
 // theme, name (page name strip), dots (dots and progress line), auto (add new teams automatically), seen (team numbers known at the last save).
-const TV_PAGES = { centre: "Match Centre", fixtures: "Fixtures board", match: "Next game", table: "League table", leaders: "League Leaders", sponsors: "Thank you to our sponsors" };
-const TV_TEAM_PAGES = ["fixtures", "match", "table", "leaders"];
+const TV_PAGES = { centre: "Match Centre", fixtures: "Fixtures board", match: "Next game", table: "League table", leaders: "League Leaders", sponsors: "Thank you to our sponsors", scorers: "Top scorers" };
+const TV_TEAM_PAGES = ["fixtures", "match", "table", "leaders", "scorers"];
 function cleanTv(r, ids) {
   r = r && typeof r === "object" ? r : {};
   const idset = new Set(ids), items = [], dup = new Set();
@@ -4917,6 +4999,7 @@ function cleanTv(r, ids) {
     const k = page + "|" + team; if (dup.has(k)) continue; dup.add(k);
     const n = Math.round(Number(x.secs));
     const it = { page, team, secs: n >= 5 && n <= 120 ? n : (page === "centre" ? 25 : 20), on: x.on !== false };
+    if (page === "scorers") it.n = Number(x.n) === 15 ? 15 : 10; // v3.99.0: rows shown in each list on the Top scorers page
     const dd = [...new Set((Array.isArray(x.d) ? x.d : []).map(Number).filter(v => Number.isInteger(v) && v >= 1 && v <= 7))].sort((a, b) => a - b);
     if (dd.length && dd.length < 7) it.d = dd;
     if (page === "sponsors") { // v3.74.0: the groups of teams whose sponsors are thanked, and how many slides there were at the last save
@@ -4945,7 +5028,7 @@ function tvGroups(s) {
   const items = tv.items.map(x => ({ ...x }));
   if (tv.auto) for (const t of teams) {
     const id = String(t.team); if (tv.seen.includes(id) || t.hidden) continue;
-    for (const p of TV_TEAM_PAGES) if (!items.some(x => x.page === p && x.team === id)) items.push({ page: p, team: id, secs: 20, on: true });
+    for (const p of TV_TEAM_PAGES) if (!items.some(x => x.page === p && x.team === id)) items.push(p === "scorers" ? { page: p, team: id, secs: 20, on: false, n: 10 } : { page: p, team: id, secs: 20, on: true });
   }
   return tv.order.filter(k => k === "all" || byId.has(k)).map(k => {
     const t = byId.get(k);
@@ -4957,6 +5040,7 @@ function tvGroups(s) {
 function tvPageUrl(page, t, th, screen, withV, sid, spx) {
   const q = new URLSearchParams();
   if (page === "sponsors") { q.set("g", String(spx && spx.g || 0)); q.set("p", String(spx && spx.p || 1)); q.set("theme", th); if (screen) q.set("screen", screen); if (withV) q.set("_v", VERSION); return "/sponsors-tv?" + q.toString(); }
+  if (page === "scorers") { if (!t) return null; q.set("team", String(t.team)); q.set("n", String(spx && spx.n === 15 ? 15 : 10)); q.set("theme", th); if (screen) q.set("screen", screen); if (withV) q.set("_v", VERSION); return "/scorers-tv?" + q.toString(); }
   if (page === "centre") { q.set("view", "stack"); q.set("layout", "tv"); } // v3.37.18: layout=tv keeps the Message us link off a TV screen (the page is otherwise the same)
   else {
     if (!t) return null;
@@ -4980,9 +5064,9 @@ function tvPlan(s, screen, day, spx) {
         (spx || []).forEach((g, gi) => { for (let p = 1; p <= g.count; p++) out.push({ k: "sponsors", n: TV_PAGES.sponsors + " · " + g.n + (g.count > 1 ? " " + p + "/" + g.count : ""), u: tvPageUrl("sponsors", null, th, screen, true, null, { g: gi, p }), s: it.secs }); });
         continue;
       }
-      const u = tvPageUrl(it.page, t, th, screen, true);
+      const u = tvPageUrl(it.page, t, th, screen, true, null, it.page === "scorers" ? { n: it.n } : undefined);
       if (!u) continue;
-      out.push({ k: it.page, n: TV_PAGES[it.page] + (t ? " · " + (t.name || t.short || "") : ""), u, s: it.secs });
+      out.push({ k: it.page, n: TV_PAGES[it.page] + (t ? " · " + (t.name || t.short || "") : ""), u, s: it.secs, ...(it.page === "scorers" ? { tm: String(g.key) } : {}) });
     }
   }
   return out;
@@ -5479,7 +5563,7 @@ function adminPage(theme, isDev, s, kvOk, spx) {
   const seg = (name, cur, opts) => `<div class="seg">${opts.map(o => `<label><input type="radio" name="${name}" value="${o[0]}"${cur === o[0] ? " checked" : ""}><span>${o[1]}</span></label>`).join("")}</div>`;
   const styleOpts = [["info", "Information"], ["warning", "Warning"]];
   const h = s.notices.home, v = s.notices.tv, m = s.maintenance;
-  const tvJson = JSON.stringify({ groups: tvGroups(s).map(g => ({ key: g.key, name: g.name, short: g.short, on: g.on, hidden: g.hidden, items: g.items.map(i => ({ page: i.page, secs: i.secs, on: i.on, d: i.d, g: i.g, sn: i.sn })) })), teams: (s.club.teams || []).filter(t => !t.hidden).map(t => ({ id: String(t.team), name: t.name || t.short || String(t.team) })), spg: spTvGroups((s.tv.items || []).find(x => x.page === "sponsors"), s.club.teams || []), spn: spx || [], today: ukDay(), ids: (s.club.teams || []).map(t => String(t.team)), slug: CLUB_ID, pages: TV_PAGES }).replace(/</g, "\\u003c");
+  const tvJson = JSON.stringify({ groups: tvGroups(s).map(g => ({ key: g.key, name: g.name, short: g.short, on: g.on, hidden: g.hidden, items: g.items.map(i => ({ page: i.page, secs: i.secs, on: i.on, d: i.d, g: i.g, sn: i.sn, n: i.n })) })), pu: Object.fromEntries([["all", { centre: tvPageUrl("centre", null, s.tv.theme, "", false), sponsors: tvPageUrl("sponsors", null, s.tv.theme, "", false, null, { g: 0, p: 1 }) }], ...(s.club.teams || []).filter(t => !t.hidden).map(t => [String(t.team), Object.fromEntries(TV_TEAM_PAGES.map(p => [p, tvPageUrl(p, t, s.tv.theme, "", false)]))])]), teams: (s.club.teams || []).filter(t => !t.hidden).map(t => ({ id: String(t.team), name: t.name || t.short || String(t.team) })), spg: spTvGroups((s.tv.items || []).find(x => x.page === "sponsors"), s.club.teams || []), spn: spx || [], today: ukDay(), ids: (s.club.teams || []).map(t => String(t.team)), slug: CLUB_ID, pages: TV_PAGES }).replace(/</g, "\\u003c");
   const setup = kvOk ? "" : `<div class="card"><h3>Settings storage is not connected</h3><p class="msg">The site is running on its default settings. To change settings here, connect a KV namespace: in Cloudflare open the Pages project, Settings, Bindings, Add, KV namespace, name the variable <b>SETTINGS</b>, then redeploy. Use a separate namespace for the DEV and PROD projects so test notices never reach the live site.</p></div>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Admin</title>
 <style>
@@ -5501,6 +5585,11 @@ ${MENU_CSS}
 @media(max-width:600px){.tvh{padding:10px 12px}.tvh .tn{min-width:0}.tvctl{flex:1 0 100%;justify-content:space-between;margin-left:0;padding-top:2px}
 .tvg .tvr{padding:6px 10px;gap:6px;flex-wrap:nowrap}.tvg .tvr>.tg{order:1;flex:none}.tvg .tvr>.pn{order:2;flex:1 1 0;min-width:0;font-size:15px;line-height:1.15}.tvg .tvr>.tvm{order:3;flex-direction:column;gap:2px}.tvg .tvr .tvm .tvb{min-width:34px;min-height:22px;padding:0;font-size:10px}.tvg .tvr>.tvsc{order:4;gap:2px}.tvg .tvr .tvsc .tvb{min-width:30px;padding:0}.tvg .tvr .tvs{min-width:34px;font-size:14px}.tvg .tvr>.tvx{order:5;font-size:0;min-width:32px;padding:0;text-decoration:none}.tvg .tvr>.tvx::before{content:"✕";font-size:16px}
 .tvg .tvad{padding-left:12px;padding-right:12px}}
+.tveye{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #3a4a43;background:#16201c;color:#7fd89a;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.tveye.on{background:#1f3a2c;border-color:#7fd89a}
+.tvsel{background:#2a7a4a;border-color:#4cc27a;color:#fff;font-weight:700}.tvrw{display:inline-flex;align-items:center;gap:4px}.tvrw .tvs{min-width:0;font-size:13px;color:#91a49a;margin-right:2px}
+.tvpv{margin:0 14px 12px 28px;border:1px solid #26312d;border-radius:12px;background:#0b1110;overflow:hidden}.tvph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px}.tvpt{color:#91a49a;font-size:13px}.tvpl{display:flex;align-items:center;gap:14px}.tvpl a{color:#7fd89a;font-weight:700;font-size:14px;text-decoration:none}.tvpc{background:none;border:0;color:#91a49a;font:inherit;font-size:14px;cursor:pointer;min-height:32px;text-decoration:underline}
+.tvpb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-top:1px solid #1f2925}.tvpb iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:#0b1110}.tvpn{padding:18px;color:#91a49a;font-size:14px}
+@media(max-width:600px){.tvg .tvr>.tveye{order:5}.tvg .tvr>.tvx{order:6}.tvg .tvr:has(.tvrw){flex-wrap:wrap}.tvg .tvr>.tvrw{order:7;flex:1 0 100%}.tvpv{margin:0 10px 12px}}
 .tvh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#16221d;border-left:6px solid #3fb26b;flex-wrap:wrap}.tvh .tn{flex:1;min-width:150px}.tvh .tn b{display:block;font-size:18px}.tvh .tn small{color:#91a49a;font-size:13px}.tvsh{color:#91a49a}
 .tvcr{width:38px;height:38px;object-fit:contain;flex:none}
 .tvb2{width:38px;height:38px;border-radius:50%;background:#fff;color:#1f7a45;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
@@ -5807,6 +5896,14 @@ var TVDN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 function tvDue(it){return!it.d||it.d.indexOf(TVI.today)>=0}
 function tvDaysLabel(it){if(!it.d)return"Every day";if(it.d.join()==="6,7")return"Weekends";return it.d.map(function(x){return TVDN[x-1]}).join(", ")}
 var TVO={};
+var TVP={};
+var TVEYE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function tvUrl(g,it){var m=TVI.pu[g.key==="all"?"all":g.key]||{},u=m[it.page]||"";if(u&&it.page==="scorers")u=u.replace(/([?&])n=[0-9]+/,"$1n="+(it.n===15?15:10));return u}
+function tvEye(g,it){var k=g.key+"|"+it.page,b=tvE("button","tveye"+(TVP[k]?" on":""));b.type="button";b.setAttribute("aria-label",(TVP[k]?"Hide the preview of ":"Preview ")+TVI.pages[it.page]);b.title=TVP[k]?"Hide the preview":"Preview this page";b.innerHTML=TVEYE;b.addEventListener("click",function(){TVP[k]=!TVP[k];tvDraw()});return b}
+function tvPv(g,it){var w=tvE("div","tvpv"),u=tvUrl(g,it),hd=tvE("div","tvph");hd.appendChild(tvE("span","tvpt","Preview of "+TVI.pages[it.page]+(g.key==="all"?"":" for "+g.name)+", with today's real data"));var lk=tvE("span","tvpl");if(u){var a=tvE("a",null,"Open full screen");a.href=u;a.target="_blank";a.rel="noopener";lk.appendChild(a)}var cl=tvE("button","tvpc","Close");cl.type="button";cl.addEventListener("click",function(){TVP[g.key+"|"+it.page]=false;tvDraw()});lk.appendChild(cl);hd.appendChild(lk);w.appendChild(hd);
+var bx=tvE("div","tvpb");if(u){var fr=document.createElement("iframe");fr.src=u;fr.title="Preview of "+TVI.pages[it.page];fr.setAttribute("loading","lazy");bx.appendChild(fr)}else bx.appendChild(tvE("div","tvpn","No preview for this page yet. Save and try again."));w.appendChild(bx);return w}
+function tvFit(){var bs=document.querySelectorAll(".tvpb");for(var i=0;i<bs.length;i++){var f=bs[i].firstChild;if(f&&f.tagName==="IFRAME")f.style.transform="scale("+(bs[i].clientWidth/1920)+")"}}
+window.addEventListener("resize",tvFit);
 function tvDays(it,pn){var k=(it.team||"")+"|"+it.page,open=!!TVO[k],lim=!!it.d,w=tvE("div","tvdy"),top=tvE("div","tvdt");
 top.appendChild(tvE("span","tvdl"+(lim?" lim":""),lim?tvDaysLabel(it)+" only":"Shows every day"));
 var lk=tvE("button","tvlk",open?"Done":(lim?"Change":"Choose days"));lk.type="button";lk.setAttribute("aria-expanded",open?"true":"false");lk.addEventListener("click",function(){TVO[k]=!open;tvDraw()});top.appendChild(lk);w.appendChild(top);
@@ -5843,10 +5940,12 @@ var mv=tvE("span","tvm");mv.appendChild(tvB("▲","Move up",function(){tvMove(g.
 r.appendChild(tvSw(it.on,"Show "+TVI.pages[it.page],function(v){it.on=v}));
 r.appendChild(tvE("span","pn",TVI.pages[it.page]));
 var sc=tvE("span","tvsc");sc.appendChild(tvB("−","Fewer seconds",function(){it.secs=Math.max(5,it.secs-5)}));sc.appendChild(tvE("span","tvs",it.secs+" s"));sc.appendChild(tvB("+","More seconds",function(){it.secs=Math.min(120,it.secs+5)}));r.appendChild(sc);
+if(it.page==="scorers"){var rs=tvE("span","tvsc tvrw");rs.appendChild(tvE("span","tvs","Rows"));[10,15].forEach(function(v){rs.appendChild(tvB(String(v),"Show "+v+" in each list",function(){it.n=v},(it.n===15?15:10)===v?"tvb tvsel":"tvb"))});r.appendChild(rs)}
+r.appendChild(tvEye(g,it));
 r.appendChild(tvB("Remove","Remove "+TVI.pages[it.page],function(){g.items.splice(ii,1)},"tvx"));
-card.appendChild(r);card.appendChild(tvDays(it,TVI.pages[it.page]));if(it.page==="sponsors")card.appendChild(tvSpPanel(it))});
+card.appendChild(r);card.appendChild(tvDays(it,TVI.pages[it.page]));if(TVP[g.key+"|"+it.page])card.appendChild(tvPv(g,it));if(it.page==="sponsors")card.appendChild(tvSpPanel(it))});
 var have={};g.items.forEach(function(it){have[it.page]=1});
-var miss=g.key==="all"?["centre","sponsors"].filter(function(p){return!have[p]}):["fixtures","match","table","leaders"].filter(function(p){return!have[p]});
+var miss=g.key==="all"?["centre","sponsors"].filter(function(p){return!have[p]}):["fixtures","match","table","leaders","scorers"].filter(function(p){return!have[p]});
 var ad=tvE("div","tvad");
 if(g.key!=="all"&&!g.items.length){ad.appendChild(tvE("span","tvnote","Not on the TV yet. Nothing appears for this team until you add pages."));ad.appendChild(tvB("Add all pages for "+g.name,null,function(){["fixtures","match","table","leaders"].forEach(function(p){g.items.push({page:p,secs:20,on:true})})},"tvpri"))}
 else if(!miss.length){ad.appendChild(tvE("span","tvnote","Every page for "+g.name+" is on the list."))}
@@ -5856,8 +5955,8 @@ else{miss.forEach(function(p){ad.appendChild(tvB(TVI.pages[p],"Add "+TVI.pages[p
 card.appendChild(ad);box.appendChild(card)});
 $("tvsum").textContent=n+" page"+(n===1?"":"s")+" on · about "+tvFmt(sec)+" for a full round"+(nd?" today ("+nd+" more on other days)":"");
 $("tvtot").textContent=n?tvFmt(sec)+" ("+sec+" seconds) · "+n+" page"+(n===1?"":"s")+(nd?" today":""):(nd?"Nothing is due today":"Nothing is switched on yet");
-$("tvtotbox").title="Adds up the seconds of every page that is switched on, including changes you have not saved yet"}
-function tvOut(){var o={items:[],order:[],off:[],theme:radio("tvt"),name:$("tvn").checked,dots:$("tvd").checked,prog:$("tvg").checked,auto:$("tva").checked,seen:TVI.ids};TVI.groups.forEach(function(g){o.order.push(g.key);if(!g.on)o.off.push(g.key);g.items.forEach(function(it){var x={page:it.page,team:g.key,secs:it.secs,on:it.on};if(it.d)x.d=it.d;if(it.g)x.g=it.g;if(it.sn!=null)x.sn=it.sn;o.items.push(x)})});return o}
+$("tvtotbox").title="Adds up the seconds of every page that is switched on, including changes you have not saved yet";tvFit()}
+function tvOut(){var o={items:[],order:[],off:[],theme:radio("tvt"),name:$("tvn").checked,dots:$("tvd").checked,prog:$("tvg").checked,auto:$("tva").checked,seen:TVI.ids};TVI.groups.forEach(function(g){o.order.push(g.key);if(!g.on)o.off.push(g.key);g.items.forEach(function(it){var x={page:it.page,team:g.key,secs:it.secs,on:it.on};if(it.d)x.d=it.d;if(it.g)x.g=it.g;if(it.sn!=null)x.sn=it.sn;if(it.page==="scorers")x.n=it.n===15?15:10;o.items.push(x)})});return o}
 var tvLink=location.origin+"/"+TVI.slug+"/tv";$("tvlk").textContent=tvLink.replace(/^https?:[/][/]/,"");$("tvpv").href=tvLink;
 $("tvcp").addEventListener("click",function(){var b=$("tvcp");function done(t){b.textContent=t;setTimeout(function(){b.textContent="Copy link"},2500)}try{navigator.clipboard.writeText(tvLink).then(function(){done("Copied")},function(){done("Select and copy it")})}catch(e){done("Select and copy it")}});
 tvDraw();
@@ -9291,6 +9390,7 @@ function ttlFor(key) {
   if (/cluster\.england-rfu\.com\/gms\/matches\/\d+$/.test(key)) return 24 * 3600;
   if (/cluster\.england-rfu\.com\/fixtures-and-results\/nextmatch\?.*count=60/.test(key)) return 3 * 3600;
   if (/cluster\.england-rfu\.com\/teams\/\d+$/.test(key)) return 7 * 86400;
+  if (/cluster\.england-rfu\.com\/stats\/teamStats\?/.test(key)) return 6 * 3600; // v3.99.0: season totals change only after a game, so the Top scorers page keeps them six hours
   if (/cluster\.england-rfu\.com\/players\/playersByTeam\?teamId=\d+$/.test(key)) return 6 * 3600; // v3.42.0: the squad list for Player sponsors
   if (/cluster\.england-rfu\.com\/gms\/match(participants|events)\?/.test(key)) return 120; // team sheets and scorers (admin match sheet): kept two minutes
   if (/englandrugby\.com\/api\/fixtures-and-result\/(teamSelect|competitionSelect)/.test(key)) return 12 * 3600;
@@ -9893,6 +9993,7 @@ const worker = {
       return new Response(matchDayPage(th, isDev === true, TEAMS), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
     }
     if (url.pathname === "/sponsors-tv" && request.method === "GET") return sponsorsTvResponse(url);
+    if (url.pathname === "/scorers-tv" && request.method === "GET") return scorersTvResponse(url);
     if (url.pathname.replace(/\/+$/, "") === "/sponsor-players") {
       const th = (url.searchParams.get("theme") || "dark").toLowerCase() === "light" ? "light" : "dark";
       return new Response(sponsorPlayersPage(th, isDev === true, !!kvOf()), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
@@ -10027,7 +10128,7 @@ const worker = {
     { const tvm = url.pathname.match(/^\/([A-Za-z0-9-]{1,40})\/tv\/?$/), tvAlias = /^\/tv\/?$/.test(url.pathname);
       if (request.method === "GET" && ((tvm && tvm[1].toLowerCase() === CLUB_ID) || tvAlias)) {
         const ts = await siteSettings();
-        return new Response(tvScreenPage(tvPlan(ts, cleanScreenName(url.searchParams.get("screen")), undefined, await spTvCounts(ts, url)), { name: ts.tv.name, dots: ts.tv.dots, prog: ts.tv.prog }, ts.tv.theme), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
+        return new Response(tvScreenPage(await scorersFilter(tvPlan(ts, cleanScreenName(url.searchParams.get("screen")), undefined, await spTvCounts(ts, url)), ts, url), { name: ts.tv.name, dots: ts.tv.dots, prog: ts.tv.prog }, ts.tv.theme), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
       } }
 
     // Welcome screen: the bare address with no team or view in the link.
@@ -13838,7 +13939,7 @@ fetch("/api/pitch/admin").then(function(r){return r.json()}).then(function(j){if
 })();</script></body></html>`;
 }
 
-const KNOWN_PATHS = new Set(["/", "/setup", "/sponsors-tv", "/p", "/pair", "/admin", "/usage", "/inbox", "/teams", "/calendar.ics", "/winchance", "/docs", "/feedlog", "/sponsors", "/sponsor-players", "/sponsor-list", "/past-meetings", "/games-off", "/matchday", "/contact", "/matchsheet", "/release-notes", "/probe", "/version", "/tv", "/unlock", "/club-unlock", "/club-signout", "/maintenance-preview", "/manifest.webmanifest", "/og-image.jpg", "/favicon.ico", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"]);
+const KNOWN_PATHS = new Set(["/", "/setup", "/sponsors-tv", "/scorers-tv", "/p", "/pair", "/admin", "/usage", "/inbox", "/teams", "/calendar.ics", "/winchance", "/docs", "/feedlog", "/sponsors", "/sponsor-players", "/sponsor-list", "/past-meetings", "/games-off", "/matchday", "/contact", "/matchsheet", "/release-notes", "/probe", "/version", "/tv", "/unlock", "/club-unlock", "/club-signout", "/maintenance-preview", "/manifest.webmanifest", "/og-image.jpg", "/favicon.ico", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"]);
 function unknownPathGate(request) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const path = new URL(request.url).pathname, p = path.replace(/\/+$/, "") || "/";

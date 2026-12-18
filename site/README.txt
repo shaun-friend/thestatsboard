@@ -9,6 +9,7 @@ How releases are controlled
 - Test on DEV first (PIN protected), compare /version on both sites, then deploy the same zip to PROD.
 
 Parked ideas (not built; move a line to the release table when it ships). Tidied 02-Dec-2026: finished items removed.
+- Quieter test runs (idea 18-Dec-2026, banked by the owner as number 9; nothing built): the release build repeats many near-identical checks; trim the repeats so a build and the CI run are quicker without losing coverage.
 - Club sponsors on the TV (idea 26-Nov-2026, parked by the owner: not now): the data side is built (v3.8x: a Club sponsors section and a description for each sponsor). Showing club sponsors on a TV page or an all-club slide is not built.
 - Shorter links (idea 14-Nov-2026, follows v3.29 Our teams; nothing built): now that Admin holds each team's number, league and name, a link could be just /?team=11039&view=fixtures&layout=tv, with the competition, division, team name and friendly name looked up from the Our teams list. The long links keep working. A later step could stop honouring friendlyName in a link at all, so names are only ever set in Admin and every link stays short.
 - Club-name addresses for several clubs (idea 14-Nov-2026, the eventual address the owner wants; nothing built): thestatsboard.co.uk/<name> (for example /ivybridge) opens that club's own site, with its own Our teams list, colours, PIN and settings. v3.29 stores the team list inside the club's own settings record, and every page reads it through one lookup, so this can be added without reworking the pages. To settle later: whether the name in the address is the club or a team, how a club signs up, one PIN and settings record per club, and what the bare address shows.
@@ -30,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.0 | 18-Dec-2026 | RFU_Club_Dashboard_v3.99.0_topscorers.zip | v3.98.6
 v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
 v3.98.5 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.5_oppname.zip | v3.98.4
 v3.98.4 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.4_oppheader.zip | v3.98.3
@@ -490,6 +492,16 @@ v3.74.0 - Sponsors thank-you TV page
 - Sponsors tab: new All logos and players view (cards with logo and player chips; filters and team box apply; click a card to edit it).
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
+- Docs: TV rotation (one rotating link), What's new
+
+v3.99.0 - TV: Top scorers page, and a Preview eye on every TV rotation row
+- Owner request (18-Dec-2026): a TV page showing the top try scorers and top points scorers for each team, with a quick way to preview a page from the rotation list.
+- New: Top scorers TV page (/scorers-tv). Two panels, Top try scorers and Top points scorers, for this season. Full names, positions as 1st 2nd 3rd (tied players share a position, shown 4th=), a gold silver and bronze cup beside the first three, and the team crest in the header. Source is the RFU team statistics.
+- New: in TV rotation, each team can add Top scorers from Add a page. A Rows choice sets 10 or 15 players per list (10 by default; players tied at the last place are all shown). It is off by default for every team and is not part of Add all pages.
+- New: a small eye button on every TV rotation row opens a live preview of that page under the row, with today's real data and an Open full screen link. Opening a preview does not mark the page as changed.
+- Left out on purpose: names the RFU withholds (shown as stars) and youth teams (Under 18 and below), which the RFU does not publish. A team with no scorers yet is skipped in the rotation until there are some.
+- Request limit: 1 outside call per team page (the RFU team statistics), kept for 6 hours. The rotation itself makes no outside calls.
+- Not changed: the other TV pages, phone pages and the Match Centre.
 - Docs: TV rotation (one rotating link), What's new
 
 v3.98.6 - Test site only: Scorers search card on the RFU testing page
