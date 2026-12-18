@@ -30,6 +30,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
 v3.98.5 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.5_oppname.zip | v3.98.4
 v3.98.4 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.4_oppheader.zip | v3.98.3
 v3.98.3 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.3_foldready.zip | v3.98.2
@@ -490,6 +491,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.6 - Test site only: Scorers search card on the RFU testing page
+- Owner request (18-Dec-2026): the England Rugby website shows Top try scorers and Top points scorers tables for a team. Find out whether the same data can be read from the RFU data service.
+- New (DEV /probe only, testing, nothing on PROD): a card Scorers search. It reads the RFU API description and lists every endpoint that mentions scorers, tries, points, leaders, rankings or player statistics, with the inputs each one needs and the fields it returns. No names are shown.
+- Request limit: DEV testing page only, 2 outside calls per press (the seasons list and the API description). No settings-store writes.
+- Not changed: every live page, the TV rotation, and the other testing cards.
+- Docs: none - testing card on the test site only.
 
 v3.98.5 - Opposition report: heading and team name on separate lines
 - Owner request (15-Dec-2026): the team name must never sit on the same line as the heading, and the details under it should line up with the left edge.

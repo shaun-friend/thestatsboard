@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.98.6 18-Dec-2026 DEV probe: new Scorers search card (testing only).
 //   v3.98.5 15-Dec-2026 Opposition report: heading label and team name on separate lines, details aligned left.
 //   v3.98.4 15-Dec-2026 Opposition report: header crest lines up with the title on a phone.
 //   v3.98.3 15-Dec-2026 Admin Pitch allocation: completed Is it ready? checks folded away.
@@ -488,8 +489,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.98.5";
-const BUILD_DATE = "15-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.98.6";
+const BUILD_DATE = "18-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -524,6 +525,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
 v3.98.5 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.5_oppname.zip | v3.98.4
 v3.98.4 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.4_oppheader.zip | v3.98.3
 v3.98.3 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.3_foldready.zip | v3.98.2
@@ -984,6 +986,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.98.6 - Test site only: Scorers search card on the RFU testing page
+- Owner request (18-Dec-2026): the England Rugby website shows Top try scorers and Top points scorers tables for a team. Find out whether the same data can be read from the RFU data service.
+- New (DEV /probe only, testing, nothing on PROD): a card Scorers search. It reads the RFU API description and lists every endpoint that mentions scorers, tries, points, leaders, rankings or player statistics, with the inputs each one needs and the fields it returns. No names are shown.
+- Request limit: DEV testing page only, 2 outside calls per press (the seasons list and the API description). No settings-store writes.
+- Not changed: every live page, the TV rotation, and the other testing cards.
+- Docs: none - testing card on the test site only.
 
 v3.98.5 - Opposition report: heading and team name on separate lines
 - Owner request (15-Dec-2026): the team name must never sit on the same line as the heading, and the details under it should line up with the left edge.
@@ -4333,6 +4342,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.98.6", "Test site only: the RFU testing page has a new Scorers search card. It does not change anything on the live site."],
       ["v3.98.5", "Opposition report: the heading is a small label with the team name on its own line, and the details line up with the left edge."],
       ["v3.98.4", "Opposition report: the crest and title at the top line up properly on a phone."],
       ["v3.98.3", "Admin, Pitch allocation: finished checks in Is it ready? are folded away."],
@@ -8928,6 +8938,7 @@ const PROBE_EPS = [
   { k: "gms_people", label: "New 3: who played in a match (GMS match participants; needs a match ID)", m: "GET", p: "/gms/matchparticipants", q: { matchId: "{matchId}" }, need: ["matchId"] },
   { k: "squadcensus", label: "Field census 1: every field in the squad list for a team, with how often each appears and the values of any small set (needs teamId; no names shown)", m: "GET", p: "/players/playersByTeam", q: { teamId: "{teamId}" }, need: ["teamId"], pick: "census" },
   { k: "sheetcensus", label: "Field census 2: every field on a team sheet (status, role, registration-like fields) with counts and values (needs matchId; no names shown)", m: "GET", p: "/gms/matchparticipants", q: { matchId: "{matchId}" }, need: ["matchId"], pick: "census" },
+  { k: "specscorers", label: "Scorers search (v3.98.6): every endpoint in the RFU API description that mentions scorers, tries, points, leaders, rankings or player statistics, with its inputs and the fields it returns (no inputs needed; summary only)", m: "GET", p: "/fixtures-and-results/seasons", need: [], pick: "specScorers" },
   { k: "specplayers", label: "Spec check: every player, registration or person endpoint and field in the RFU API description (needs teamId; summary only)", m: "GET", p: "/players/playersByTeam", q: { teamId: "{teamId}" }, need: ["teamId"], pick: "specPlayers" },
   { k: "idcheck", label: "ID check: do the person numbers on a team sheet match the squad list? (needs teamId and matchId; summary only, no full lists)", m: "GET", p: "/gms/matchparticipants", q: { matchId: "{matchId}" }, need: ["matchId", "teamId"], pick: "idCheck" },
   { k: "oppcheck", label: "Opposition check (v3.53.0): the opponent's last 5 played games: is a team sheet there, are scorers listed, top try scorers, and players who wore a different shirt group recently (needs teamId = the opponent and season; about 11 RFU calls)", m: "GET", p: "", need: ["teamId", "season"], custom: "oppcheck" },
@@ -9097,6 +9108,31 @@ async function probeRun(url) {
           if (/status|active|pending|regist|eligib|current|licen|expir/i.test(k)) hint.push(k);
         }
         out.json = { entries: arr.length, fields: Object.keys(keys).length, registrationLikeFields: hint, census: report, howToRead: "Look for a field whose values include pending or active (or registered, lapsed, expired). registrationLikeFields lists any field with a status, active, pending, registration, eligibility, licence or expiry style name. If it is empty, this answer carries no such field." };
+      }
+      else if (ep.pick === "specScorers") {
+        // v3.98.6 (testing only): does the RFU API description have a player scoring table (top try scorers, top points scorers) like the one on the England Rugby website?
+        const R = /scor|\btr(y|ies)\b|point|leader|rank|top[- ]?(try|point|scor|player)|player ?stat|statistic|stats/i;
+        let spec = null, specError = "", specBytes = 0;
+        try {
+          const r2 = await fetch("https://api.england-rfu.com/openapi.json", { headers: { "User-Agent": UA, "Accept": "application/json, text/plain, */*" }, signal: AbortSignal.timeout(RFU_TIMEOUT_MS * 2) });
+          const t2 = await r2.text(); specBytes = t2.length; if (!r2.ok) specError = "HTTP " + r2.status; else spec = JSON.parse(t2);
+        } catch (e2) { specError = String(e2 && e2.message || e2).slice(0, 120); }
+        if (!spec) out.json = { specError: specError || "no answer", specBytes };
+        else {
+          const deref = o => { if (o && typeof o.$ref === "string") { let x = spec; for (const k of o.$ref.replace(/^#\//, "").split("/")) x = x && x[k]; return x || {}; } return o || {}; };
+          const propsOf = s0 => { let s1 = deref(s0); if (s1.type === "array" || s1.items) s1 = deref(s1.items); const pr = deref(s1).properties; return pr ? Object.keys(pr).slice(0, 60) : []; };
+          const eps = [];
+          for (const path of Object.keys(spec.paths || {})) for (const m of Object.keys(spec.paths[path] || {})) {
+            const op = spec.paths[path][m]; if (!op || typeof op !== "object" || !/^(get|post)$/i.test(m)) continue;
+            const hay = path + " " + (op.summary || "") + " " + (op.operationId || "") + " " + (op.tags || []).join(" ") + " " + String(op.description || "").slice(0, 200);
+            if (!R.test(hay)) continue;
+            let ret = []; try { const rs = op.responses && (op.responses["200"] || op.responses["201"]); const c = rs && rs.content && (rs.content["application/json"] || Object.values(rs.content)[0]); ret = c && c.schema ? propsOf(c.schema) : []; } catch (_) { ret = []; }
+            eps.push({ method: m.toUpperCase(), path, summary: String(op.summary || "").slice(0, 100), params: (op.parameters || []).map(q0 => { const q1 = deref(q0); return (q1.name || "?") + (q1.required ? " required" : ""); }).slice(0, 12), returns: ret.slice(0, 40) });
+          }
+          const schemas = []; const sc = (spec.components && spec.components.schemas) || spec.definitions || {};
+          for (const name of Object.keys(sc)) if (/scor|\btr(y|ies)\b|leader|rank|stat/i.test(name)) schemas.push({ name, fields: Object.keys(deref(sc[name]).properties || {}).slice(0, 40) });
+          out.json = { note: "Testing only. Looking for a player scoring table: any endpoint that returns players with tries or points. No names are shown here.", specBytes, title: spec.info && spec.info.title, version: spec.info && spec.info.version, pathsInSpec: Object.keys(spec.paths || {}).length, matchingEndpoints: eps.length, endpoints: eps.slice(0, 60), matchingSchemas: schemas.length, schemas: schemas.slice(0, 40) };
+        }
       }
       else if (ep.pick === "specPlayers") {
         // v3.42.1 (testing only): read the RFU API description (OpenAPI) and list what it says about players, registration and people, to see whether any field says a player is registered or current.
