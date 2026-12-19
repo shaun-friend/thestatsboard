@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.2 19-Dec-2026 Top scorers: wider gap and a light divider between the lists.
 //   v3.99.1 19-Dec-2026 Top scorers: player directory names, joint places without the equals sign.
 //   v3.99.0 18-Dec-2026 TV: Top scorers page (10 or 15 rows) and a Preview eye on every rotation row.
 //   v3.98.6 18-Dec-2026 DEV probe: new Scorers search card (testing only).
@@ -491,7 +492,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.1";
+const VERSION = "v3.99.2";
 const BUILD_DATE = "19-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -528,6 +529,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.2 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.2_scorerdivider.zip | v3.99.1
 v3.99.1 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.1_scorernames.zip | v3.99.0
 v3.99.0 | 18-Dec-2026 | RFU_Club_Dashboard_v3.99.0_topscorers.zip | v3.98.6
 v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
@@ -991,6 +993,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.2 - Top scorers: more space and a light divider between the two lists
+- Owner request (19-Dec-2026): a bit more space in the middle between Top try scorers and Top points scorers, with a very light separator.
+- Changed: the gap between the two lists is wider and a faint vertical line, fading at top and bottom, runs down the middle. Both themes.
+- Not changed: names, ranks, cups, the rows setting, the preview eye and every other page.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.99.1 - Top scorers: names from the player directory, joint places tidied
 - Owner request (19-Dec-2026): use the names set in the player directory rather than the RFU names, and remove the stray equals sign after joint places.
@@ -4367,6 +4375,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.2", "Top scorers has more space and a light divider between the two lists."],
       ["v3.99.1", "Top scorers now uses the names set in your player directory where there is one, and joint places show the same position without an equals sign (3rd, 3rd, 3rd, 6th)."],
       ["v3.99.0", "TV rotation has a new Top scorers page (top try scorers and top points scorers, 10 or 15 per list) and a small eye button on every row that previews the page with today's real data."],
       ["v3.98.6", "Test site only: the RFU testing page has a new Scorers search card. It does not change anything on the live site."],
@@ -4951,7 +4960,8 @@ function scorersTvPage(tm, d, n, theme) {
 .hd{display:flex;align-items:center;gap:1.4cqw}.cr{width:4.6cqw;height:4.6cqw;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}.cr img{max-width:88%;max-height:88%;object-fit:contain}
 .k{font-size:1.2cqw;letter-spacing:.12em;color:${light ? "#14602f" : "#7fd89a"};font-weight:700}.tn{font-size:2.6cqw;font-weight:700}
 .mu{color:${light ? "#5b6e63" : "#91a49a"}}.rt{margin-left:auto;font-size:1.15cqw;text-align:right;line-height:1.4}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;flex:1;min-height:0;margin-top:1.6cqw}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4.5cqw;flex:1;min-height:0;margin-top:1.6cqw;position:relative}
+.cols:before{content:"";position:absolute;left:50%;top:4%;bottom:4%;width:1px;transform:translateX(-.5px);background:linear-gradient(to bottom,transparent,${light ? "#c9d9cf" : "#2a3631"} 20%,${light ? "#c9d9cf" : "#2a3631"} 80%,transparent)}
 .pn{background:${light ? "#fff" : "#111b17"};border:1px solid ${light ? "#d5e2da" : "#1f2925"};border-radius:1.2cqw;padding:1.2cqw 1.8cqw;display:flex;flex-direction:column;min-height:0}
 .pn h3{margin:0 0 .6cqw;font-size:1.9cqw;font-weight:700}
 .r{display:grid;grid-template-columns:5.2cqw 3cqw 1fr 5cqw;align-items:center;border-top:1px solid ${light ? "#e3ece6" : "#1f2925"};flex:1;min-height:0;font-size:var(--fs)}

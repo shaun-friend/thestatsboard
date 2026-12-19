@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.2 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.2_scorerdivider.zip | v3.99.1
 v3.99.1 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.1_scorernames.zip | v3.99.0
 v3.99.0 | 18-Dec-2026 | RFU_Club_Dashboard_v3.99.0_topscorers.zip | v3.98.6
 v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
@@ -494,6 +495,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.2 - Top scorers: more space and a light divider between the two lists
+- Owner request (19-Dec-2026): a bit more space in the middle between Top try scorers and Top points scorers, with a very light separator.
+- Changed: the gap between the two lists is wider and a faint vertical line, fading at top and bottom, runs down the middle. Both themes.
+- Not changed: names, ranks, cups, the rows setting, the preview eye and every other page.
+- Docs: none - layout only; no feature or setting changed.
 
 v3.99.1 - Top scorers: names from the player directory, joint places tidied
 - Owner request (19-Dec-2026): use the names set in the player directory rather than the RFU names, and remove the stray equals sign after joint places.
