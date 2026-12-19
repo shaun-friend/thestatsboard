@@ -4,7 +4,7 @@ const src=fs.readFileSync(process.argv[2],'utf8');let ok=0,bad=0;const c=(n,x,d)
 const calls=[];let stats=null;
 const T=[['James Cantin',9],['Jack Skinner',6],['Adam Lilley',5],['Owen Garner',4],['Angus Harris',4],['Harry Newman-Wild',3],['Edward Foster',3],['Aaron Williams',3],['Joseph Owen',2],['Charlie Teague',2],['Matthew Grieveson',1],['******* *******',1],['Hamish Harris',1],['Sebastian  Musgrave',1],['Matthew Skeemer',1]];
 const P=[['Harry Newman-Wild',81],['James Cantin',45],['Jack Skinner',32],['Adam Lilley',25],['Owen Garner',20],['Angus Harris',20],['Edward Foster',15],['Matthew Grieveson',15],['Aaron Williams',15],['Joseph Owen',10],['Charlie Teague',10],['******* *******',5],['Hamish Harris',5],['Sebastian Musgrave',5],['Matthew Skeemer',5]];
-const real={source:'gms',topBonusPointsScorers:P.map((x,i)=>({id:i+1,name:x[0],points:x[1]})),topTryScorers:T.map((x,i)=>({individualId:i+1,name:x[0],count:x[1]})),totalWin:7,totalDraw:1,totalLose:3,group:{name:'Regional 2 Tribute Ale South West',current:3,totalCount:12}};
+const real={source:'gms',topBonusPointsScorers:P.map((x,i)=>({id:(T.findIndex(t=>t[0]===x[0])+1)||(100+i),name:x[0],points:x[1]})),topTryScorers:T.map((x,i)=>({individualId:i+1,name:x[0],count:x[1]})),totalWin:7,totalDraw:1,totalLose:3,group:{name:'Regional 2 Tribute Ale South West',current:3,totalCount:12}};
 stats=real;
 globalThis.fetch=async u=>{u=String(u);calls.push(u);
  if(/stats\/teamStats/.test(u))return {ok:true,status:200,headers:new Map(),text:async()=>JSON.stringify(/teamId=11050/.test(u)?Object.assign({},real,{topBonusPointsScorers:[],topTryScorers:[]}):stats)};
@@ -27,7 +27,8 @@ c('try list starts with the real leader and full names',tries[0]==='James Cantin
 c('points list is its own table (Newman-Wild 81 first)',pts[0]==='Harry Newman-Wild:81'&&pts[1]==='James Cantin:45',pts.join('|'));
 c('top ten tries: ties at the cut are kept (10 players on 2-or-more)',tries.length===10,tries.length);
 c('top ten points keeps both players tied for 10th (11 rows)',pts.length===11&&/Joseph Owen:10/.test(pts.join())&&/Charlie Teague:10/.test(pts.join()),pts.join('|'));
-c('positions are written 1st 2nd 3rd and ties 4th=',/>1st<\/span>/.test(cols[1])&&/>2nd<\/span>/.test(cols[1])&&/>3rd<\/span>/.test(cols[1])&&/>4th=<\/span>/.test(cols[1])&&/>6th=<\/span>/.test(cols[1])&&/>10th=<\/span>/.test(cols[2]));
+c('positions are written 1st 2nd 3rd with joint places repeating and no equals sign',/>1st<\/span>/.test(cols[1])&&/>2nd<\/span>/.test(cols[1])&&/>3rd<\/span>/.test(cols[1])&&(cols[1].match(/>4th<\/span>/g)||[]).length===2&&(cols[1].match(/>6th<\/span>/g)||[]).length===3&&/>9th<\/span>/.test(cols[1])&&!/\d(st|nd|rd|th)=/.test(p10)&&(cols[2].match(/>10th<\/span>/g)||[]).length===2);
+c('joint places are ordered by surname',tries.slice(3,5).join()==='Owen Garner:4,Angus Harris:4'&&tries.slice(5,8).join()==='Edward Foster:3,Harry Newman-Wild:3,Aaron Williams:3',tries.join('|'));
 c('gold, silver and bronze cups on the top three only, left of the name',(cols[1].match(/aria-label="Gold"/g)||[]).length===1&&(cols[1].match(/aria-label="Silver"/g)||[]).length===1&&(cols[1].match(/aria-label="Bronze"/g)||[]).length===1&&cols[1].indexOf('Gold')<cols[1].indexOf('James Cantin'));
 c('names the RFU hides are never shown',!/\*/.test(p10.replace(/<style[\s\S]*?<\/style>/,'').replace(/<script[\s\S]*?<\/script>/g,'')));
 c('double spaces in a name are tidied',!/Sebastian  /.test(p10));
@@ -64,6 +65,13 @@ c('Admin: 10 or 15 rows buttons',/Show "\+v\+" in each list/.test(adm)&&/it\.pag
 c('Admin: eye preview with open full screen, close and scaled frame',/function tvEye\(/.test(adm)&&/Open full screen/.test(adm)&&/function tvPv\(/.test(adm)&&/function tvFit\(/.test(adm)&&/\.tvpb iframe\{[^}]*width:1920px;height:1080px/.test(adm));
 c('Admin: the eye does not mark the page as changed',/b\.addEventListener\("click",function\(\)\{TVP\[k\]=!TVP\[k\];tvDraw\(\)\}\)/.test(adm));
 c('Admin: preview addresses are supplied for every team page and All teams',/"all":\{"centre":"[^"]+","sponsors":"[^"]+"\}/.test(adm)&&/"11039":\{"fixtures":"[^"]+","match":"[^"]+","table":"[^"]+","leaders":"[^"]+","scorers":"\/scorers-tv\?team=11039&n=10&theme=dark"/.test(adm));
+// v3.99.1: names from the player directory replace the RFU names (also for a player the RFU withholds)
+store['sponsor-links:'+(()=>{const d=new Date(),y=d.getUTCMonth()>=6?d.getUTCFullYear():d.getUTCFullYear()-1;return y+'-'+(y+1)})()]=JSON.stringify({t:{'11039':{'1':{nm:'Jim Cantin'},'12':{nm:'Tom Masked'},'50':{nm:'Jacko Skinner',a:['2']}}}});
+const pd=(await get('/scorers-tv?team=11039&n=15')).t,cd=pd.split('<div class="pn">'),td=names(cd[1]),ptd=names(cd[2]);
+c('directory name replaces the RFU name in both lists',td[0]==='Jim Cantin:9'&&ptd[1]==='Jim Cantin:45'&&!/James Cantin/.test(pd),td.join('|'));
+c('a directory name is found through the alternative number too',/Jacko Skinner:6/.test(td.join())&&!/Jack Skinner/.test(pd),td.join('|'));
+c('a player the RFU withholds shows under the directory name',/Tom Masked:1/.test(td.join())&&/Tom Masked:5/.test(ptd.join())&&td.length===15&&!/\*/.test(pd.replace(/<style[\s\S]*?<\/style>/,'').replace(/<script[\s\S]*?<\/script>/g,'')),td.join('|'));
+c('players without a directory name keep the RFU name',/Adam Lilley:5/.test(td.join()));
 // docs
 c('Docs list the new address',/\/scorers-tv/.test(src)&&/"\/scorers-tv"/.test(src.match(/const KNOWN_PATHS[^;]*;/)[0]));
 console.log(ok+' ok, '+bad+' failed');process.exit(bad?1:0);

@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.1 19-Dec-2026 Top scorers: player directory names, joint places without the equals sign.
 //   v3.99.0 18-Dec-2026 TV: Top scorers page (10 or 15 rows) and a Preview eye on every rotation row.
 //   v3.98.6 18-Dec-2026 DEV probe: new Scorers search card (testing only).
 //   v3.98.5 15-Dec-2026 Opposition report: heading label and team name on separate lines, details aligned left.
@@ -490,8 +491,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.0";
-const BUILD_DATE = "18-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.99.1";
+const BUILD_DATE = "19-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -527,6 +528,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.1 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.1_scorernames.zip | v3.99.0
 v3.99.0 | 18-Dec-2026 | RFU_Club_Dashboard_v3.99.0_topscorers.zip | v3.98.6
 v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
 v3.98.5 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.5_oppname.zip | v3.98.4
@@ -988,6 +990,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Sponsors tab: new All logos and players view (cards with logo and player chips; filters and team box apply; click a card to edit it).
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
+- Docs: TV rotation (one rotating link), What's new
+
+v3.99.1 - Top scorers: names from the player directory, joint places tidied
+- Owner request (19-Dec-2026): use the names set in the player directory rather than the RFU names, and remove the stray equals sign after joint places.
+- Changed: each scorer is matched to the player directory by RFU person number (alternative numbers too). Where the club has set a name it is shown; otherwise the RFU name. A player whose name the RFU withholds is now shown when the directory has a name for them; otherwise still left out.
+- Changed: joint places show the same position with no equals sign, and the next position skips the places used (3rd, 3rd, 3rd, 3rd, 7th). Tied players are listed by surname, and every tied player in first to third keeps that cup.
+- Request limit: no extra outside calls; the player directory is read from the settings store.
+- Not changed: the rows setting, the preview eye, youth teams (still not shown) and every other page.
 - Docs: TV rotation (one rotating link), What's new
 
 v3.99.0 - TV: Top scorers page, and a Preview eye on every TV rotation row
@@ -3979,7 +3989,7 @@ const DOCS = [
     { v: "/contact", values: "from", where: "Public", what: "The Message the Stats Board form. from is the page the visitor came from (a path on this site), filled in by the Message us link.", ex: [["Message form", "/contact"]] },
     { v: "/matchday", values: "none", where: "Club PIN", what: "Match day: the team sheets our teams have entered for a chosen match day, in shirt order, with each player's sponsor, who is available to sponsor, withheld names and new players, and a Copy list button. When more than one of our teams plays on the chosen day, a team box above the sheets lists each of them (team v opposition, Home or Away, and whether the sheet is ready); choose a team to see only that team. It starts on a team whose sheet is ready. Copy all still copies every team that has a sheet.", ex: [["Match day", "/matchday"]] },
     { v: "/sponsor-players", values: "none", where: "Club PIN", what: "Players: the club's players by team and season, with the sponsor for each, a Current tick and the team-sheet scan (Sponsors and Players).", ex: [["Player sponsors", "/sponsor-players"]] },
-    { v: "/scorers-tv", values: "team, n, theme", where: "Open (a TV frame)", what: "The Top scorers page for the TV rotation: a team's top try scorers and top points scorers this season from the RFU. team is the team number, n is 10 or 15 rows in each list. Used by the rotator; switched on per team in Admin, TV rotation.", ex: [["Ten rows", "/scorers-tv?team=1&n=10"]] },
+    { v: "/scorers-tv", values: "team, n, theme", where: "Open (a TV frame)", what: "The Top scorers page for the TV rotation: a team's top try scorers and top points scorers this season from the RFU. team is the team number, n is 10 or 15 rows in each list. Names come from the player directory where the club has set one, otherwise from the RFU. Used by the rotator; switched on per team in Admin, TV rotation.", ex: [["Ten rows", "/scorers-tv?team=1&n=10"]] },
     { v: "/sponsors-tv", values: "g, p", where: "Open (a TV frame)", what: "One slide of the sponsors thank-you page for the TV rotation: g is the group (0 is the first) and p the slide (1 is the first). Used by the rotator; set up in Admin, TV rotation.", ex: [["First slide", "/sponsors-tv?g=0&p=1"]] },
     { v: "/games-off", values: "none", where: "Club PIN", what: "Games called off: mark one of a team's upcoming games as cancelled or postponed when the RFU feed has not been updated yet. Every screen then skips that game and moves on to the following one, and the Match Centre, Next game page and Fixtures board show a notice. The mark clears itself the day after the game, or press Remove if the game is back on.", ex: [["Games called off", "/games-off"]] },
     { v: "/past-meetings", values: "none", where: "Club PIN", what: "Past meetings: choose one of our teams and search for another club to see every meeting the RFU results feed holds, with the score and a win, draw or loss, and how far back the feed goes. One season is read at a time, from the current season back.", ex: [["Past meetings", "/past-meetings"]] },
@@ -4137,6 +4147,7 @@ const DOC_SECTIONS = [
       "Add new teams to the TV automatically: off by default. When on, a team added in Our teams gets its four pages at the end of the list. When off, nothing appears for it until you add it.",
       "Save changes, then press Preview. A hidden team in Our teams is skipped on the TV."
     ] },
+    { p: "Top scorers is an extra page you can add for a team (Add a page). It shows the top try scorers and top points scorers this season, with a cup for first, second and third. Rows sets 10 or 15 players in each list. Players on the same total share a place (3rd, 3rd, 3rd, 6th) and are listed by surname. Each name is the one set in your player directory where there is one, otherwise the RFU name; a name the RFU withholds appears only if the directory has one. Youth sides are not shown, and a team with no scorers yet is skipped. The small eye on every row opens a live preview of that page under the row." },
     { p: "Opening the link on a phone or small tablet (window narrower than 1280 pixels) shows the screen as a shrunk-down TV: each page is drawn at full TV size and scaled to fit, so you can check the layout, order and timings. The text is small on purpose. On a real TV the screen fills the display as normal." },
     { p: "After a new release, the screen updates itself: each page refreshes every 5 minutes, and as soon as one page comes back from a newer release the other pages are refreshed within about a quarter of a minute (one every 4 seconds), so the screen is not left showing a mixture of old and new for long." },
     { h: "How it keeps within the 50-call limit" },
@@ -4356,6 +4367,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.1", "Top scorers now uses the names set in your player directory where there is one, and joint places show the same position without an equals sign (3rd, 3rd, 3rd, 6th)."],
       ["v3.99.0", "TV rotation has a new Top scorers page (top try scorers and top points scorers, 10 or 15 per list) and a small eye button on every row that previews the page with today's real data."],
       ["v3.98.6", "Test site only: the RFU testing page has a new Scorers search card. It does not change anything on the live site."],
       ["v3.98.5", "Opposition report: the heading is a small label with the team name on its own line, and the details line up with the left edge."],
@@ -4878,18 +4890,27 @@ async function spTvCounts(s, url, anyState) {
 const SC_YOUTH = /(^|[^a-z0-9])(u|under)[ -]?\d{1,2}s?([^a-z0-9]|$)|junior|youth|mini/i;
 const scName = x => String(x == null ? "" : x).replace(/\s+/g, " ").trim();
 const scMasked = x => /\*|withheld/i.test(String(x || "")) || !scName(x);
-function scRank(list, n) { // sorted by value; equal values share a position (shown 4th=); everyone up to position n is kept, so a tie at the cut is not split
-  const a = list.slice().sort((p, q) => q.v - p.v || p.name.localeCompare(q.name)), out = [];
+function scRank(list, n) { // sorted by value, then surname; equal values share a position and the next position skips the places used (3rd, 3rd, 3rd, 6th); everyone up to position n is kept, so a tie at the cut is not split
+  const sur = x => scName(x).split(" ").pop().toLowerCase();
+  const a = list.slice().sort((p, q) => q.v - p.v || sur(p.name).localeCompare(sur(q.name)) || p.name.localeCompare(q.name)), out = [];
   let rk = 0, prev = null;
   for (let i = 0; i < a.length; i++) { if (a[i].v !== prev) { rk = i + 1; prev = a[i].v; } if (rk > n) break; out.push({ rk, name: a[i].name, v: a[i].v }); }
-  return out.map((r, i) => ({ ...r, tie: (i > 0 && out[i - 1].rk === r.rk) || (i < out.length - 1 && out[i + 1].rk === r.rk) }));
+  return out;
+}
+// The names the club has set in the player directory (Sponsors page), by RFU person number, including a player's other numbers. Used in place of the RFU name; it also shows a player the RFU withholds.
+async function scDirNames(season) {
+  const names = {}; const kv = kvOf(); if (!kv) return names;
+  let rec = null; try { rec = await splinkRead(kv, season); } catch (_) { rec = null; }
+  if (!rec || !rec.t) return names;
+  for (const tk of Object.keys(rec.t)) for (const no of Object.keys(rec.t[tk])) { const e0 = rec.t[tk][no], nm = scName(e0 && e0.nm); if (!nm) continue; if (!names[no]) names[no] = nm; for (const al of ((e0 && e0.a) || [])) if (!names[al]) names[al] = nm; }
+  return names;
 }
 async function scorersData(tm, season) {
   if (SC_YOUTH.test(String(tm.name || "") + " " + String(tm.teamName || ""))) return { youth: true, tries: [], points: [], games: 0, group: "" };
-  const j = await dsJson("/stats/teamStats", { teamId: tm.team, season, competitionId: tm.competition, groupId: tm.division });
-  const clean = (arr, key) => (Array.isArray(arr) ? arr : []).map(x => ({ name: scName(x && x.name), v: Number(x && x[key]) })).filter(x => !scMasked(x.name) && Number.isFinite(x.v) && x.v > 0);
+  const [j, dir] = await Promise.all([dsJson("/stats/teamStats", { teamId: tm.team, season, competitionId: tm.competition, groupId: tm.division }), scDirNames(season)]);
+  const clean = (arr, idKey, key) => (Array.isArray(arr) ? arr : []).map(x => { const no = personNo(x && x[idKey]), own = no ? dir[no] : ""; return { name: own || scName(x && x.name), v: Number(x && x[key]), own: !!own }; }).filter(x => (x.own || !scMasked(x.name)) && Number.isFinite(x.v) && x.v > 0);
   const games = (Number(j && j.totalWin) || 0) + (Number(j && j.totalDraw) || 0) + (Number(j && j.totalLose) || 0);
-  return { youth: false, tries: clean(j && j.topTryScorers, "count"), points: clean(j && j.topBonusPointsScorers, "points"), games, group: scName(j && j.group && j.group.name) };
+  return { youth: false, tries: clean(j && j.topTryScorers, "individualId", "count"), points: clean(j && j.topBonusPointsScorers, "id", "points"), games, group: scName(j && j.group && j.group.name) };
 }
 async function scorersFilter(plan, ts, url) { // drops a Top scorers step when the RFU has no scorers yet for that team (or it is a youth side)
   if (!plan.some(p => p.k === "scorers")) return plan;
@@ -4916,7 +4937,7 @@ function scorersTvPage(tm, d, n, theme) {
   const E = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const light = theme === "light", fs = n === 15 ? "1.25cqw" : "1.7cqw";
   const name = tm ? String(tm.name || tm.short || tm.teamName || "") : "";
-  const col = (title, rows) => `<div class="pn"><h3>${title}</h3>${rows.length ? rows.map(r => `<div class="r${r.rk <= 3 ? " p" : ""}"><span class="n">${scOrd(r.rk)}${r.tie ? "=" : ""}</span><span class="c">${r.rk <= 3 ? scCup(r.rk) : ""}</span><span class="nm">${E(r.name)}</span><span class="v">${r.v}</span></div>`).join("") : '<div class="none">Nothing entered yet</div>'}</div>`;
+  const col = (title, rows) => `<div class="pn"><h3>${title}</h3>${rows.length ? rows.map(r => `<div class="r${r.rk <= 3 ? " p" : ""}"><span class="n">${scOrd(r.rk)}</span><span class="c">${r.rk <= 3 ? scCup(r.rk) : ""}</span><span class="nm">${E(r.name)}</span><span class="v">${r.v}</span></div>`).join("") : '<div class="none">Nothing entered yet</div>'}</div>`;
   let body;
   if (!tm || !d || d.youth || (!d.tries.length && !d.points.length)) body = `<div class="msg">Top scorers will show here once scorers have been entered for this season.</div>`;
   else body = `<div class="cols">${col("Top try scorers", scRank(d.tries, n))}${col("Top points scorers", scRank(d.points, n))}</div>`;
@@ -4937,7 +4958,7 @@ function scorersTvPage(tm, d, n, theme) {
 .r .n{color:${light ? "#5b6e63" : "#91a49a"}}.r.p .n{font-weight:700;color:inherit}.r .v{text-align:right;font-weight:700}.r .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r .c{display:flex;align-items:center}.r svg{height:calc(var(--fs)*1.5);width:calc(var(--fs)*1.5);display:block}
 .none,.msg{color:#91a49a;font-size:1.6cqw;padding:2cqw 0}.msg{margin:auto;text-align:center;max-width:70%;font-size:2.2cqw}
-.ft{font-size:1cqw;margin-top:1cqw}</style></head><body><div class="w"><div class="f"><div class="i"><div class="hd">${crest}<div><div class="k">TOP SCORERS</div><div class="tn">${E(name)}</div></div><div class="rt mu">${E(sub)}${d && d.group ? "<br>" + E(d.group) : ""}</div></div>${body}<div class="ft mu">Source: RFU Game Management System. Updated after each game. Names the RFU withholds are left out.</div></div></div></div><script>(function(){function go(){try{parent.postMessage("rfu-ver|${VERSION}","*");parent.postMessage("rfu-sr-ready","*")}catch(e){}}if(top!==self){if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)})}})();</script></body></html>`;
+.ft{font-size:1cqw;margin-top:1cqw}</style></head><body><div class="w"><div class="f"><div class="i"><div class="hd">${crest}<div><div class="k">TOP SCORERS</div><div class="tn">${E(name)}</div></div><div class="rt mu">${E(sub)}${d && d.group ? "<br>" + E(d.group) : ""}</div></div>${body}<div class="ft mu">Source: RFU Game Management System. Updated after each game. Names are the club's own where set; names the RFU withholds are left out otherwise.</div></div></div></div><script>(function(){function go(){try{parent.postMessage("rfu-ver|${VERSION}","*");parent.postMessage("rfu-sr-ready","*")}catch(e){}}if(top!==self){if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)})}})();</script></body></html>`;
 }
 async function sponsorsTvResponse(url) {
   const s = await siteSettings(), item = (s.tv.items || []).find(x => x.page === "sponsors"), kv = kvOf();
@@ -8660,7 +8681,7 @@ var h="<h2>Danger players</h2>";
 if(j.top.length){h+='<p class="note" style="margin:0 0 6px">Most tries in their last '+j.games+" games</p>";j.top.forEach(function(x){h+='<div class="row"><span>'+esc(x.name)+(x.pos?' <small style="color:#6b7c73">'+esc(x.pos)+"</small>":"")+"</span><b>"+x.n+" "+(x.n===1?"try":"tries")+"</b></div>"})}
 if(j.moved.length){h+='<p class="note" style="margin:10px 0 6px">Recently played somewhere different</p>';j.moved.forEach(function(x){h+='<div class="row"><span>'+esc(x.name)+"</span><b>"+esc(x.last)+" ("+esc(x.no)+") "+esc(ds(x.d))+"</b></div>";h+='<p class="note" style="margin:0 0 4px">Usually '+esc(x.usual)+"</p>"})}
 if(!j.moved.length)h+='<div class="why"><i>i</i><div><b>No one played out of position</b>Players seen in two or more of their last '+j.games+' games are all in their usual shirt group.</div></div>';
-h+='<p class="note">From the team sheets and scorers the RFU lists for their last '+j.games+" games ("+j.tryNamed+" of "+j.tryTotal+" tries have a named scorer). Names the RFU withholds are left out.</p>";
+h+='<p class="note">From the team sheets and scorers the RFU lists for their last '+j.games+" games ("+j.tryNamed+" of "+j.tryTotal+" tries have a named scorer). Names are the club's own where set; names the RFU withholds are left out otherwise.</p>";
 el.innerHTML=h;el.hidden=false}).catch(function(){why("Couldn't reach the RFU just now","This is usually brief. Refresh the page in a few minutes.")})})();</script>
 `;
 const OPP_COLOUR_SCRIPT = String.raw`<script>(function(){var root=document.documentElement;var C=__CFG__;

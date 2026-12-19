@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.1 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.1_scorernames.zip | v3.99.0
 v3.99.0 | 18-Dec-2026 | RFU_Club_Dashboard_v3.99.0_topscorers.zip | v3.98.6
 v3.98.6 | 18-Dec-2026 | RFU_Club_Dashboard_v3.98.6_scorerprobe.zip | v3.98.5
 v3.98.5 | 15-Dec-2026 | RFU_Club_Dashboard_v3.98.5_oppname.zip | v3.98.4
@@ -492,6 +493,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Sponsors tab: new All logos and players view (cards with logo and player chips; filters and team box apply; click a card to edit it).
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
+- Docs: TV rotation (one rotating link), What's new
+
+v3.99.1 - Top scorers: names from the player directory, joint places tidied
+- Owner request (19-Dec-2026): use the names set in the player directory rather than the RFU names, and remove the stray equals sign after joint places.
+- Changed: each scorer is matched to the player directory by RFU person number (alternative numbers too). Where the club has set a name it is shown; otherwise the RFU name. A player whose name the RFU withholds is now shown when the directory has a name for them; otherwise still left out.
+- Changed: joint places show the same position with no equals sign, and the next position skips the places used (3rd, 3rd, 3rd, 3rd, 7th). Tied players are listed by surname, and every tied player in first to third keeps that cup.
+- Request limit: no extra outside calls; the player directory is read from the settings store.
+- Not changed: the rows setting, the preview eye, youth teams (still not shown) and every other page.
 - Docs: TV rotation (one rotating link), What's new
 
 v3.99.0 - TV: Top scorers page, and a Preview eye on every TV rotation row
