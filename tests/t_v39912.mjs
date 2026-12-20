@@ -1,0 +1,25 @@
+import fs from 'fs';
+const src=fs.readFileSync(process.argv[2],'utf8');
+let pass=0,fail=0;const c=(n,ok)=>{if(ok)pass++;else{fail++;console.log('FAIL',n)}};
+const grab=n=>{const i=src.indexOf('async function '+n+'(');let d=0,j=src.indexOf('{',i);for(let q=j;q<src.length;q++){if(src[q]==='{')d++;else if(src[q]==='}'){d--;if(!d)return src.slice(i,q+1)}}};
+const code=grab('histCheck');
+const asked=[];
+const mkFeed=season=>{const y=+season.slice(0,4);if(y===2000)return null;
+ const g=(h,a,hs,as,comp)=>({homeTeam:{id:h,name:'T'+h,score:hs},awayTeam:{id:a,name:'T'+a,score:as},competitionName:comp});
+ return {results:[g('77','1',20,10,'Devon 2'),g('2','77',5,9,'Devon 2'),g('3','4',1,1,'x')],
+  leagueTables:y===2005?undefined:{tables:[{groupId:9,name:'Devon 2',teams:[{teamId:5,tablePosition:1},{teamId:77,tablePosition:y===2010?3:2,played:22,won:15,lost:7,points:70}]}]}}};
+const cachedText=async u=>{const s=new URL(u).searchParams.get('season');asked.push(s);const f=mkFeed(s);return f?{ok:true,text:JSON.stringify(f)}:{ok:false,status:404,text:''}};
+const histCheck=new Function('cachedText',code+'\nreturn histCheck')(cachedText);
+const r=await histCheck({k:'histcheck',label:'x'},{teamId:'77'});
+const j=r.json;
+c('six seasons asked, one call each',asked.length===6&&new Set(asked).size===6&&asked[0]==='2000-2001'&&asked[1]==='2005-2006');
+c('the answer is ok and has a verdict',r.ok&&j.verdict&&j.verdict.seasonsChecked===6);
+c('a season with no data is reported, not fatal',/2000-2001: HTTP 404/.test(j.verdict.seasons[0]));
+c('a season with no league tables says so',/2005-2006: 2 games, no leagueTables key/.test(j.verdict.seasons[1]));
+c('our final position comes from the table',/2010-2011: 2 games, 1 table\(s\), we finished 3 of 2/.test(j.verdict.seasons[2]));
+c('count of seasons with a final position',j.verdict.seasonsWithOurFinalPosition==='4 of 6');
+c('league name fields are shown',j.rows[2].tables[0].nameFields.name==='Devon 2'&&j.rows[2].competitionNames[0]==='Devon 2');
+c('only our own games are counted',j.rows[2].games===2&&j.rows[2].withScores===2);
+c('card is registered, DEV probe, takes a team ID only',/k: "histcheck"/.test(src)&&/ep\.custom === "histcheck"/.test(src)&&/need: \["teamId"\], custom: "histcheck"/.test(src));
+c('nothing is written',!/histCheck[\s\S]{0,4000}(sharedPut|\.put\()/.test(code));
+console.log(pass+' pass, '+fail+' fail');process.exit(fail?1:0);

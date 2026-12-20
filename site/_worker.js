@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.12 20-Dec-2026 DEV probe: History check card (testing only).
 //   v3.99.11 20-Dec-2026 Weekend scores strip: flat reveal so names always draw.
 //   v3.99.10 20-Dec-2026 Weekend scores strip: six a page, name fallback, walkovers plain; Admin reloads after Our teams changes.
 //   v3.99.9 20-Dec-2026 Past meetings: a 0-0 draw counts as a played draw.
@@ -501,7 +502,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.11";
+const VERSION = "v3.99.12";
 const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -538,6 +539,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.12 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.12_historycheck.zip | v3.99.11
 v3.99.11 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.11_stripnames.zip | v3.99.10
 v3.99.10 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.10_sixscores.zip | v3.99.9
 v3.99.9 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.9_pastmeet00.zip | v3.99.8
@@ -1011,6 +1013,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.12 - DEV probe: History check (testing only)
+- Owner request (20-Dec-2026): find out whether the RFU keeps each past season's final league table and league name for a team, before building an all-time record page.
+- New (DEV /probe only, testing, nothing on PROD): a card History check. Give it a team ID; it reads six sampled seasons (2000-01, 2005-06, 2010-11, 2015-16, 2020-21 and the latest) with the same call Past meetings uses, and reports for each: how many games of the team the RFU holds and how many have scores, whether the answer has league tables, the fields on each table (any league name), and our team's position, played, won, lost and points. About 6 RFU calls. Summary only; nothing is saved and no public page changes.
+- Not changed: every public page, and PROD.
+- Docs: none - testing only card on the DEV probe page
 
 v3.99.11 - Weekend scores strip: names no longer vanish in a small window
 - Owner report (20-Dec-2026): some team names were blank in the strip, in a smaller preview window.
@@ -4465,6 +4473,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.12", "Testing only: a History check card on the DEV probe page."],
       ["v3.99.11", "The weekend scores strip draws every team name in small windows."],
       ["v3.99.10", "The weekend scores strip shows six games a page and walkovers like other results; Admin refreshes itself after you change Our teams."],
       ["v3.99.9", "Past meetings now shows a 0-0 game as a draw instead of Not played."],
@@ -9170,6 +9179,7 @@ const PROBE_EPS = [
   { k: "specscorers", label: "Scorers search (v3.98.6): every endpoint in the RFU API description that mentions scorers, tries, points, leaders, rankings or player statistics, with its inputs and the fields it returns (no inputs needed; summary only)", m: "GET", p: "/fixtures-and-results/seasons", need: [], pick: "specScorers" },
   { k: "specplayers", label: "Spec check: every player, registration or person endpoint and field in the RFU API description (needs teamId; summary only)", m: "GET", p: "/players/playersByTeam", q: { teamId: "{teamId}" }, need: ["teamId"], pick: "specPlayers" },
   { k: "idcheck", label: "ID check: do the person numbers on a team sheet match the squad list? (needs teamId and matchId; summary only, no full lists)", m: "GET", p: "/gms/matchparticipants", q: { matchId: "{matchId}" }, need: ["matchId", "teamId"], pick: "idCheck" },
+  { k: "histcheck", label: "History check (v3.99.12): for one team, six sampled seasons from 2000-01 to the latest: how many games the RFU holds, whether the season has league tables, our final position and the league name (needs teamId; 6 RFU calls; summary only, nothing saved)", m: "GET", p: "", need: ["teamId"], custom: "histcheck" },
   { k: "oppcheck", label: "Opposition check (v3.53.0): the opponent's last 5 played games: is a team sheet there, are scorers listed, top try scorers, and players who wore a different shirt group recently (needs teamId = the opponent and season; about 11 RFU calls)", m: "GET", p: "", need: ["teamId", "season"], custom: "oppcheck" },
   { k: "gms_events", label: "New 4: tries, conversions and cards in a match (GMS match events; needs a match ID)", m: "GET", p: "/gms/matchevents", q: { matchId: "{matchId}" }, need: ["matchId"] },
   { k: "mc_stats", label: "New 5: match stats for one match (stats/matchCentreStats; usually elite games only)", m: "GET", p: "/stats/matchCentreStats", q: { matchId: "{matchId}" }, need: ["matchId"] },
@@ -9258,6 +9268,46 @@ async function oppCheck(ep, v) {
   } catch (e) { out.ok = false; out.status = 0; out.json = { error: String(e && e.message || e).slice(0, 200) }; }
   return out;
 }
+// v3.99.12: DEV /probe only. Does the RFU keep each past season's final league table and league name for a team? Nothing is saved.
+async function histCheck(ep, v) {
+  const t0 = Date.now(), out = { ep: ep.k, label: ep.label, method: "GET", ok: true, status: 200 };
+  try {
+    const thisYear = new Date().getUTCFullYear() + (new Date().getUTCMonth() >= 6 ? 0 : -1);
+    const years = [2000, 2005, 2010, 2015, 2020, thisYear].filter((y, i, a) => y <= thisYear && a.indexOf(y) === i);
+    const rows = [];
+    for (const y of years) {
+      const season = y + "-" + (y + 1), row = { season };
+      try {
+        const u = new URL("https://cluster.england-rfu.com/fixtures-and-results/full-matches");
+        u.searchParams.set("season", season); u.searchParams.set("teamId", v.teamId);
+        const r = await cachedText(u, "application/json");
+        if (!r.ok) { row.error = "HTTP " + r.status; rows.push(row); continue; }
+        const d = JSON.parse(r.text), seen = new WeakSet(); let games = 0, done = 0; const comps = new Set();
+        (function visit(x) {
+          if (!x || typeof x !== "object" || seen.has(x)) return; seen.add(x);
+          if (Array.isArray(x)) { for (const y2 of x) visit(y2); return; }
+          if (x.homeTeam && x.awayTeam && typeof x.homeTeam === "object") {
+            const hid = String(x.homeTeam.commonId != null ? x.homeTeam.commonId : x.homeTeam.id), aid = String(x.awayTeam.commonId != null ? x.awayTeam.commonId : x.awayTeam.id);
+            if (hid === v.teamId || aid === v.teamId) { games++; if (x.homeTeam.score != null && x.awayTeam.score != null) done++; const cn = x.competitionName || (x.competition && x.competition.name) || x.groupName || (x.group && x.group.name); if (cn) comps.add(String(cn).slice(0, 60)); }
+          }
+          for (const [k, y2] of Object.entries(x)) if (k !== "html" && k !== "description") visit(y2);
+        })(d && d.results);
+        const lt = d && d.leagueTables, tabs = lt && Array.isArray(lt.tables) ? lt.tables : [];
+        row.games = games; row.withScores = done; row.competitionNames = [...comps].slice(0, 4);
+        row.leagueTables = lt === undefined ? "no leagueTables key" : tabs.length + " table(s)";
+        row.tables = tabs.slice(0, 4).map(tb => {
+          const me = Array.isArray(tb.teams) ? tb.teams.find(t => String(t.teamId) === v.teamId) : null;
+          return { fieldsOnTable: Object.keys(tb).filter(k => k !== "teams").slice(0, 10), nameFields: Object.fromEntries(Object.entries(tb).filter(([k, x]) => /name|title|compet|group/i.test(k) && typeof x !== "object").map(([k, x]) => [k, String(x).slice(0, 60)])), teamsOnTable: Array.isArray(tb.teams) ? tb.teams.length : 0, ourRow: me ? { position: me.tablePosition, played: me.played, won: me.won, lost: me.lost, points: me.points } : "our team is not in this table" };
+        });
+      } catch (e) { row.error = String(e && e.message || e).slice(0, 120); }
+      rows.push(row);
+    }
+    out.ms = Date.now() - t0;
+    const withTab = rows.filter(r => r.tables && r.tables.some(t => t.ourRow && t.ourRow.position != null));
+    out.json = { verdict: { seasonsChecked: rows.length, seasonsWithGames: rows.filter(r => r.games > 0).length, seasonsWithOurFinalPosition: withTab.length + " of " + rows.length, seasons: rows.map(r => r.season + ": " + (r.error ? r.error : r.games + " games, " + r.leagueTables + (r.tables && r.tables[0] && r.tables[0].ourRow && r.tables[0].ourRow.position != null ? ", we finished " + r.tables[0].ourRow.position + " of " + r.tables[0].teamsOnTable : ""))) }, rows };
+  } catch (e) { out.ok = false; out.status = 0; out.json = { error: String(e && e.message || e).slice(0, 200) }; }
+  return out;
+}
 async function probeRun(url) {
   const ep = PROBE_EPS.find(e => e.k === url.searchParams.get("ep"));
   if (!ep) return { error: "Unknown endpoint" };
@@ -9273,6 +9323,7 @@ async function probeRun(url) {
   const miss = ep.need.filter(f => !v[f]);
   if (miss.length) return { ep: ep.k, label: ep.label, skipped: true, error: "Needs: " + miss.join(", ") };
   if (ep.custom === "oppcheck") return await oppCheck(ep, v);
+  if (ep.custom === "histcheck") return await histCheck(ep, v);
   const fill = s => String(s).replace(/\{(\w+)\}/g, (_, f) => v[f] ?? "");
   const target = new URL(PROBE_BASE + fill(ep.p));
   for (const [k, val] of Object.entries(ep.q || {})) { const x = fill(val); if (x !== "") target.searchParams.set(k, x); }
