@@ -2,6 +2,7 @@
 # A group runs its lines in order, so a test that needs files made by an earlier one must stay in the same group.
 # To add a test, add a line anywhere in this file (it runs with the group it sits in).
 for t in t_v310.mjs t_v36.mjs t_v35.mjs; do run node $t "$S/t_worker.mjs"; done
+NODE_PATH=$(npm root -g) node x_around.cjs | tail -1 | grep -q " 0 failed" || { echo "WEEKEND STRIP TEST FAILED"; exit 1; }; echo "weekend strip ok"
 run node t_v313.mjs "$S/t_worker_exp.mjs"
 run node t_v314.mjs "$S/t_worker_exp.mjs"
 run node t_v315.mjs "$S/t_worker.mjs"

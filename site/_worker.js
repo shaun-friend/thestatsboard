@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.8 20-Dec-2026 Fixtures TV board: weekend scores around the league (until Tuesday, four at a time, reveal).
 //   v3.99.7 20-Dec-2026 Fixtures team page: Age or Time switch on All games today.
 //   v3.99.6 20-Dec-2026 Fixtures team page: Boys or Girls choice when adding an age group, new ones placed in age order, Sort youngest first.
 //   v3.99.5 20-Dec-2026 Fixtures team page: All games today lists the whole day, TBC pitch, Boys and Girls sections in Edit the lists.
@@ -497,7 +498,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.7";
+const VERSION = "v3.99.8";
 const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -534,6 +535,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.8 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.8_weekendscores.zip | v3.99.7
 v3.99.7 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.7_sortgames.zip | v3.99.6
 v3.99.6 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.6_addagegroup.zip | v3.99.5
 v3.99.5 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.5_alltoday.zip | v3.99.4
@@ -1003,6 +1005,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.8 - Fixtures TV board: weekend scores around the league
+- Owner request (20-Dec-2026): the Around the league strip should last beyond game day, show full club names and stand out, with the scores revealed one by one.
+- Changed: the strip now lists the finished games of the weekend (Friday to Monday) in the team's division, from the first score until the end of Tuesday (UK time). It is headed This weekend's scores around the league (Weekend scores around the league on Monday and Tuesday). Games with no score are never listed and there is no still to come count. The team's own game is not repeated.
+- Changed: two games to a row, two rows, four games at a time, so club names are no longer cut short. More than four games run on as further pages; each page gets an equal share of the seconds set for the Fixtures board in the TV rotation (at least 5 seconds each), so the round length does not change.
+- Changed: a bright green band and frame with the new header, a thin separator line above it, and the scores flip in one after another. The fixture rows above give up a little height; the footers are not touched. Light theme has its own colours.
+- Not changed: the On/Off switch for the strip, walkover colours, the weekend refresh, other TV pages, phone pages.
+- Docs: How the data works
 
 v3.99.7 - Fixtures team page: sort All games today by age or by time
 - Owner request (20-Dec-2026): a way to sort the parents' list by kick-off time as well as by age group, with both sections sorting together.
@@ -4277,7 +4287,7 @@ const DOC_SECTIONS = [
     ] },
     { h: "Screens" },
     { dl: [
-      ["Around the league today strip", "Other results in the same division on match days (Fixtures board)."],
+      ["Around the league strip", "Other results in the same division from the weekend, until Tuesday (Fixtures board)."],
       ["Weather on the TV banner", "The forecast for the next game, home or away (Fixtures board)."],
       ["Last checked feed time", "The small line at the bottom of the Fixtures board."],
       ["Powered by The Stats Board line", "The small credit line at the bottom of team pages and TV screens. Off shows only the version."],
@@ -4358,7 +4368,7 @@ const DOC_SECTIONS = [
       ["Walkovers and void games", "A walkover counts as a played game with a win or a loss, shown as W/O, and is left out of score figures (points, averages, margins). A void game is shown as Void and not counted."],
       ["Weather", "Shown for a game up to 15 days ahead, for the afternoon of the game. The venue is found from its postcode or place name. No forecast is shown when the game is further away, when the venue cannot be found or when the forecast service does not answer."],
       ["Kick-off times", "Not shown anywhere."],
-      ["Around the league today", "On match days, other finished results from the same division appear on the Fixtures board as they come in."]
+      ["Around the league (weekend scores)", "From Saturday until the end of Tuesday, other finished results from the same division appear on the Fixtures board as they come in, four at a time. Games with no score are never listed. Each page of four gets an equal share of the seconds set for the board in the TV rotation, and a game appears with its full club names."]
     ] }
   ] },
   { id: "defs", title: "Definitions", who: "Everyone", blocks: [
@@ -4428,6 +4438,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.8", "The Fixtures TV board shows this weekend's scores from around the league until Tuesday, with full club names."],
       ["v3.99.7", "The parents' phone list can be sorted by Age or by Time with a small switch beside All games today."],
       ["v3.99.6", "Adding an age group on the fixtures team page now asks Boys or Girls, places it in age order, and there is a Sort youngest first button."],
       ["v3.99.5", "Parents' phone page lists all of today's games, morning then afternoon. A game with no pitch shows TBC. In Edit the lists the age groups sit under Boys and Girls headings."],
@@ -5136,6 +5147,7 @@ function tvPageUrl(page, t, th, screen, withV, sid, spx) {
     if (page !== "table") q.set("view", page);
     q.set("layout", "tv"); q.set("competition", String(t.competition)); q.set("division", String(t.division)); q.set("team", String(t.team)); q.set("teamName", String(t.teamName || ""));
   }
+  if (page === "fixtures" && spx && spx.secs) q.set("secs", String(spx.secs)); // v3.99.8: the Fixtures board shares its seconds between the pages of the weekend scores
   q.set("theme", th); if (screen) q.set("screen", screen); if (sid) q.set("sid", sid); if (withV) q.set("_v", VERSION);
   return "/?" + q.toString();
 }
@@ -5153,7 +5165,7 @@ function tvPlan(s, screen, day, spx) {
         (spx || []).forEach((g, gi) => { for (let p = 1; p <= g.count; p++) out.push({ k: "sponsors", n: TV_PAGES.sponsors + " · " + g.n + (g.count > 1 ? " " + p + "/" + g.count : ""), u: tvPageUrl("sponsors", null, th, screen, true, null, { g: gi, p }), s: it.secs }); });
         continue;
       }
-      const u = tvPageUrl(it.page, t, th, screen, true, null, it.page === "scorers" ? { n: it.n } : undefined);
+      const u = tvPageUrl(it.page, t, th, screen, true, null, it.page === "scorers" ? { n: it.n } : it.page === "fixtures" ? { secs: it.secs } : undefined);
       if (!u) continue;
       out.push({ k: it.page, n: TV_PAGES[it.page] + (t ? " · " + (t.name || t.short || "") : ""), u, s: it.secs, ...(it.page === "scorers" ? { tm: String(g.key) } : {}) });
     }
@@ -5812,7 +5824,7 @@ ${sw("fm", s.features.contact, "Message form for visitors", "Adds a Message the 
 <div class="nb"><div class="nh"><div><b>Match Centre layout</b><small>How the all-teams Match Centre screen is laid out on a TV. Phones always get the stacked cards. With more than four teams, &ldquo;Modern&rdquo; switches to Classic automatically. <a href="/?view=stack&amp;ly=next" target="_blank" rel="noopener" style="color:#7fd89a">Preview Modern</a> &middot; <a href="/?view=stack&amp;ly=classic" target="_blank" rel="noopener" style="color:#7fd89a">Classic</a></small></div></div>${seg("ml", s.matchCentre.layout, [["next", "Modern"], ["classic", "Classic"]])}</div>
 ${sw("fwc", s.features.winchance, "Win Predictor on the next game", "A percentage chance for each side, as a bar wherever the next game is shown (Match Stats, the team page and the Match Centre). Worked out from this and the last two seasons of results. Leave off until you have read the <a href=\"/winchance\" target=\"_blank\" rel=\"noopener\" style=\"color:#7fd89a\">Win Predictor check</a>.")}
 ${sw("fo", s.features.wocolour, "Walkover colours", "Green for the side awarded the win, red for the other, in the around-the-league strip.")}
-${sw("fa", s.features.around, "&ldquo;Around the league today&rdquo; strip", "Other results in the same division on match days (Fixtures TV board).")}
+${sw("fa", s.features.around, "&ldquo;Around the league&rdquo; weekend scores strip", "Other results in the same division on match days (Fixtures TV board).")}
 </div></div>
 <div class="og" id="og-bf" hidden><div class="oh"><b>TV banner and footer</b><small>Small extras along the top and bottom of TV and team pages.</small></div><div class="ob">
 ${sw("fw", s.features.weather, "Weather on the TV banner", "Forecast for the next game, home or away (Fixtures TV board).")}
@@ -10524,9 +10536,9 @@ setInterval(check,2000)})();</script></body></html>`;
         const S = await siteSettings();
         let bn = d && d.banner ? d.banner : null;
         if (bn && S.features.weather === false && bn.wx) bn = Object.assign({}, bn, { wx: null });
-        const ar = S.features.around !== false && d && d.around && d.around.games && d.around.games.length ? d.around : null;
+        const ar = S.features.around !== false && d && d.around && d.around.games && d.around.games.length && String(d.around.until || "") >= new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }) ? d.around : null;
         const nt = tvNoticeFor(S, url, isDev === true);
-        const rh = Math.min(9.5, (80 - (bn ? 16.5 : 0) - (ar ? 12.5 : 0) - (nt ? 6.6 : 0)) / perCol);
+        const rh = Math.min(9.5, (80 - (bn ? 16.5 : 0) - (ar ? 19 : 0) - (nt ? 6.6 : 0)) / perCol);
         const bCrest = (id, name) => `<span class="bc"><span>${e(initialsOf(name))}</span>${id ? `<img src="/api/crest?id=${encodeURIComponent(id)}" alt="" onerror="this.remove()">` : ""}</span>`;
         const posTag = bn && bn.opp.position ? `<span>${e(ordinalOf(bn.opp.position))}</span>` : "";
         const bannerHtml = !bn ? "" : bn.mode === "last"
@@ -10540,7 +10552,10 @@ setInterval(check,2000)})();</script></body></html>`;
         const aShort = n => plainClub(String(n || "")).replace(/\s+(U\s*\d{1,2}'?s?|Under\s*\d{1,2}'?s?|\d+(st|nd|rd|th)\s*XV|XV|1XV|2XV|Women|Ladies|Girls)$/i, "").trim() || String(n || "");
         const clubShort = aShort((d && d.clubName) || clubOf(title)), clubTxt = String(url.searchParams.get("club") || "").trim() || (/rfc|rugby|chiefs|albion|saracens|rfu/i.test(clubShort) ? clubShort : clubShort + " RFC");
         const aCell = g => { const hw = g.wo ? g.win === "home" : g.hs > g.as, aw = g.wo ? g.win === "away" : g.as > g.hs; return `<div class="ag"><span class="ah${g.wo ? (S.features.wocolour === false ? (hw ? " wn" : "") : (hw ? " wow" : " wol")) : hw ? " wn" : ""}">${e(aShort(g.home))}</span><b>${g.wo ? "W/O" : e(g.hs) + "&ndash;" + e(g.as)}</b><span class="aa${g.wo ? (S.features.wocolour === false ? (aw ? " wn" : "") : (aw ? " wow" : " wol")) : aw ? " wn" : ""}">${e(aShort(g.away))}</span></div>`; };
-        const aroundHtml = ar ? `<div class="arn"><p class="bl">Around the league today${ar.toCome ? ` &middot; ${e(ar.toCome)} still to come` : ""}</p><div class="agrid">${ar.games.map(aCell).join("")}</div></div>` : "";
+        const aPages = ar ? Array.from({ length: Math.ceil(ar.games.length / 4) }, (_, i) => ar.games.slice(i * 4, i * 4 + 4)) : [];
+        const aSecs = Math.round(Number(url.searchParams.get("secs")));
+        const aroundHtml = ar ? `<div class="arw"><div class="arn" data-secs="${aSecs >= 5 && aSecs <= 120 ? aSecs : 0}"><div class="abar"><i></i>${e(ar.label || "Weekend scores around the league")}<em id="apg">${aPages.length > 1 ? "Page 1 of " + aPages.length : ""}</em></div>${aPages.map((pg, i) => `<div class="agrid ap${i === 0 ? " on" : ""}">${pg.map(aCell).join("")}</div>`).join("")}</div></div>
+<script>(function(){var ps=document.querySelectorAll(".arn .ap");if(ps.length<2)return;var a=document.querySelector(".arn"),em=document.getElementById("apg"),s=Number(a.getAttribute("data-secs"))||0,per=Math.max(5,s?Math.floor(s/ps.length):7),i=0;function sh(n){for(var k=0;k<ps.length;k++)ps[k].classList.remove("on");ps[n].classList.add("on");em.textContent="Page "+(n+1)+" of "+ps.length}setInterval(function(){i=(i+1)%ps.length;sh(i)},per*1000)})();</script>` : "";
         const colA = all.slice(0, perCol).map(tvRow).join(""), colB = all.slice(perCol).map(tvRow).join("");
         const tvBody = d ? (all.length ? `<div class="cols"><div class="col">${colA}</div><div class="col">${colB}</div></div>` : `<div class="none big">No fixtures found</div>`) : `<div class="none big">Fixtures are not available right now</div>`;
         const tv = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)} season fixtures</title>
@@ -10565,7 +10580,7 @@ body:not(.light){background:radial-gradient(130vh 80vh at 100% 100%,var(--bg1) 0
 .rt{text-align:right;line-height:1.1;flex:0 0 auto}.rt b{display:block;font-size:3.4vh;letter-spacing:.14em;text-transform:uppercase;color:var(--b2)}.rt em{display:block;font-style:normal;font-size:3.6vh;font-weight:800;color:#fff;margin-top:.4vh}.rt span{display:block;font-size:2vh;color:#a9c4b2;margin-top:.3vh}
 body.light .rt b{color:var(--b1)}body.light .rt em{color:#14301e}body.light .rt span{color:#53665a}
 .ftl{position:fixed;left:2.2vw;bottom:.8vh;font-size:1.6vh;color:#5f7769;letter-spacing:.06em;z-index:5}body.light .ftl{color:#63746a}
-.arn{flex:none;height:11.3vh;margin-top:1.2vh;background:#111719;border:1px solid #26312d;border-radius:1.6vh;padding:1vh 1.4vw;overflow:hidden}.arn .bl{font-size:1.6vh;letter-spacing:.12em;text-transform:uppercase;color:#91a49a;margin:0 0 .8vh}.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6vh 1.6vw}.ag{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.7vw;font-size:2.3vh;min-width:0}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a9b8af}.ag .ah{text-align:right}.ag span.wn{color:#f5f7f6;font-weight:800}.ag span.wow{color:#5fdc86;font-weight:800}.ag span.wol{color:#ee6b66;font-weight:800}.ag b{font-size:1.05em;background:#1d2b36;border-radius:.8vh;padding:.1em .5em;color:#fff}body.light .arn{background:#fff;border-color:#cbd8ce}body.light .arn .bl,body.light .ag span{color:#53665a}body.light .ag span.wn{color:#14301e}body.light .ag span.wow{color:#1b7f3b}body.light .ag span.wol{color:#c0302b}body.light .ag b{background:#dcebf6;color:#1d3a50}
+.arw{flex:none;margin-top:1.1vh;padding-top:1.1vh;border-top:.2vh solid #2c3a33}.arn{height:15.8vh;display:flex;flex-direction:column;border:.35vh solid #2ecf6e;border-radius:1.8vh;background:#0e1c15;box-shadow:0 0 1.4vh rgba(46,207,110,.3);overflow:hidden}.abar{display:flex;align-items:center;gap:1.2vw;background:#2ecf6e;color:#04200f;padding:0 1.6vw;height:4.2vh;flex:none;font-weight:900;letter-spacing:.1em;font-size:2.2vh;text-transform:uppercase;white-space:nowrap}.abar i{width:1.4vh;height:1.4vh;border-radius:50%;background:#04200f;flex:none;animation:apl 1.4s infinite}@keyframes apl{50%{opacity:.25}}.abar em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:.06em;font-size:1.8vh}.agrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.3vh 2.2vw;padding:.5vh 1.6vw;min-height:0}.ap{display:none}.ap.on{display:grid}.ag{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1vw;font-size:2.8vh;min-width:0;perspective:60vh}.ap.on .ag{animation:apf .7s both}.ap.on .ag:nth-child(2){animation-delay:.3s}.ap.on .ag:nth-child(3){animation-delay:.6s}.ap.on .ag:nth-child(4){animation-delay:.9s}@keyframes apf{0%{transform:rotateX(90deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8fa498}.ag .ah{text-align:right}.ag span.wn{color:#fff;font-weight:800}.ag span.wow{color:#5fdc86;font-weight:800}.ag span.wol{color:#ee6b66;font-weight:800}.ag b{font-size:1.05em;background:#1d2b36;border:.2vh solid #3b5568;border-radius:1vh;padding:.1em .55em;color:#fff;letter-spacing:.04em}body.light .arw{border-top-color:#cbd8ce}body.light .arn{background:#fff;border-color:#1b9a4c;box-shadow:0 0 1.2vh rgba(27,154,76,.25)}body.light .abar{background:#1b9a4c;color:#fff}body.light .abar i{background:#fff}body.light .ag span{color:#53665a}body.light .ag span.wn{color:#14301e}body.light .ag span.wow{color:#1b7f3b}body.light .ag span.wol{color:#c0302b}body.light .ag b{background:#dcebf6;border-color:#a9c4d8;color:#1d3a50}
 </style></head><body class="${theme}"><div class="hd"><div class="hl">${crest(team, title).replace("crest sm", "crest hdc")}<div class="tt fxh"><span class="tn">${e(title)}</span><h1>${e(season)} Season Fixtures</h1></div></div><div class="rt"><em id="sbclk"></em><span id="sbdt"></span></div></div>
 ${nt ? tvNoticeHtml(nt, true) : ""}
 ${bannerHtml}
@@ -12223,22 +12238,30 @@ html.${p} .foot{flex-direction:column;gap:4px;font-size:10px;margin-top:0}
           }
           const dedup = [...seenG.values()].sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0);
           const dayB = dd => dd.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
-          // v31f: other results in this division today (match days only): finished games, plus how many are still to come.
+          // v3.99.8: other finished results in this division from the weekend (Friday to Monday), shown from the first score
+          // until the end of Tuesday (UK time). Games that have no score are never listed.
           const dLon = dd => dd.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
           const todayS = dLon(new Date());
+          const addD = (ds, n) => new Date(new Date(ds + "T12:00:00Z").getTime() + n * 864e5).toISOString().slice(0, 10);
+          const dowT = new Date(todayS + "T12:00:00Z").getUTCDay(); // 0 Sunday ... 6 Saturday
+          const back = dowT === 6 ? 0 : dowT === 0 ? 1 : dowT === 1 ? 2 : dowT === 2 ? 3 : -1; // Wednesday to Friday: no weekend strip
+          const satS = back < 0 ? "" : addD(todayS, -back);
           const seenA = new Map();
-          for (const mm of [...resultObjects, ...fixtureObjects]) {
-            if (belongsToSelectedTeam(mm) || !dateOf(mm) || dLon(dateOf(mm)) !== todayS || isVoidG(mm)) continue;
+          if (satS) for (const mm of [...resultObjects, ...fixtureObjects]) {
+            if (belongsToSelectedTeam(mm) || !dateOf(mm) || isVoidG(mm)) continue;
+            const dm = dLon(dateOf(mm));
+            if (dm < addD(satS, -1) || dm > addD(satS, 2)) continue;
             const k = teamIdOf(mm.homeTeam) + "|" + teamIdOf(mm.awayTeam), done = realScore(mm) || !!walkoverInfo(mm), pv = seenA.get(k);
-            if (!pv || (done && !pv.done)) seenA.set(k, { done, mm });
+            if (!pv || (done && !pv.done)) seenA.set(k, { done, mm, dm });
           }
-          const aList = [...seenA.values()];
-          const around = aList.some(x => x.done) ? {
-            games: aList.filter(x => x.done).slice(0, 8).map(({ mm }) => {
+          const aDone = [...seenA.values()].filter(x => x.done).sort((a, b) => a.dm < b.dm ? -1 : a.dm > b.dm ? 1 : String(teamNameOf(a.mm.homeTeam)).localeCompare(String(teamNameOf(b.mm.homeTeam))));
+          const around = aDone.length ? {
+            games: aDone.slice(0, 24).map(({ mm }) => {
               const wo = !realScore(mm), hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score);
               return { home: teamNameOf(mm.homeTeam), away: teamNameOf(mm.awayTeam), hs: wo ? null : hs, as: wo ? null : as, wo: wo || undefined, win: wo ? (walkoverInfo(mm).homeWins ? "home" : "away") : undefined };
             }),
-            toCome: aList.filter(x => !x.done).length
+            until: addD(satS, 3),
+            label: dowT === 6 || dowT === 0 ? "This weekend's scores around the league" : "Weekend scores around the league"
           } : null;
           let banner = bannerInfo({ todayStr: dayB(new Date()), day: dayB, games: dedup.filter(g => g.status !== "void"), table, ownClub: ownClubName });
           if (banner && banner.mode === "next") {
@@ -14064,7 +14087,7 @@ async function addressGate(request) {
 // (&anything=1) made a new key and forced a fresh build every time. Now only settings the site actually reads count, in a fixed
 // order, so unknown extras (tracking tags, guesses) share the stored page. Keep this list in step with the settings the code reads
 // (a test fails if a setting read by the code is missing here).
-const KNOWN_PARAMS = ["app", "before", "choose", "club", "clubName", "colour", "competition", "days", "debug", "detail", "device", "division", "embed", "ep", "extra", "format", "frag", "friendlyName", "g", "id", "kind", "l", "layout", "ly", "n", "name", "next", "nowx", "oppColour", "p", "pun", "rows", "s", "scale", "screen", "season", "t", "team", "teamName", "teams", "theme", "title", "to", "today", "venueweb", "view", "warm", "webonly", "from", "msg", "sid", "mdfake", "mdnow", "mdscore", "mdsheet", "mdgame"];
+const KNOWN_PARAMS = ["app", "before", "choose", "club", "clubName", "colour", "competition", "days", "debug", "detail", "device", "division", "embed", "ep", "extra", "format", "frag", "friendlyName", "g", "id", "kind", "l", "layout", "ly", "n", "name", "next", "nowx", "oppColour", "p", "pun", "rows", "s", "scale", "screen", "secs", "season", "t", "team", "teamName", "teams", "theme", "title", "to", "today", "venueweb", "view", "warm", "webonly", "from", "msg", "sid", "mdfake", "mdnow", "mdscore", "mdsheet", "mdgame"];
 function pageKeySearch(sp) {
   const out = [];
   for (const k of KNOWN_PARAMS) if (k !== "screen" && k !== "sid") for (const v of sp.getAll(k)) out.push(k + "=" + encodeURIComponent(v));

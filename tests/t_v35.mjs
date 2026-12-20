@@ -1,3 +1,5 @@
+// v3.99.8: the weekend strip depends on the day of the week, so the clock is pinned to Saturday 19-Dec-2026 17:00 (UK)
+const RD=Date;globalThis.__FIX=RD.UTC(2026,11,19,17,0);globalThis.Date=class extends RD{constructor(...a){if(a.length)super(...a);else super(globalThis.__FIX)}static now(){return globalThis.__FIX}};
 const w=(await import(process.argv[2])).default;
 import fs from 'fs';
 const T=(id,n,sc)=>({id:id*7,commonId:id,name:n,score:sc});
@@ -7,7 +9,7 @@ const mk=(id,type,d,home,opp,hs,as,time)=>({id,type,date:iso(d),time:time||'15:0
 const A=[9001,'Kingsbridge U18'],B=[9002,'Tavistock U18'],C=[9003,'Cullompton U18'],D=[9004,'Exmouth U18'],E=[9005,'Newton Abbot U18'];
 // league division feed (competition 1699 / division 75791)
 const O=(id,h,a,hs,as,type)=>({id,type,date:iso(0),time:'15:00',homeTeam:T(h[0],h[1],hs),awayTeam:T(a[0],a[1],as)});
-const leagueRes=[O(41,[9103,'Newquay U18'],[9104,'Bideford U18'],24,17,'result'),O(42,[9105,'Wellington U18'],[9106,'Crediton U18'],10,31,'result'),{...O(43,[9107,'Totnes U18'],[9108,'Dawlish U18'],null,null,'result'),time:'AWO'},{...O(44,[9109,'Teignmouth U18'],[9110,'Buckfast U18'],null,null,'result'),time:'HWO'},mk(1,'result',-28,true,A,30,10),mk(2,'result',-14,false,B,12,20)];
+const leagueRes=[O(41,[9103,'Newquay U18'],[9104,'Bideford U18'],24,17,'result'),O(45,[9111,'Plymouth Albion U18'],[9112,'Exeter Saracens U18'],38,12,'result'),O(46,[9113,'Torquay Athletic U18'],[9114,'Barnstaple Pannier U18'],24,31,'result'),O(47,[9115,'Okehampton U18'],[9116,'Kingsbridge U18'],17,17,'result'),O(42,[9105,'Wellington U18'],[9106,'Crediton U18'],10,31,'result'),{...O(43,[9107,'Totnes U18'],[9108,'Dawlish U18'],null,null,'result'),time:'AWO'},{...O(44,[9109,'Teignmouth U18'],[9110,'Buckfast U18'],null,null,'result'),time:'HWO'},mk(1,'result',-28,true,A,30,10),mk(2,'result',-14,false,B,12,20)];
 const AWAY=process.argv[4]!=='home';const leagueFx=[O(51,[9101,'Okehampton U18'],[9102,'Honiton U18'],null,null,'fixture'),mk(3,'fixture',3,!AWAY,C,null,null)];
 // cup division feed (competition 7777 / division 8888)
 const cupRes=[mk(11,'result',-21,true,D,40,5),mk(12,'result',-7,false,E,15,18),mk(13,'result',-35,true,A,null,null,'V')];
@@ -120,17 +122,27 @@ ok('fixtures rows shrink when a notice is showing ('+noN+' -> '+withN+')',noN>0&
 const feat=async f=>{await save({notices:{home:{on:false,text:'',style:'info',until:''},tv:{on:false,text:'',style:'info',applies:'club',teams:[],until:''}},features:f});return (await w.fetch(req('/?'+base+'&view=fixtures&layout=tv'),env,ctx)).text()};
 const all=await feat({around:true,weather:true,checked:true,wocolour:true});
 fs.writeFileSync('x_v35_all.html',all);
-ok('defaults: strip, last checked, walkover colours present',/Around the league today/.test(all)&&/last checked/.test(all)&&/class="aa wow"/.test(all));
+fs.mkdirSync('w',{recursive:true});fs.writeFileSync('w/around_sat.html',all);
+const withSecs=await (await w.fetch(req('/?'+base+'&view=fixtures&layout=tv&secs=10'),env,ctx)).text();fs.writeFileSync('w/around_sat_secs.html',withSecs);
+ok('weekend strip: seven games make two pages of four',(all.match(/class="agrid ap/g)||[]).length===2&&/Page 1 of 2/.test(all)&&/This weekend&#39;s scores around the league|This weekend's scores around the league/.test(all)&&!/still to come/.test(all));
+ok('weekend strip: the slot seconds reach the page',/data-secs="10"/.test(withSecs)&&/data-secs="0"/.test(all));
+ok('weekend strip: only scored games are listed (the unscored one is left out)',!/Honiton/.test(all));
+globalThis.__FIX=Date.UTC(2026,11,22,10,0); // Tuesday
+ok('weekend strip: still there on Tuesday',/class="arn"/.test(await (await w.fetch(req('/?'+base+'&view=fixtures&layout=tv'),env,ctx)).text()));
+globalThis.__FIX=Date.UTC(2026,11,23,10,0); // Wednesday
+ok('weekend strip: gone from Wednesday',!/class="arn"/.test(await (await w.fetch(req('/?'+base+'&view=fixtures&layout=tv'),env,ctx)).text()));
+globalThis.__FIX=Date.UTC(2026,11,19,17,0);
+ok('defaults: strip, last checked, walkover colours present',/class="arn"/.test(all)&&/last checked/.test(all)&&/class="aa wow"/.test(all));
 const noA=await feat({around:false,weather:true,checked:true,wocolour:true});
-ok('around off: strip gone, rows get the space back',!/Around the league today/.test(noA)&&rhOf(noA)>rhOf(all));
+ok('around off: strip gone, rows get the space back',!/class="arn"/.test(noA)&&rhOf(noA)>rhOf(all));
 const noC=await feat({around:true,weather:true,checked:false,wocolour:true});
-ok('last checked off',!/last checked/.test(noC)&&/Around the league today/.test(noC));
+ok('last checked off',!/last checked/.test(noC)&&/class="arn"/.test(noC));
 const noW=await feat({around:true,weather:true,checked:true,wocolour:false});
 ok('walkover colours off: no green/red, winner still bold',!/ wow"/.test(noW)&&!/ wol"/.test(noW)&&/class="aa wn">Dawlish/.test(noW));
 const noX=await feat({around:true,weather:false,checked:true,wocolour:true});
 const wxMark='class="bwx"';
 ok('weather present by default and gone when off',all.includes(wxMark)&&!noX.includes(wxMark)&&/Forecast for the day/.test(all)&&!/Forecast for the day/.test(noX));
-ok('KV missing: every feature stays on',/Around the league today/.test(await (await w.fetch(req('/?'+base+'&view=fixtures&layout=tv'),envNo,ctx)).text()));
+ok('KV missing: every feature stays on',/class="arn"/.test(await (await w.fetch(req('/?'+base+'&view=fixtures&layout=tv'),envNo,ctx)).text()));
 // links page and docs
 r=await w.fetch(req('/?view=teams',{},{Cookie:ck}),env,ctx);h=await r.text();ok('Links page has an Admin link',/href="\/admin"[^>]*>Admin</.test(h));
 r=await w.fetch(req('/docs',{},{Cookie:ck}),env,ctx);h=await r.text();ok('docs page lists /admin',h.includes('<code>/admin</code>'));

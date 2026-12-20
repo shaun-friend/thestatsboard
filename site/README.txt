@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.8 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.8_weekendscores.zip | v3.99.7
 v3.99.7 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.7_sortgames.zip | v3.99.6
 v3.99.6 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.6_addagegroup.zip | v3.99.5
 v3.99.5 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.5_alltoday.zip | v3.99.4
@@ -500,6 +501,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.8 - Fixtures TV board: weekend scores around the league
+- Owner request (20-Dec-2026): the Around the league strip should last beyond game day, show full club names and stand out, with the scores revealed one by one.
+- Changed: the strip now lists the finished games of the weekend (Friday to Monday) in the team's division, from the first score until the end of Tuesday (UK time). It is headed This weekend's scores around the league (Weekend scores around the league on Monday and Tuesday). Games with no score are never listed and there is no still to come count. The team's own game is not repeated.
+- Changed: two games to a row, two rows, four games at a time, so club names are no longer cut short. More than four games run on as further pages; each page gets an equal share of the seconds set for the Fixtures board in the TV rotation (at least 5 seconds each), so the round length does not change.
+- Changed: a bright green band and frame with the new header, a thin separator line above it, and the scores flip in one after another. The fixture rows above give up a little height; the footers are not touched. Light theme has its own colours.
+- Not changed: the On/Off switch for the strip, walkover colours, the weekend refresh, other TV pages, phone pages.
+- Docs: How the data works
 
 v3.99.7 - Fixtures team page: sort All games today by age or by time
 - Owner request (20-Dec-2026): a way to sort the parents' list by kick-off time as well as by age group, with both sections sorting together.
