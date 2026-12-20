@@ -72,4 +72,11 @@ if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'pm.png',fullPage:
 const none=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);c('no sideways scroll',none);
 await br.close();
 c('docs list the new page',/\/past-meetings/.test(src)&&/Past meetings/.test(src));
+// v3.99.9: 0-0 draws (seasons added here so the walks above are unchanged)
+FEED['2026-2027']={results:[M(9,new Date().toISOString(),T(ME,'Ivybridge',0),T(NB,'Nailsea & Backwell',0))]};FEED['2021-2022']={results:[M(8,'2021-11-06T14:00:00Z',T(ME,'Ivybridge',0),T(NB,'Nailsea & Backwell',0)),M(10,'2021-12-04T14:00:00Z',T(ME,'Ivybridge',0),T(NB,'Nailsea & Backwell',0),{time:'V'})]};
+g=await get('/api/past-meetings?team='+ME+'&opp='+NB+'&oppName='+encodeURIComponent('Nailsea & Backwell')+'&season=2021-2022');j=JSON.parse(g.t);
+c('0-0 in a past season is a played draw (scores kept, not Not played)',j.ok&&j.meetings.some(m=>m.hs===0&&m.as===0&&!m.np&&!m.v),g.t);
+c('a void 0-0 is still void',j.meetings.some(m=>m.v&&!m.np),g.t);
+g=await get('/api/past-meetings?team='+ME+'&opp='+NB+'&oppName='+encodeURIComponent('Nailsea & Backwell')+'&season=2026-2027');j=JSON.parse(g.t);
+c('a 0-0 dated today still reads as not played',j.ok&&j.meetings.length===1&&j.meetings[0].np===true,g.t);
 console.log(ok+' pass, '+bad+' fail');process.exit(bad?1:0);

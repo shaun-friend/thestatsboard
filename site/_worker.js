@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.9 20-Dec-2026 Past meetings: a 0-0 draw counts as a played draw.
 //   v3.99.8 20-Dec-2026 Fixtures TV board: weekend scores around the league (until Tuesday, four at a time, reveal).
 //   v3.99.7 20-Dec-2026 Fixtures team page: Age or Time switch on All games today.
 //   v3.99.6 20-Dec-2026 Fixtures team page: Boys or Girls choice when adding an age group, new ones placed in age order, Sort youngest first.
@@ -498,7 +499,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.8";
+const VERSION = "v3.99.9";
 const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -535,6 +536,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.9 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.9_pastmeet00.zip | v3.99.8
 v3.99.8 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.8_weekendscores.zip | v3.99.7
 v3.99.7 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.7_sortgames.zip | v3.99.6
 v3.99.6 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.6_addagegroup.zip | v3.99.5
@@ -1005,6 +1007,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.9 - Past meetings: a 0-0 draw is a draw
+- Owner report (20-Dec-2026): Past meetings showed Not played for the 28-Nov game with Nailsea and Backwell, which finished 0-0, and counted no draw.
+- Cause: this page had its own check that treated every 0-0 as a game with no result. The rule added in v3.85.1 (the RFU lists an unplayed game as 0-0) was not applied here.
+- Fixed: a 0-0 in the RFU results is now a played draw once its day (UK) has gone, so it shows 0 - 0 and counts in Drawn. A game marked void or a walkover is never counted, and a 0-0 dated today still reads as Not played.
+- Not changed: every other page (they already used this rule), the search, the seasons read and the layout.
+- Docs: none - small bug fix to an Admin page with no wording to change
 
 v3.99.8 - Fixtures TV board: weekend scores around the league
 - Owner request (20-Dec-2026): the Around the league strip should last beyond game day, show full club names and stand out, with the scores revealed one by one.
@@ -4438,6 +4447,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.9", "Past meetings now shows a 0-0 game as a draw instead of Not played."],
       ["v3.99.8", "The Fixtures TV board shows this weekend's scores from around the league until Tuesday, with full club names."],
       ["v3.99.7", "The parents' phone list can be sorted by Age or by Time with a small switch beside All games today."],
       ["v3.99.6", "Adding an age group on the fixtures team page now asks Boys or Girls, places it in age order, and there is a Sort youngest first button."],
@@ -6924,7 +6934,7 @@ async function pastMeetingsApi(request, url) {
       const hm = isMe(mm.homeTeam); if (!me) me = nameOf(hm ? mm.homeTeam : mm.awayTeam);
       if (!(hm ? isOpp(mm.awayTeam) : isOpp(mm.homeTeam))) continue;
       const wo = walkoverInfo(mm), hsN = mm.homeTeam.score, asN = mm.awayTeam.score, has = x => x !== null && x !== undefined && x !== "";
-      const played = has(hsN) && has(asN) && !(Number(hsN) === 0 && Number(asN) === 0), voided = !wo && !played && String(mm.time || "").trim().toUpperCase() === "V";
+      const played = has(hsN) && has(asN) && (!(Number(hsN) === 0 && Number(asN) === 0) || zzDraw(mm)), voided = !wo && !played && String(mm.time || "").trim().toUpperCase() === "V";
       const d0 = new Date(mm.date || mm.time || "");
       const k = String(mm.id || "") || (mm.date + "|" + idOf(mm.homeTeam) + "|" + idOf(mm.awayTeam));
       if (out.has(k)) continue;
