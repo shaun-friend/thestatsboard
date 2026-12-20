@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.6 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.6_addagegroup.zip | v3.99.5
 v3.99.5 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.5_alltoday.zip | v3.99.4
 v3.99.4 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.4_boysgirls.zip | v3.99.3
 v3.99.3 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.3_typedopposition.zip | v3.99.2
@@ -498,6 +499,15 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.6 - Fixtures team page: adding an age group asks Boys or Girls, and new ones go in age order
+- Owner request (20-Dec-2026): the Add row for age groups needs a Boys and Girls choice, and a new age group should land in its correct place rather than at the end (U14 Girls went to the Boys list and sat after U15).
+- New: a Boys or Girls button beside Add under Age groups, pink for Girls. It starts as Boys and switches to Girls by itself when the typed name ends in G or starts with Girls. Tap it to choose.
+- Changed: a new age group is placed by its age number within its own Boys or Girls section, so U14 lands between U13 and U15. A name with no number goes to the end of its section.
+- New: a Sort youngest first button puts the age groups in order, Boys first and then Girls.
+- Fixed: the Morning and Afternoon labels in All games today on the phone page now use the small grey heading style like the other headings.
+- Not changed: existing lists are not reordered unless you press Sort youngest first, and the TV and phone rows still follow the list order.
+- Docs: Pitch and changing room allocation
 
 v3.99.5 - Fixtures team page: All games today lists the whole day, TBC pitch, Boys and Girls in Edit the lists
 - Owner request (20-Dec-2026): the parents' list should show morning and afternoon games, a game with no pitch should still show, and the age group lists should separate Girls.
