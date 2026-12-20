@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.10 20-Dec-2026 Weekend scores strip: six a page, name fallback, walkovers plain; Admin reloads after Our teams changes.
 //   v3.99.9 20-Dec-2026 Past meetings: a 0-0 draw counts as a played draw.
 //   v3.99.8 20-Dec-2026 Fixtures TV board: weekend scores around the league (until Tuesday, four at a time, reveal).
 //   v3.99.7 20-Dec-2026 Fixtures team page: Age or Time switch on All games today.
@@ -499,7 +500,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.9";
+const VERSION = "v3.99.10";
 const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -536,6 +537,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.10 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.10_sixscores.zip | v3.99.9
 v3.99.9 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.9_pastmeet00.zip | v3.99.8
 v3.99.8 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.8_weekendscores.zip | v3.99.7
 v3.99.7 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.7_sortgames.zip | v3.99.6
@@ -1007,6 +1009,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.10 - Weekend scores strip: six a page, no missing names, walkovers like other results; Admin refreshes after team changes
+- Owner requests (20-Dec-2026).
+- Fixed: a game in the strip could show with a blank team name when the RFU listed that team without a name in that game. The name is now taken from the team's other games; if there is none it reads Team name missing rather than leaving a gap.
+- Changed: six games a page (three rows of two), so most rounds fit on one page. The strip is a little taller and the fixture rows above give up a little height; the footers are not touched.
+- Changed: a walkover in the strip is now shown like any result (winner bold, loser dimmed, W/O in the middle) instead of green and red. The Walkover colours switch in Admin is removed because it no longer does anything.
+- Fixed: after you save a change in Our teams (hide, show, add, remove, reorder), Admin reloads itself on the same section so the TV rotation list matches. Before, the TV rotation kept the old list until you refreshed the page by hand.
+- Docs: How the data works
 
 v3.99.9 - Past meetings: a 0-0 draw is a draw
 - Owner report (20-Dec-2026): Past meetings showed Not played for the 28-Nov game with Nailsea and Backwell, which finished 0-0, and counted no draw.
@@ -4245,7 +4255,7 @@ const DOC_SECTIONS = [
       ["Club set-up: Our teams", "Your teams: friendly name, colour, crest, league and order, used across the whole site. Each team also has a Match day TV page switch (off until you turn it on) and a Stop showing at time (default 6:00pm): see Match Stats."],
       ["Club set-up: Players and sponsors", "One hub with three tabs: Players (every current player once, choose a team, give or take off up to two sponsors, tick several players to give them one sponsor), Sponsors (each sponsor with its players, add, rename or remove) and Admin (Season set-up, backup and logos). Logos, tile colours and backup are on the Logos and backup page."],
       ["Screens and notices: Paired screens", "Screens set up with the quick setup page, with Kick out."],
-      ["Settings and help: System settings", "The club-wide settings other pages depend on. A row of group buttons across the top (Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts and reporting, Seasonal theme) shows one group at a time; on a wide screen the buttons wrap onto a second row, on a phone the row scrolls sideways. One Save at the bottom saves every group together: Pitch allocation settings (four tabs for everything the Pitch and Changing Room screens use: Club has the club name, welcome line and club logo; Pictures has the pitch map and the safeguarding image and email; Ground has the postcode and up to five Locations, each with a name, an optional short description and a Google Maps link, shown to parents as Where to find us, Messages has a general message and a parking message; both keep line breaks and allow **bold**, - bullets and web links, with a preview; the three pictures save as soon as they are chosen, the text boxes with the Save button), Sign-in (how long a PIN sign-in lasts), Match Centre (layout, Win Predictor, walkover colours, around the league strip), TV banner and footer, Counts and reporting, and the Seasonal theme. Pages and screens that need a setting say so and link here, for example the Pitch allocation page and the Usage page. The old addresses /admin#screens, #privacy and #access still open the right card."],
+      ["Settings and help: System settings", "The club-wide settings other pages depend on. A row of group buttons across the top (Pitch allocation, Sign-in, Match Centre, TV banner and footer, Counts and reporting, Seasonal theme) shows one group at a time; on a wide screen the buttons wrap onto a second row, on a phone the row scrolls sideways. One Save at the bottom saves every group together: Pitch allocation settings (four tabs for everything the Pitch and Changing Room screens use: Club has the club name, welcome line and club logo; Pictures has the pitch map and the safeguarding image and email; Ground has the postcode and up to five Locations, each with a name, an optional short description and a Google Maps link, shown to parents as Where to find us, Messages has a general message and a parking message; both keep line breaks and allow **bold**, - bullets and web links, with a preview; the three pictures save as soon as they are chosen, the text boxes with the Save button), Sign-in (how long a PIN sign-in lasts), Match Centre (layout, Win Predictor, around the league strip), TV banner and footer, Counts and reporting, and the Seasonal theme. Pages and screens that need a setting say so and link here, for example the Pitch allocation page and the Usage page. The old addresses /admin#screens, #privacy and #access still open the right card."],
       ["Screens and notices: Site notices", "The homepage notice and the TV screen notice."],
       ["Screens and notices: TV rotation", "The pages one rotating TV link plays, with the days each shows."],
       ["Monitoring: RFU feed log", "Times the RFU feed left out a game or answered incompletely."],
@@ -4302,7 +4312,6 @@ const DOC_SECTIONS = [
       ["Powered by The Stats Board line", "The small credit line at the bottom of team pages and TV screens. Off shows only the version."],
       ["Match Centre layout", "Modern (the default) shows the next game first with club and opponent crests, the ground and a table line such as 2nd v 3rd. Classic shows one row per team. Phones always get the stacked cards. With more than four teams Modern switches to Classic by itself. Preview links for both are on the Admin page, or add ly=next or ly=classic to a Match Centre link."],
       ["Seasonal theme", "Snowflake: slowly falling snow in a mix of sizes, with a thin drift along the bottom, over the normal background. Auto turns it on from 10 Dec to 2 Jan each year (change the dates here), or force On or Off. Separate switches for the TV, phones and iPads, and the Home page, and for falling snow on the TV (off by default, still snowflakes only). Light theme pages are left alone."],
-      ["Walkover colours", "Green for the side awarded the win, red for the other, in the around-the-league strip. Off means the winner is simply bold."],
       ["Win Predictor on the next game", "A percentage chance for each side, shown as a bar wherever the next game is shown (Match Stats, the team page and the Match Centre). Off by default. Read the Win Predictor check page first. How it works is in the Win Predictor section."]
     ] },
     { h: "Match day" },
@@ -4377,7 +4386,7 @@ const DOC_SECTIONS = [
       ["Walkovers and void games", "A walkover counts as a played game with a win or a loss, shown as W/O, and is left out of score figures (points, averages, margins). A void game is shown as Void and not counted."],
       ["Weather", "Shown for a game up to 15 days ahead, for the afternoon of the game. The venue is found from its postcode or place name. No forecast is shown when the game is further away, when the venue cannot be found or when the forecast service does not answer."],
       ["Kick-off times", "Not shown anywhere."],
-      ["Around the league (weekend scores)", "From Saturday until the end of Tuesday, other finished results from the same division appear on the Fixtures board as they come in, four at a time. Games with no score are never listed. Each page of four gets an equal share of the seconds set for the board in the TV rotation, and a game appears with its full club names."]
+      ["Around the league (weekend scores)", "From Saturday until the end of Tuesday, other finished results from the same division appear on the Fixtures board as they come in, six at a time. Games with no score are never listed. Each page of six gets an equal share of the seconds set for the board in the TV rotation, and a game appears with its full club names."]
     ] }
   ] },
   { id: "defs", title: "Definitions", who: "Everyone", blocks: [
@@ -4447,6 +4456,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.10", "The weekend scores strip shows six games a page and walkovers like other results; Admin refreshes itself after you change Our teams."],
       ["v3.99.9", "Past meetings now shows a 0-0 game as a draw instead of Not played."],
       ["v3.99.8", "The Fixtures TV board shows this weekend's scores from around the league until Tuesday, with full club names."],
       ["v3.99.7", "The parents' phone list can be sorted by Age or by Time with a small switch beside All games today."],
@@ -5833,7 +5843,6 @@ ${sw("fm", s.features.contact, "Message form for visitors", "Adds a Message the 
 <div class="og" id="og-mc" hidden><div class="oh"><b>Match Centre</b><small>The all-teams screen on the clubhouse TV.</small></div><div class="ob">
 <div class="nb"><div class="nh"><div><b>Match Centre layout</b><small>How the all-teams Match Centre screen is laid out on a TV. Phones always get the stacked cards. With more than four teams, &ldquo;Modern&rdquo; switches to Classic automatically. <a href="/?view=stack&amp;ly=next" target="_blank" rel="noopener" style="color:#7fd89a">Preview Modern</a> &middot; <a href="/?view=stack&amp;ly=classic" target="_blank" rel="noopener" style="color:#7fd89a">Classic</a></small></div></div>${seg("ml", s.matchCentre.layout, [["next", "Modern"], ["classic", "Classic"]])}</div>
 ${sw("fwc", s.features.winchance, "Win Predictor on the next game", "A percentage chance for each side, as a bar wherever the next game is shown (Match Stats, the team page and the Match Centre). Worked out from this and the last two seasons of results. Leave off until you have read the <a href=\"/winchance\" target=\"_blank\" rel=\"noopener\" style=\"color:#7fd89a\">Win Predictor check</a>.")}
-${sw("fo", s.features.wocolour, "Walkover colours", "Green for the side awarded the win, red for the other, in the around-the-league strip.")}
 ${sw("fa", s.features.around, "&ldquo;Around the league&rdquo; weekend scores strip", "Other results in the same division on match days (Fixtures TV board).")}
 </div></div>
 <div class="og" id="og-bf" hidden><div class="oh"><b>TV banner and footer</b><small>Small extras along the top and bottom of TV and team pages.</small></div><div class="ob">
@@ -5983,7 +5992,7 @@ $("mlb").addEventListener("click",function(){$("mlc").hidden=!$("mlc").hidden});
 $("mad").addEventListener("click",function(){var v=$("mnl").value.replace(/\\s+/g," ").trim();if(!v||lines.length>=20||lines.indexOf(v)>=0)return;sync();lines.push(v);$("mnl").value="";rl()});
 $("mrs").addEventListener("click",function(){lines=DEFL.slice();rl()});
 rl();cnt("mex","mxc",120);var wasOn=$("mon").checked;function pv(){$("mpr").hidden=!($("mon").checked&&!wasOn)}$("mon").addEventListener("change",pv);pv();
-var MAXT=${MAX_CLUB_TEAMS},MAXALL=${MAX_CLUB_ALL},club=${JSON.stringify(s.club.teams).replace(/</g, "\\u003c")},addAt=-1,PAL=${JSON.stringify(TEAM_PALETTE)},MDE=${JSON.stringify(MD_ENDS)};
+var MAXT=${MAX_CLUB_TEAMS},MAXALL=${MAX_CLUB_ALL},club=${JSON.stringify(s.club.teams).replace(/</g, "\\u003c")},club0=JSON.stringify(club),addAt=-1,PAL=${JSON.stringify(TEAM_PALETTE)},MDE=${JSON.stringify(MD_ENDS)};
 function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function ini(n){var w=String(n||"").trim().split(/\\s+/);return((w[0]||"?").charAt(0)+(w.length>1?w[w.length-1].charAt(0):"")).toUpperCase()}
 function shown(){return club.filter(function(t){return!t.hidden}).length}
@@ -6152,8 +6161,8 @@ fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function
 try{ovGames();ovSp();ovTv()}catch(e){}
 $("as").addEventListener("click",function(){sync();var b=$("as"),m=$("am");b.disabled=true;m.textContent="Saving...";
 var teams=[].map.call(document.querySelectorAll(".tc:checked"),function(e){return e.value});
-var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,wocolour:$("fo").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,locs:getLocs(),rooms:$("pcr").value,parking:$("pck").value,safeEmail:$("sge").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
-fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(j){b.disabled=false;m.style.color="";if(j&&j.ok){dirty=false;$("dirty").hidden=true;$("dis").hidden=true;setTimeout(function(){if(!dirty)$("sbar").classList.remove("show")},5000);wasOn=$("mon").checked;$("mpin").value="";pv();m.textContent="Saved "+j.label+" UK time. Screens update within about a minute."}else{if(j&&j.needPin){$("mpr").hidden=false;$("mpin").focus()}m.style.color="#f09595";m.textContent=(j&&j.error)||"Sorry, that did not save. Try again."}}).catch(function(){b.disabled=false;m.style.color="#f09595";m.textContent="Sorry, that did not save. Check your connection."})});
+var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,locs:getLocs(),rooms:$("pcr").value,parking:$("pck").value,safeEmail:$("sge").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
+fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(j){b.disabled=false;m.style.color="";if(j&&j.ok){dirty=false;$("dirty").hidden=true;$("dis").hidden=true;setTimeout(function(){if(!dirty)$("sbar").classList.remove("show")},5000);wasOn=$("mon").checked;$("mpin").value="";pv();m.textContent="Saved "+j.label+" UK time. Screens update within about a minute.";if(JSON.stringify(club)!==club0){m.textContent+=" Refreshing the page so the TV rotation shows your team changes...";setTimeout(function(){location.reload()},1200)}}else{if(j&&j.needPin){$("mpr").hidden=false;$("mpin").focus()}m.style.color="#f09595";m.textContent=(j&&j.error)||"Sorry, that did not save. Try again."}}).catch(function(){b.disabled=false;m.style.color="#f09595";m.textContent="Sorry, that did not save. Check your connection."})});
 })();</script>
 </body></html>`;
 }
@@ -10548,7 +10557,7 @@ setInterval(check,2000)})();</script></body></html>`;
         if (bn && S.features.weather === false && bn.wx) bn = Object.assign({}, bn, { wx: null });
         const ar = S.features.around !== false && d && d.around && d.around.games && d.around.games.length && String(d.around.until || "") >= new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }) ? d.around : null;
         const nt = tvNoticeFor(S, url, isDev === true);
-        const rh = Math.min(9.5, (80 - (bn ? 16.5 : 0) - (ar ? 19 : 0) - (nt ? 6.6 : 0)) / perCol);
+        const rh = Math.min(9.5, (80 - (bn ? 16.5 : 0) - (ar ? 24.2 : 0) - (nt ? 6.6 : 0)) / perCol);
         const bCrest = (id, name) => `<span class="bc"><span>${e(initialsOf(name))}</span>${id ? `<img src="/api/crest?id=${encodeURIComponent(id)}" alt="" onerror="this.remove()">` : ""}</span>`;
         const posTag = bn && bn.opp.position ? `<span>${e(ordinalOf(bn.opp.position))}</span>` : "";
         const bannerHtml = !bn ? "" : bn.mode === "last"
@@ -10561,8 +10570,8 @@ setInterval(check,2000)})();</script></body></html>`;
         };
         const aShort = n => plainClub(String(n || "")).replace(/\s+(U\s*\d{1,2}'?s?|Under\s*\d{1,2}'?s?|\d+(st|nd|rd|th)\s*XV|XV|1XV|2XV|Women|Ladies|Girls)$/i, "").trim() || String(n || "");
         const clubShort = aShort((d && d.clubName) || clubOf(title)), clubTxt = String(url.searchParams.get("club") || "").trim() || (/rfc|rugby|chiefs|albion|saracens|rfu/i.test(clubShort) ? clubShort : clubShort + " RFC");
-        const aCell = g => { const hw = g.wo ? g.win === "home" : g.hs > g.as, aw = g.wo ? g.win === "away" : g.as > g.hs; return `<div class="ag"><span class="ah${g.wo ? (S.features.wocolour === false ? (hw ? " wn" : "") : (hw ? " wow" : " wol")) : hw ? " wn" : ""}">${e(aShort(g.home))}</span><b>${g.wo ? "W/O" : e(g.hs) + "&ndash;" + e(g.as)}</b><span class="aa${g.wo ? (S.features.wocolour === false ? (aw ? " wn" : "") : (aw ? " wow" : " wol")) : aw ? " wn" : ""}">${e(aShort(g.away))}</span></div>`; };
-        const aPages = ar ? Array.from({ length: Math.ceil(ar.games.length / 4) }, (_, i) => ar.games.slice(i * 4, i * 4 + 4)) : [];
+        const aCell = g => { const hw = g.wo ? g.win === "home" : g.hs > g.as, aw = g.wo ? g.win === "away" : g.as > g.hs; return `<div class="ag"><span class="ah${hw ? " wn" : ""}">${e(aShort(g.home))}</span><b>${g.wo ? "W/O" : e(g.hs) + "&ndash;" + e(g.as)}</b><span class="aa${aw ? " wn" : ""}">${e(aShort(g.away))}</span></div>`; };
+        const aPages = ar ? Array.from({ length: Math.ceil(ar.games.length / 6) }, (_, i) => ar.games.slice(i * 6, i * 6 + 6)) : [];
         const aSecs = Math.round(Number(url.searchParams.get("secs")));
         const aroundHtml = ar ? `<div class="arw"><div class="arn" data-secs="${aSecs >= 5 && aSecs <= 120 ? aSecs : 0}"><div class="abar"><i></i>${e(ar.label || "Weekend scores around the league")}<em id="apg">${aPages.length > 1 ? "Page 1 of " + aPages.length : ""}</em></div>${aPages.map((pg, i) => `<div class="agrid ap${i === 0 ? " on" : ""}">${pg.map(aCell).join("")}</div>`).join("")}</div></div>
 <script>(function(){var ps=document.querySelectorAll(".arn .ap");if(ps.length<2)return;var a=document.querySelector(".arn"),em=document.getElementById("apg"),s=Number(a.getAttribute("data-secs"))||0,per=Math.max(5,s?Math.floor(s/ps.length):7),i=0;function sh(n){for(var k=0;k<ps.length;k++)ps[k].classList.remove("on");ps[n].classList.add("on");em.textContent="Page "+(n+1)+" of "+ps.length}setInterval(function(){i=(i+1)%ps.length;sh(i)},per*1000)})();</script>` : "";
@@ -10590,7 +10599,7 @@ body:not(.light){background:radial-gradient(130vh 80vh at 100% 100%,var(--bg1) 0
 .rt{text-align:right;line-height:1.1;flex:0 0 auto}.rt b{display:block;font-size:3.4vh;letter-spacing:.14em;text-transform:uppercase;color:var(--b2)}.rt em{display:block;font-style:normal;font-size:3.6vh;font-weight:800;color:#fff;margin-top:.4vh}.rt span{display:block;font-size:2vh;color:#a9c4b2;margin-top:.3vh}
 body.light .rt b{color:var(--b1)}body.light .rt em{color:#14301e}body.light .rt span{color:#53665a}
 .ftl{position:fixed;left:2.2vw;bottom:.8vh;font-size:1.6vh;color:#5f7769;letter-spacing:.06em;z-index:5}body.light .ftl{color:#63746a}
-.arw{flex:none;margin-top:1.1vh;padding-top:1.1vh;border-top:.2vh solid #2c3a33}.arn{height:15.8vh;display:flex;flex-direction:column;border:.35vh solid #2ecf6e;border-radius:1.8vh;background:#0e1c15;box-shadow:0 0 1.4vh rgba(46,207,110,.3);overflow:hidden}.abar{display:flex;align-items:center;gap:1.2vw;background:#2ecf6e;color:#04200f;padding:0 1.6vw;height:4.2vh;flex:none;font-weight:900;letter-spacing:.1em;font-size:2.2vh;text-transform:uppercase;white-space:nowrap}.abar i{width:1.4vh;height:1.4vh;border-radius:50%;background:#04200f;flex:none;animation:apl 1.4s infinite}@keyframes apl{50%{opacity:.25}}.abar em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:.06em;font-size:1.8vh}.agrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.3vh 2.2vw;padding:.5vh 1.6vw;min-height:0}.ap{display:none}.ap.on{display:grid}.ag{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1vw;font-size:2.8vh;min-width:0;perspective:60vh}.ap.on .ag{animation:apf .7s both}.ap.on .ag:nth-child(2){animation-delay:.3s}.ap.on .ag:nth-child(3){animation-delay:.6s}.ap.on .ag:nth-child(4){animation-delay:.9s}@keyframes apf{0%{transform:rotateX(90deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8fa498}.ag .ah{text-align:right}.ag span.wn{color:#fff;font-weight:800}.ag span.wow{color:#5fdc86;font-weight:800}.ag span.wol{color:#ee6b66;font-weight:800}.ag b{font-size:1.05em;background:#1d2b36;border:.2vh solid #3b5568;border-radius:1vh;padding:.1em .55em;color:#fff;letter-spacing:.04em}body.light .arw{border-top-color:#cbd8ce}body.light .arn{background:#fff;border-color:#1b9a4c;box-shadow:0 0 1.2vh rgba(27,154,76,.25)}body.light .abar{background:#1b9a4c;color:#fff}body.light .abar i{background:#fff}body.light .ag span{color:#53665a}body.light .ag span.wn{color:#14301e}body.light .ag span.wow{color:#1b7f3b}body.light .ag span.wol{color:#c0302b}body.light .ag b{background:#dcebf6;border-color:#a9c4d8;color:#1d3a50}
+.arw{flex:none;margin-top:1.1vh;padding-top:1.1vh;border-top:.2vh solid #2c3a33}.arn{height:21vh;display:flex;flex-direction:column;border:.35vh solid #2ecf6e;border-radius:1.8vh;background:#0e1c15;box-shadow:0 0 1.4vh rgba(46,207,110,.3);overflow:hidden}.abar{display:flex;align-items:center;gap:1.2vw;background:#2ecf6e;color:#04200f;padding:0 1.6vw;height:4.2vh;flex:none;font-weight:900;letter-spacing:.1em;font-size:2.2vh;text-transform:uppercase;white-space:nowrap}.abar i{width:1.4vh;height:1.4vh;border-radius:50%;background:#04200f;flex:none;animation:apl 1.4s infinite}@keyframes apl{50%{opacity:.25}}.abar em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:.06em;font-size:1.8vh}.agrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;grid-auto-flow:row;gap:.3vh 2.2vw;padding:.5vh 1.6vw;min-height:0}.ap{display:none}.ap.on{display:grid}.ag{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1vw;font-size:2.8vh;min-width:0;perspective:60vh}.ap.on .ag{animation:apf .7s both}.ap.on .ag:nth-child(2){animation-delay:.3s}.ap.on .ag:nth-child(3){animation-delay:.6s}.ap.on .ag:nth-child(4){animation-delay:.9s}.ap.on .ag:nth-child(5){animation-delay:1.2s}.ap.on .ag:nth-child(6){animation-delay:1.5s}@keyframes apf{0%{transform:rotateX(90deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8fa498}.ag .ah{text-align:right}.ag span.wn{color:#fff;font-weight:800}.ag b{font-size:1.05em;background:#1d2b36;border:.2vh solid #3b5568;border-radius:1vh;padding:.1em .55em;color:#fff;letter-spacing:.04em}body.light .arw{border-top-color:#cbd8ce}body.light .arn{background:#fff;border-color:#1b9a4c;box-shadow:0 0 1.2vh rgba(27,154,76,.25)}body.light .abar{background:#1b9a4c;color:#fff}body.light .abar i{background:#fff}body.light .ag span{color:#53665a}body.light .ag span.wn{color:#14301e}body.light .ag b{background:#dcebf6;border-color:#a9c4d8;color:#1d3a50}
 </style></head><body class="${theme}"><div class="hd"><div class="hl">${crest(team, title).replace("crest sm", "crest hdc")}<div class="tt fxh"><span class="tn">${e(title)}</span><h1>${e(season)} Season Fixtures</h1></div></div><div class="rt"><em id="sbclk"></em><span id="sbdt"></span></div></div>
 ${nt ? tvNoticeHtml(nt, true) : ""}
 ${bannerHtml}
@@ -12256,6 +12265,9 @@ html.${p} .foot{flex-direction:column;gap:4px;font-size:10px;margin-top:0}
           const dowT = new Date(todayS + "T12:00:00Z").getUTCDay(); // 0 Sunday ... 6 Saturday
           const back = dowT === 6 ? 0 : dowT === 0 ? 1 : dowT === 1 ? 2 : dowT === 2 ? 3 : -1; // Wednesday to Friday: no weekend strip
           const satS = back < 0 ? "" : addD(todayS, -back);
+          const nameById = new Map();
+          for (const mm of [...resultObjects, ...fixtureObjects]) for (const t of [mm.homeTeam, mm.awayTeam]) { const nm = teamNameOf(t), id = String(teamIdOf(t) || ""); if (nm && id && !nameById.has(id)) nameById.set(id, nm); }
+          const aName = t => teamNameOf(t) || nameById.get(String(teamIdOf(t) || "")) || "Team name missing"; // v3.99.10: a team the feed lists without a name is looked up in its other games
           const seenA = new Map();
           if (satS) for (const mm of [...resultObjects, ...fixtureObjects]) {
             if (belongsToSelectedTeam(mm) || !dateOf(mm) || isVoidG(mm)) continue;
@@ -12266,9 +12278,9 @@ html.${p} .foot{flex-direction:column;gap:4px;font-size:10px;margin-top:0}
           }
           const aDone = [...seenA.values()].filter(x => x.done).sort((a, b) => a.dm < b.dm ? -1 : a.dm > b.dm ? 1 : String(teamNameOf(a.mm.homeTeam)).localeCompare(String(teamNameOf(b.mm.homeTeam))));
           const around = aDone.length ? {
-            games: aDone.slice(0, 24).map(({ mm }) => {
+            games: aDone.slice(0, 36).map(({ mm }) => {
               const wo = !realScore(mm), hs = num(mm.homeTeam?.score), as = num(mm.awayTeam?.score);
-              return { home: teamNameOf(mm.homeTeam), away: teamNameOf(mm.awayTeam), hs: wo ? null : hs, as: wo ? null : as, wo: wo || undefined, win: wo ? (walkoverInfo(mm).homeWins ? "home" : "away") : undefined };
+              return { home: aName(mm.homeTeam), away: aName(mm.awayTeam), hs: wo ? null : hs, as: wo ? null : as, wo: wo || undefined, win: wo ? (walkoverInfo(mm).homeWins ? "home" : "away") : undefined };
             }),
             until: addD(satS, 3),
             label: dowT === 6 || dowT === 0 ? "This weekend's scores around the league" : "Weekend scores around the league"

@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.10 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.10_sixscores.zip | v3.99.9
 v3.99.9 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.9_pastmeet00.zip | v3.99.8
 v3.99.8 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.8_weekendscores.zip | v3.99.7
 v3.99.7 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.7_sortgames.zip | v3.99.6
@@ -502,6 +503,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.10 - Weekend scores strip: six a page, no missing names, walkovers like other results; Admin refreshes after team changes
+- Owner requests (20-Dec-2026).
+- Fixed: a game in the strip could show with a blank team name when the RFU listed that team without a name in that game. The name is now taken from the team's other games; if there is none it reads Team name missing rather than leaving a gap.
+- Changed: six games a page (three rows of two), so most rounds fit on one page. The strip is a little taller and the fixture rows above give up a little height; the footers are not touched.
+- Changed: a walkover in the strip is now shown like any result (winner bold, loser dimmed, W/O in the middle) instead of green and red. The Walkover colours switch in Admin is removed because it no longer does anything.
+- Fixed: after you save a change in Our teams (hide, show, add, remove, reorder), Admin reloads itself on the same section so the TV rotation list matches. Before, the TV rotation kept the old list until you refreshed the page by hand.
+- Docs: How the data works
 
 v3.99.9 - Past meetings: a 0-0 draw is a draw
 - Owner report (20-Dec-2026): Past meetings showed Not played for the 28-Nov game with Nailsea and Backwell, which finished 0-0, and counted no draw.

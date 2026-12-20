@@ -1,7 +1,7 @@
 // v3.97.0: fixtures team page rewrite - instructions, docs, Usage card and the one remaining red rule.
 import fs from 'fs';
 const src=fs.readFileSync(process.argv[2],'utf8');let ok=0,bad=0;const c=(n,x,d)=>{if(x)ok++;else{bad++;console.log('FAIL',n,d||'')}};
-c('version is 3.97.0',/const VERSION = "v3\.9[789]\.[0-9]";/.test(src)&&/const BUILD_DATE = "(1[3-9]|2[0-9])-Dec-2026";/.test(src));
+c('version is 3.97.0',/const VERSION = "v3\.9[789]\.[0-9]+";/.test(src)&&/const BUILD_DATE = "(1[3-9]|2[0-9])-Dec-2026";/.test(src));
 c('Shared pitch / Shared changing room ticks are gone from the page',!/data-sh=/.test(src)&&!/data-sp=/.test(src));
 const h=/const PT_HELP_JS = `([^`]*)`/.exec(src);c('help text found',!!h);
 const ht=h?h[1]:'';

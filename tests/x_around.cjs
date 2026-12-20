@@ -8,7 +8,7 @@ for(const vp of [{width:1920,height:1080},{width:1280,height:720}]){
   const vis=[...document.querySelectorAll('.ap.on .ag')];const cut=[...document.querySelectorAll('.ap.on .ag span')].filter(s=>s.scrollWidth>s.clientWidth+1).map(s=>s.textContent);
   const lastRow=[...document.querySelectorAll('.fx')].map(x=>r(x).bottom).reduce((a,x)=>Math.max(a,x),0);
   return {arn:r(arn),arw:r(sep),ftl:r(ftl),n:vis.length,cut,lastRow,pg:q('#apg').textContent,bw:getComputedStyle(sep).borderTopWidth,H:innerHeight,txt:q('.abar').textContent}});
- c(tag+' four games on page 1',g.n===4,g.n);c(tag+' heading and page count',/This weekend's scores around the league/.test(g.txt)&&/Page 1 of 2/.test(g.pg),g.txt);
+ c(tag+' six games on page 1',g.n===6,g.n);c(tag+' heading and page count',/This weekend's scores around the league/.test(g.txt)&&/Page 1 of 2/.test(g.pg),g.txt);
  c(tag+' no club name cut short',g.cut.length===0,g.cut.join('|'));
  c(tag+' separator line above the strip',parseFloat(g.bw)>0&&g.arw.top<g.arn.top,g.bw);
  c(tag+' fixture rows end above the separator',g.lastRow<=g.arw.top+1,g.lastRow+' '+g.arw.top);
