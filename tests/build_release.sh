@@ -177,6 +177,7 @@ NODE_PATH=$(npm root -g) node x_colourfix.cjs | tail -1 | grep -q "ALL OK" || { 
 NODE_PATH=$(npm root -g) node x_pitch.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "PITCH ALLOCATION PAGE TEST FAILED"; exit 1; }; echo "pitch allocation page ok"
 NODE_PATH=$(npm root -g) node x_oppname.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "TYPED OPPOSITION TEST FAILED"; exit 1; }; echo "typed opposition ok"
 NODE_PATH=$(npm root -g) node x_boysgirls.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "BOYS GIRLS TEST FAILED"; exit 1; }; echo "boys girls ok"
+NODE_PATH=$(npm root -g) node x_alltoday.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "ALL TODAY TEST FAILED"; exit 1; }; echo "all today ok"
 NODE_PATH=$(npm root -g) node x_lgclean.cjs "$S/t_worker.mjs" | tail -1 | grep -q "ALL OK" || { echo "LOGO CLEAN TEST FAILED"; exit 1; }; echo "logo clean ok"
 NODE_PATH=$(npm root -g) node x_sgsettings.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "PITCH SETTINGS TEST FAILED"; exit 1; }; echo "pitch settings ok"
 NODE_PATH=$(npm root -g) node x_fxcentre.cjs "$S/t_worker.mjs" | tail -1 | grep -q " 0 failed" || { echo "TV FIXTURE CENTRING TEST FAILED"; exit 1; }; echo "tv fixture centring ok"

@@ -140,7 +140,7 @@ r=await adm({a:'save',lists:L,date:'',rows:r.j.doc.rows});r=await adm({a:'publis
 {let r=await adm({a:'save',lists:L,date:'2027-01-10',rows:[{...row('U9','Pitch 1','10:00',[],[]),pitch:''}]});
  c('no pitch or rooms: warnings only',r.j.ok&&r.j.errors.length===2&&r.j.errors.every(e=>e.w));
  const pb=await rq('/api/pitch').then(x=>x.json());
- c('goes live with no pitch or rooms',r.j.ok&&pb.date==='2027-01-10'&&pb.rows.length===1&&pb.rows[0].pitch==='')}
+ c('goes live with no pitch or rooms',r.j.ok&&pb.date==='2027-01-10'&&pb.rows.length===1&&pb.rows[0].pitch==='TBC')}
 // next week can be set up while today's day stays live (the fake clock says 2026-11-29)
 {await adm({a:'save',lists:L,date:'2026-11-29',rows:[row('U9','Pitch 1','10:00',['c1'],['c2'])]});
  await adm({a:'save',lists:L,date:'2026-12-06',rows:[row('U10','Pitch 2 (Btm)','10:30',['c3'],['c4'])]});

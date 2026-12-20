@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.5 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.5_alltoday.zip | v3.99.4
 v3.99.4 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.4_boysgirls.zip | v3.99.3
 v3.99.3 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.3_typedopposition.zip | v3.99.2
 v3.99.2 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.2_scorerdivider.zip | v3.99.1
@@ -497,6 +498,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.5 - Fixtures team page: All games today lists the whole day, TBC pitch, Boys and Girls in Edit the lists
+- Owner request (20-Dec-2026): the parents' list should show morning and afternoon games, a game with no pitch should still show, and the age group lists should separate Girls.
+- Changed: on the phone page All games today lists every game for the day, morning first and then afternoon, with Morning and Afternoon labels when both are in use. Tapping a game switches to its session and opens that age group.
+- Changed: a game with an age group and a kick-off time but no pitch now shows with TBC as the pitch on the preview, the TV and the phone page. It was hidden from the preview before.
+- Changed: in Edit the lists the age groups show under Boys and Girls headings when both are in use. The arrows move a group within its own section only.
+- Not changed: the order of rows on the TV and the phone page, and every other page.
+- Docs: Pitch and changing room allocation
 
 v3.99.4 - Fixtures team page: Boys and Girls age groups, and "All games today"
 - Owner request (20-Dec-2026): group the age group drop-down into Boys and Girls, with a G on the end for girls teams, and call the parents' list "All games today".
