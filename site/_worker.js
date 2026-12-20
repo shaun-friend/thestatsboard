@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.11 20-Dec-2026 Weekend scores strip: flat reveal so names always draw.
 //   v3.99.10 20-Dec-2026 Weekend scores strip: six a page, name fallback, walkovers plain; Admin reloads after Our teams changes.
 //   v3.99.9 20-Dec-2026 Past meetings: a 0-0 draw counts as a played draw.
 //   v3.99.8 20-Dec-2026 Fixtures TV board: weekend scores around the league (until Tuesday, four at a time, reveal).
@@ -500,7 +501,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.10";
+const VERSION = "v3.99.11";
 const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -537,6 +538,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.11 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.11_stripnames.zip | v3.99.10
 v3.99.10 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.10_sixscores.zip | v3.99.9
 v3.99.9 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.9_pastmeet00.zip | v3.99.8
 v3.99.8 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.8_weekendscores.zip | v3.99.7
@@ -1009,6 +1011,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.11 - Weekend scores strip: names no longer vanish in a small window
+- Owner report (20-Dec-2026): some team names were blank in the strip, in a smaller preview window.
+- Cause: the results flipped in with a 3D effect, and in a smaller window the browser sometimes failed to draw the text inside the flipping rows. The names were in the data.
+- Fixed: the reveal is now a flat grow-into-place, one result after another, with no 3D. Every name draws at any size.
+- Not changed: the layout, six a page, the timing, and the Team name missing backstop for a team the RFU lists with no name.
+- Docs: How the data works
 
 v3.99.10 - Weekend scores strip: six a page, no missing names, walkovers like other results; Admin refreshes after team changes
 - Owner requests (20-Dec-2026).
@@ -4456,6 +4465,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.11", "The weekend scores strip draws every team name in small windows."],
       ["v3.99.10", "The weekend scores strip shows six games a page and walkovers like other results; Admin refreshes itself after you change Our teams."],
       ["v3.99.9", "Past meetings now shows a 0-0 game as a draw instead of Not played."],
       ["v3.99.8", "The Fixtures TV board shows this weekend's scores from around the league until Tuesday, with full club names."],
@@ -10599,7 +10609,7 @@ body:not(.light){background:radial-gradient(130vh 80vh at 100% 100%,var(--bg1) 0
 .rt{text-align:right;line-height:1.1;flex:0 0 auto}.rt b{display:block;font-size:3.4vh;letter-spacing:.14em;text-transform:uppercase;color:var(--b2)}.rt em{display:block;font-style:normal;font-size:3.6vh;font-weight:800;color:#fff;margin-top:.4vh}.rt span{display:block;font-size:2vh;color:#a9c4b2;margin-top:.3vh}
 body.light .rt b{color:var(--b1)}body.light .rt em{color:#14301e}body.light .rt span{color:#53665a}
 .ftl{position:fixed;left:2.2vw;bottom:.8vh;font-size:1.6vh;color:#5f7769;letter-spacing:.06em;z-index:5}body.light .ftl{color:#63746a}
-.arw{flex:none;margin-top:1.1vh;padding-top:1.1vh;border-top:.2vh solid #2c3a33}.arn{height:21vh;display:flex;flex-direction:column;border:.35vh solid #2ecf6e;border-radius:1.8vh;background:#0e1c15;box-shadow:0 0 1.4vh rgba(46,207,110,.3);overflow:hidden}.abar{display:flex;align-items:center;gap:1.2vw;background:#2ecf6e;color:#04200f;padding:0 1.6vw;height:4.2vh;flex:none;font-weight:900;letter-spacing:.1em;font-size:2.2vh;text-transform:uppercase;white-space:nowrap}.abar i{width:1.4vh;height:1.4vh;border-radius:50%;background:#04200f;flex:none;animation:apl 1.4s infinite}@keyframes apl{50%{opacity:.25}}.abar em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:.06em;font-size:1.8vh}.agrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;grid-auto-flow:row;gap:.3vh 2.2vw;padding:.5vh 1.6vw;min-height:0}.ap{display:none}.ap.on{display:grid}.ag{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1vw;font-size:2.8vh;min-width:0;perspective:60vh}.ap.on .ag{animation:apf .7s both}.ap.on .ag:nth-child(2){animation-delay:.3s}.ap.on .ag:nth-child(3){animation-delay:.6s}.ap.on .ag:nth-child(4){animation-delay:.9s}.ap.on .ag:nth-child(5){animation-delay:1.2s}.ap.on .ag:nth-child(6){animation-delay:1.5s}@keyframes apf{0%{transform:rotateX(90deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8fa498}.ag .ah{text-align:right}.ag span.wn{color:#fff;font-weight:800}.ag b{font-size:1.05em;background:#1d2b36;border:.2vh solid #3b5568;border-radius:1vh;padding:.1em .55em;color:#fff;letter-spacing:.04em}body.light .arw{border-top-color:#cbd8ce}body.light .arn{background:#fff;border-color:#1b9a4c;box-shadow:0 0 1.2vh rgba(27,154,76,.25)}body.light .abar{background:#1b9a4c;color:#fff}body.light .abar i{background:#fff}body.light .ag span{color:#53665a}body.light .ag span.wn{color:#14301e}body.light .ag b{background:#dcebf6;border-color:#a9c4d8;color:#1d3a50}
+.arw{flex:none;margin-top:1.1vh;padding-top:1.1vh;border-top:.2vh solid #2c3a33}.arn{height:21vh;display:flex;flex-direction:column;border:.35vh solid #2ecf6e;border-radius:1.8vh;background:#0e1c15;box-shadow:0 0 1.4vh rgba(46,207,110,.3);overflow:hidden}.abar{display:flex;align-items:center;gap:1.2vw;background:#2ecf6e;color:#04200f;padding:0 1.6vw;height:4.2vh;flex:none;font-weight:900;letter-spacing:.1em;font-size:2.2vh;text-transform:uppercase;white-space:nowrap}.abar i{width:1.4vh;height:1.4vh;border-radius:50%;background:#04200f;flex:none;animation:apl 1.4s infinite}@keyframes apl{50%{opacity:.25}}.abar em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:.06em;font-size:1.8vh}.agrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;grid-auto-flow:row;gap:.3vh 2.2vw;padding:.5vh 1.6vw;min-height:0}.ap{display:none}.ap.on{display:grid}.ag{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1vw;font-size:2.8vh;min-width:0}.ap.on .ag{animation:apf .6s backwards}.ap.on .ag:nth-child(2){animation-delay:.3s}.ap.on .ag:nth-child(3){animation-delay:.6s}.ap.on .ag:nth-child(4){animation-delay:.9s}.ap.on .ag:nth-child(5){animation-delay:1.2s}.ap.on .ag:nth-child(6){animation-delay:1.5s}@keyframes apf{0%{transform:scaleY(.05);opacity:0}100%{transform:scaleY(1);opacity:1}}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8fa498}.ag .ah{text-align:right}.ag span.wn{color:#fff;font-weight:800}.ag b{font-size:1.05em;background:#1d2b36;border:.2vh solid #3b5568;border-radius:1vh;padding:.1em .55em;color:#fff;letter-spacing:.04em}body.light .arw{border-top-color:#cbd8ce}body.light .arn{background:#fff;border-color:#1b9a4c;box-shadow:0 0 1.2vh rgba(27,154,76,.25)}body.light .abar{background:#1b9a4c;color:#fff}body.light .abar i{background:#fff}body.light .ag span{color:#53665a}body.light .ag span.wn{color:#14301e}body.light .ag b{background:#dcebf6;border-color:#a9c4d8;color:#1d3a50}
 </style></head><body class="${theme}"><div class="hd"><div class="hl">${crest(team, title).replace("crest sm", "crest hdc")}<div class="tt fxh"><span class="tn">${e(title)}</span><h1>${e(season)} Season Fixtures</h1></div></div><div class="rt"><em id="sbclk"></em><span id="sbdt"></span></div></div>
 ${nt ? tvNoticeHtml(nt, true) : ""}
 ${bannerHtml}

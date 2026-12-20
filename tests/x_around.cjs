@@ -21,4 +21,8 @@ for(const vp of [{width:1920,height:1080},{width:1280,height:720}]){
 {const p=await open('w/around_sat.html',{width:1920,height:1080});await p.waitForTimeout(500);await p.screenshot({path:'w/around_p1.png'});
  const wait=await p.evaluate(()=>document.querySelector('.arn').getAttribute('data-secs'));c('no seconds passed: still pages (7 s each)',wait==='0');await p.close()}
 {const p=await open('w/around_sat_secs.html',{width:1920,height:1080},true);await p.screenshot({path:'w/around_light.png'});const col=await p.evaluate(()=>getComputedStyle(document.querySelector('.abar')).backgroundColor);c('light theme band colour',col==='rgb(27, 154, 76)',col);await p.close()}
+{const p=await open('w/around_sat_secs.html',{width:790,height:474});await p.waitForTimeout(2600);await p.screenshot({path:'w/around_small.png'});
+ const sm=await p.evaluate(()=>[...document.querySelectorAll('.ap.on .ag span')].map(s=>{const r=s.getBoundingClientRect(),cs=getComputedStyle(s);return {t:s.textContent,w:r.width,o:cs.opacity,v:cs.visibility,tf:getComputedStyle(s.parentNode).transform}}));
+ c('small window: 12 names present and none hidden or flipped',sm.length===12&&sm.every(x=>x.t.trim()&&x.w>0&&x.v==='visible'&&(x.tf==='none'||x.tf==='matrix(1, 0, 0, 1, 0, 0)')),JSON.stringify(sm.slice(0,2)));
+ c('small window: no 3D transform left on the strip',!(await p.evaluate(()=>!!document.querySelector('.arn [style*="perspective"]')||getComputedStyle(document.querySelector('.ag')).perspective!=='none')));await p.close()}
 await b.close();console.log(bad?bad+' FAILED':n+' ok, 0 failed');process.exit(bad?1:0)})();
