@@ -125,7 +125,7 @@ c('deleting the day clears the screen',pub2.rows.length===0&&pub2.date==='');
  await p.click('.ed [data-ok]');
  c('a shared room saves without a clash',/shared/.test(await p.innerText('#app'))&&!(await p.$('.er')))}
 {// sorting: by age group by default, with a Kick-off option
- await p.click('.ed [data-ok]').catch(()=>{});
+ await p.click('.ed [data-ok]',{timeout:1500}).catch(()=>{});
  const order=async()=>p.$$eval('.gx b',e=>e.map(x=>x.textContent));
  const byAge=await order();await p.click('button[data-sort="ko"]');const byKo=await order();await p.click('button[data-sort="age"]');
  c('entries are in age group order by default',JSON.stringify(byAge)===JSON.stringify(['U9','U10'])||byAge.length<2);

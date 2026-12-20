@@ -56,7 +56,7 @@ await p.goto('https://x.test/past-meetings');
 c('Look up is off until an opponent is chosen',await p.$eval('#go',e=>e.disabled));
 await p.fill('#q','nailsea');await p.click('#sb');await p.waitForSelector('#pk input');
 c('search shows both Nailsea teams to choose from',await p.$$eval('#pk label',l=>l.length)===2);
-await p.selectOption('#tm',{value:String(ME)}).catch(()=>{});
+await p.selectOption('#tm',{value:String(ME)},{timeout:500}).catch(()=>{});
 // our team option must exist: the default teams list holds real ids, so add ours for the test
 await p.evaluate(m=>{const s=document.getElementById('tm');const o=document.createElement('option');o.value=String(m);o.textContent='Ivybridge 1XV';s.appendChild(o);s.value=String(m)},ME);
 await p.check('#pk input[value="0"]');await p.click('#go');await p.waitForSelector('.tb2',{timeout:15000});

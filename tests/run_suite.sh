@@ -14,7 +14,7 @@ MINE=""
 for g in $(seq 1 "$N"); do
   if [ $(( (g - 1) % SN + 1 )) -eq "$SI" ]; then
     d="$W/g$g"; mkdir -p "$d"; cp -a "$S" "$d/tests"; ln -s "$R/site" "$d/site"
-    { echo 'set -e'; echo "S=\"$d/tests\"; cd \"\$S\""; echo 'source ./suite_lib.sh'; cat "$W/body$g.txt"; } > "$d/run.sh"
+    { echo 'set -e'; echo "S=\"$d/tests\"; cd \"\$S\""; echo 'source ./suite_lib.sh'; [ -n "$TIMES" ] && echo "trap 'echo \"\$EPOCHREALTIME \$BASH_COMMAND\" >> \"$W/g$g.times\"' DEBUG; trap 'echo \"\$EPOCHREALTIME END\" >> \"$W/g$g.times\"' EXIT"; cat "$W/body$g.txt"; } > "$d/run.sh"
     MINE="$MINE $g"
   fi
 done
@@ -27,5 +27,6 @@ for g in $MINE; do
   [ "$(cat "$W/g$g.rc")" = 0 ] || FAIL=1
 done
 echo "tests took $(( $(date +%s) - START )) seconds"
+[ -n "$TIMES" ] && cp "$W"/g*.times "$TIMES"/ 2>/dev/null
 rm -rf "$W"
 [ "$FAIL" = 0 ] || { echo "TESTS FAILED"; exit 1; }

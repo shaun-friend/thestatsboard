@@ -24,10 +24,10 @@ const addg=async()=>{const d=await p.$('.ed [data-ok]');if(d)await p.click('.ed 
 async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('.ed select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home){await p.click('.ed label:has(input[data-k="home"][value="c'+h+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}for(const a of away){await p.click('.ed label:has(input[data-k="away"][value="c'+a+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}}
 
 await addg();await fill(0,'U7','Pitch 1','09:30',[1],[2]);
-await p.click('.ed [data-ok]');await p.click('button[data-ag]').catch(()=>{});
+await p.click('.ed [data-ok]');await p.click('button[data-ag]',{timeout:1500}).catch(()=>{});
 await addg();
 await p.selectOption('.ed select[data-f="age"]',{label:'U9'});await p.selectOption('.ed select[data-f="ko"]',{label:'14:00'});
-await p.click('.ed [data-ok]').catch(()=>{});
+await p.click('.ed [data-ok]',{timeout:1500}).catch(()=>{});
 await p.click('#pr');await p.waitForSelector('button[data-eg]');
 await p.click('button:has-text("Afternoon")');await p.waitForTimeout(1500);
 const tvf=p.frames().find(f=>/preview=1/.test(f.url())&&!/phone/.test(f.url()));

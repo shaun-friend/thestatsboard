@@ -59,7 +59,7 @@ await p.click('.ed [data-cx]');
 await p.click('#sv');await p.waitForFunction(()=>/Saved/.test(document.getElementById('sv').textContent));
 await p.click('#do');await p.click('.dm #dt');
 c('Change date lists the upcoming days that are set up, with game counts',(await p.$$('.dl button')).length>=1&&/1 game/.test(await p.innerText('.dl'))&&(await p.$$('#cal')).length===0);
-await p.click('#do').catch(()=>{});
+await p.click('#do',{timeout:1500}).catch(()=>{});
 c('the all-allocations calendar starts folded away',(await p.$$('#ov')).length===0&&(await p.$$('#ovt')).length===1);
 c('the editor keeps clear of the fixed bottom bar when scrolled to',await p.evaluate(()=>{const e=document.querySelector('.ed');return !e||parseFloat(getComputedStyle(e).scrollMarginBottom)>=100}));
 // phone layout: one-line rows that open in place
