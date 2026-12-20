@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.4 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.4_boysgirls.zip | v3.99.3
 v3.99.3 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.3_typedopposition.zip | v3.99.2
 v3.99.2 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.2_scorerdivider.zip | v3.99.1
 v3.99.1 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.1_scorernames.zip | v3.99.0
@@ -496,6 +497,15 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.4 - Fixtures team page: Boys and Girls age groups, and "All games today"
+- Owner request (20-Dec-2026): group the age group drop-down into Boys and Girls, with a G on the end for girls teams, and call the parents' list "All games today".
+- New: in Edit the lists, each age group has a Boys or Girls button. Names that already look like girls teams (U12G, Girls U11) start as Girls.
+- Changed: the age group drop-down shows Boys and Girls headings, in list order within each. The headings only appear when both groups are in use.
+- Changed: a Girls age group shows with a G on the end (U11G) on the edit rows, the TV screen and the phone page. The stored name is not changed, and a name that already ends in G does not get a second one.
+- Changed: the phone page heading All games is now All games today.
+- Not changed: boys and girls are not used anywhere else, and saved days and the season report work as before.
+- Docs: Pitch and changing room allocation
 
 v3.99.3 - Fixtures team page: the typed opposition name is always on offer
 - Owner request (20-Dec-2026): a cluster team such as "Exeter Withy" could not be added when the club search said it failed.

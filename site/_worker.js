@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.4 20-Dec-2026 Fixtures team page: Boys and Girls age groups (G shown on girls teams), All games today.
 //   v3.99.3 20-Dec-2026 Fixtures team page: typed opposition name always offered, 40 characters, slower search.
 //   v3.99.2 19-Dec-2026 Top scorers: wider gap and a light divider between the lists.
 //   v3.99.1 19-Dec-2026 Top scorers: player directory names, joint places without the equals sign.
@@ -493,7 +494,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.3";
+const VERSION = "v3.99.4";
 const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -530,6 +531,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.4 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.4_boysgirls.zip | v3.99.3
 v3.99.3 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.3_typedopposition.zip | v3.99.2
 v3.99.2 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.2_scorerdivider.zip | v3.99.1
 v3.99.1 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.1_scorernames.zip | v3.99.0
@@ -995,6 +997,15 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.4 - Fixtures team page: Boys and Girls age groups, and "All games today"
+- Owner request (20-Dec-2026): group the age group drop-down into Boys and Girls, with a G on the end for girls teams, and call the parents' list "All games today".
+- New: in Edit the lists, each age group has a Boys or Girls button. Names that already look like girls teams (U12G, Girls U11) start as Girls.
+- Changed: the age group drop-down shows Boys and Girls headings, in list order within each. The headings only appear when both groups are in use.
+- Changed: a Girls age group shows with a G on the end (U11G) on the edit rows, the TV screen and the phone page. The stored name is not changed, and a name that already ends in G does not get a second one.
+- Changed: the phone page heading All games is now All games today.
+- Not changed: boys and girls are not used anywhere else, and saved days and the season report work as before.
+- Docs: Pitch and changing room allocation
 
 v3.99.3 - Fixtures team page: the typed opposition name is always on offer
 - Owner request (20-Dec-2026): a cluster team such as "Exeter Withy" could not be added when the club search said it failed.
@@ -4138,6 +4149,7 @@ const DOC_SECTIONS = [
     { h: "Lists, map and club name" },
     { ul: [
       "Edit the lists in Setup: rename, reorder, switch off or add age groups, pitches, changing rooms and kick-off times. Items are never deleted, so earlier weeks still read correctly.",
+      "Each age group is set as Boys or Girls with the button beside its name. The age group drop-down then shows a Boys and a Girls heading, and a Girls group shows with a G on the end (U11G) on the edit rows, the TV and the phone page. The name you typed is not changed.",
       "Upload the pitch map as a PNG or JPG with the pitches already marked. It is resized in the browser, and parents can tap it to open it full screen and pinch to zoom.",
       "Admin, Pitch allocation holds the club name (Welcome to ...), an optional welcome line and the usage by day table."
     ] },
@@ -4384,6 +4396,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.4", "Fixtures team page: age groups can be set as Boys or Girls, the drop-down is grouped, girls teams show a G (U11G), and the parents' list says All games today."],
       ["v3.99.3", "On the fixtures team page, a typed opposition name (for example a cluster team) can always be used, even when the club search does not answer."],
       ["v3.99.2", "Top scorers has more space and a light divider between the two lists."],
       ["v3.99.1", "Top scorers now uses the names set in your player directory where there is one, and joint places show the same position without an equals sign (3rd, 3rd, 3rd, 6th)."],
@@ -12976,7 +12989,7 @@ function h2hWords(hsum, myName, oppName) {
 const PT_PATH = "/pitch-and-changing-room-allocation", PT_KEY = "pitch:data", PT_MAP = "pitch:map", PT_COOKIE = "rfuFix", PT_USE = "pitch:use", PT_HIST = "pitch:hist", PT_MAP_MAX = 2500000, PT_LOGO = "pitch:logo", PT_LOGO_MAX = 300000, PT_SAFE = "pitch:safe", PT_SAFE_MAX = 2500000;
 const PT_CAP = { age: 24, pitch: 24, room: 20, opp: 32, welcome: 120, club: 40 }, PT_ROWS_MAX = 40;
 const PT_DEF_LISTS = () => ({
-  ages: ["U7", "U8", "U9", "U10", "U11", "Girls U11", "U12", "U13", "Girls U13", "U14", "U15", "Girls U15", "U16"].map((n, i) => ({ id: "a" + (i + 1), n, on: true })),
+  ages: ["U7", "U8", "U9", "U10", "U11", "Girls U11", "U12", "U13", "Girls U13", "U14", "U15", "Girls U15", "U16"].map((n, i) => ({ id: "a" + (i + 1), n, on: true, g: /^girls /i.test(n) ? 1 : 0 })),
   pitches: ["Training Pitch", "Pitch 1", "Pitch 2 (Btm)", "Pitch 2 (Top)", "Pitch 3", "AGP"].map((n, i) => ({ id: "p" + (i + 1), n, on: true })),
   rooms: ["1", "2", "3", "4", "5", "6"].map((n, i) => ({ id: "c" + (i + 1), n, on: true })),
   kos: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00"]
@@ -12986,12 +12999,15 @@ const ptDateOk = x => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x || "
 const ptKoOk = x => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(x || "")) ? String(x) : "";
 const ptIdOk = x => /^[a-z0-9]{1,8}$/.test(String(x || "")) ? String(x) : "";
 const ptSession = ko => (ko < "12:00" ? "am" : "pm");
+// Age groups can be Boys or Girls (g 1 = Girls). A Girls group shows with a G on the end (U11G) wherever it appears; the stored name is not changed.
+const ptGirlsName = n => /^girls |[0-9]g$| girls$/i.test(String(n || ""));
+const ptDisp = x => { if (!x || !x.g) return x ? x.n : ""; const n = String(x.n || "").replace(/^girls /i, "").replace(/ girls$/i, "").trim(); return /g$/i.test(n) ? n : n + "G"; };
 function ptCleanList(arr, cap, fallback, prefix) {
   const src = Array.isArray(arr) ? arr : fallback, out = [], seen = new Set();
   for (const x of src.slice(0, 40)) {
     const n = ptTxt(x && x.n, cap); let id = ptIdOk(x && x.id); if (!n) continue;
     if (!id || seen.has(id)) { let k = 1; while (seen.has(prefix + k)) k++; id = prefix + k; }
-    seen.add(id); out.push({ id, n, on: true });
+    seen.add(id); out.push(prefix === "a" ? { id, n, on: true, g: x && (x.g === 1 || x.g === true) ? 1 : x && (x.g === 0 || x.g === false) ? 0 : ptGirlsName(n) ? 1 : 0 } : { id, n, on: true });
   }
   return out;
 }
@@ -13019,7 +13035,7 @@ function ptClean(raw) {
 }
 // Rules: an age group once per session. A changing room may be shared: the same room at the same kick-off is only allowed once sharing is confirmed (shr); at other times it is a reminder on the page. A pitch used within an hour of another game is a reminder on the page, never a block. Morning is before 12:00.
 function ptValidate(rows, lists) {
-  const nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; }, errs = [];
+  const nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? ptDisp(x) : ""; }, errs = [];
   const ageS = new Map(), roomS = new Map();
   rows.forEach((r, i) => {
     const E = m => errs.push({ i, m });
@@ -13253,7 +13269,7 @@ function ptLocsClean(a) {
 }
 function ptLocsEff(pc) { return pc.locs && pc.locs.length ? pc.locs : (pc.map ? [{ n: "Main ground", d: "", u: pc.map }] : []); }
 function ptPublic(doc, s) {
-  const L = doc.lists, nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; };
+  const L = doc.lists, nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? ptDisp(x) : ""; };
   const pc = s.pitch || {}, o = { v: VERSION, club: pc.club || "Ivybridge Rugby Club", welcome: pc.welcome || "", crest: String((TEAMS[0] && TEAMS[0].team) || "11039"), postcode: pc.postcode || "", locs: ptLocsEff(pc).filter(l => l.n && l.u).map(l => ({ n: l.n, d: l.d, u: l.u })), rooms: pc.rooms || "", parking: pc.parking || "", powered: s.features.powered !== false, map: doc.mapv > 0 ? doc.mapv : 0, logo: doc.logov > 0 && doc.logot ? doc.logov : 0, safe: doc.safev > 0 && doc.safet ? doc.safev : 0, safeEmail: pc.safeEmail || "", date: "", rows: [], today: ptUkDate() };
   if (doc.pub) {
     o.date = doc.pub.date; o.at = doc.pub.at;
@@ -13310,7 +13326,7 @@ async function ptBump(request, kinds, pub) {
 // Season record: every published day is kept (names as they were that day, plus the ids so it can be loaded back as a draft) in one key, up to 150 days. Publishing a date again replaces that date.
 const ptJoin = a => { a = a || []; return a.length < 2 ? String(a[0] || "") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1]; };
 function ptNamed(rows, L) {
-  const nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? x.n : ""; };
+  const nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? ptDisp(x) : ""; };
   return ptSortRows(rows, L).map(r => ({ age: nm(L.ages, r.age), pitch: nm(L.pitches, r.pitch), home: r.home.map(x => nm(L.rooms, x)), away: r.away.map(x => nm(L.rooms, x)), ko: r.ko, opp: r.opp.n || "", oppId: r.opp.id || "" }));
 }
 const ptCleanRep = a => Array.isArray(a) ? a.slice(0, PT_ROWS_MAX).map(r => ({ age: ptTxt(r && r.age, PT_CAP.age), pitch: ptTxt(r && r.pitch, PT_CAP.pitch), home: (Array.isArray(r && r.home) ? r.home : []).slice(0, 8).map(x => ptTxt(x, PT_CAP.room)), away: (Array.isArray(r && r.away) ? r.away : []).slice(0, 8).map(x => ptTxt(x, PT_CAP.room)), ko: ptKoOk(r && r.ko), opp: ptTxt(r && r.opp, PT_CAP.opp), oppId: /^\d{1,9}$/.test(String(r && r.oppId || "")) ? String(r.oppId) : "" })) : null;
@@ -13621,7 +13637,7 @@ function lgo(){return D.logo?'<span class="lgp"><img alt="" src="/api/pitch/logo
 function cr(id,name){return '<span class="cr"><i>'+E(ini(name))+'</i>'+(id?'<img alt="" src="/api/crest?id='+E(id)+'">':"")+'</span>'}
 function wire(root){var a=root.querySelectorAll(".cr img");for(var i=0;i<a.length;i++){(function(im){im.onerror=function(){im.remove()};im.onload=function(){im.parentNode.className+=" ok"};if(im.complete&&im.naturalWidth)im.parentNode.className+=" ok"})(a[i])}}
 ${PT_QR_FN}
-function draftToD(meta,doc){var L=doc.lists;function nm(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i].n;return""}
+function draftToD(meta,doc){var L=doc.lists;function dsp(x){var n=x.n;if(!x.g)return n;n=n.replace(/^girls /i,"").replace(/ girls$/i,"");return /g$/i.test(n)?n:n+"G"}function nm(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return dsp(a[i]);return""}
 function ai(id){for(var i=0;i<L.ages.length;i++)if(L.ages[i].id===id)return i;return 99}
 var rows=doc.rows.filter(function(r){return r.age&&r.pitch&&r.ko}).map(function(r){return{age:nm(L.ages,r.age),_i:ai(r.age),pitch:nm(L.pitches,r.pitch),home:r.home.map(function(x){return nm(L.rooms,x)}),away:r.away.map(function(x){return nm(L.rooms,x)}),ko:r.ko,opp:r.opp}});
 rows.sort(function(a,b){return(a._i-b._i)||(a.ko<b.ko?-1:a.ko>b.ko?1:0)});var o={},k;for(k in meta)o[k]=meta[k];o.rows=rows;o.date=doc.date;return o}
@@ -13737,7 +13753,7 @@ var r=rows.filter(function(x){return x.age===SA})[0];
 if(r){var rm=roomTxt(r);h+='<div class="card"><h2>'+E(r.age)+'</h2>'+(r.opp&&r.opp.n?'<div class="fxr">'+cr(D.crest,D.club)+'<u>v</u>'+cr(r.opp.id,r.opp.n)+'<b>'+E(r.opp.n)+'</b></div>':"")+'<div class="kv"><div><small>PITCH</small><b>'+E(r.pitch)+'</b>'+'</div><div><small>KICK-OFF</small><b>'+E(r.ko)+'</b></div><div><small>'+E((D.club||"Home").replace(/ (rugby|rfc|rufc).*$/i,"").toUpperCase())+' CHANGING ROOM</small><b>'+(rm.h?E(rm.h):"&ndash;")+'</b></div><div><small>'+(r.opp&&r.opp.n?E(r.opp.n.toUpperCase())+' CHANGING ROOM':"AWAY CHANGING ROOM")+'</small><b>'+(rm.a?E(rm.a):"&ndash;")+'</b></div></div>'+'</div>'}
 if(D.map)h+='<div class="card"><small class="lb2">PITCH MAP</small><button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button></div>';
 if(D.safe||D.safeEmail)h+='<div class="card"><small class="lb2">SAFEGUARDING</small>'+(D.safe?'<button type="button" class="mp" id="sg"><img alt="Safeguarding information" src="/api/pitch/safe?v='+D.safe+'"><span>Tap to open and zoom</span></button>':"")+(D.safeEmail?'<div style="margin-top:'+(D.safe?"12":"0")+'px;font-size:15px">Concerned about something?</div><div style="margin-top:4px"><a href="mailto:'+E(D.safeEmail)+'" style="color:#ffd166;font-weight:700;white-space:nowrap;font-size:clamp(11px,3.6vw,15px)">'+E(D.safeEmail)+'</a></div>':"")+'</div>';
-h+='<div class="lb">ALL GAMES</div>';rows.forEach(function(x){h+='<button type="button" class="gm" data-a="'+E(x.age)+'"><span class="x" style="display:flex;align-items:baseline;gap:6px;width:100%;white-space:nowrap;font-size:13.5px"><b style="min-width:2.2em;color:#f2f6f4;flex:none">'+E(x.age)+'</b><span style="flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#f2f6f4">'+(x.opp&&x.opp.n?E((D.club||"Home").replace(/ (rugby|rfc|rufc|football).*$/i,""))+" v "+E(x.opp.n):"")+'</span><span style="flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right">'+(x.pitch?E(x.pitch):"")+'</span><span style="color:#ffd166;font-weight:700;flex:none;min-width:3em;text-align:right">'+E(x.ko)+'</span></span></button>'});
+h+='<div class="lb">ALL GAMES TODAY</div>';rows.forEach(function(x){h+='<button type="button" class="gm" data-a="'+E(x.age)+'"><span class="x" style="display:flex;align-items:baseline;gap:6px;width:100%;white-space:nowrap;font-size:13.5px"><b style="min-width:2.2em;color:#f2f6f4;flex:none">'+E(x.age)+'</b><span style="flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#f2f6f4">'+(x.opp&&x.opp.n?E((D.club||"Home").replace(/ (rugby|rfc|rufc|football).*$/i,""))+" v "+E(x.opp.n):"")+'</span><span style="flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right">'+(x.pitch?E(x.pitch):"")+'</span><span style="color:#ffd166;font-weight:700;flex:none;min-width:3em;text-align:right">'+E(x.ko)+'</span></span></button>'});
 h+=info(false);$("app").innerHTML=h;wire($("app"))}
 $("app").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;if(t.id==="mp"){openMap("/api/pitch/map?v="+D.map);return}if(t.id==="sg"){openMap("/api/pitch/safe?v="+D.safe);return}if(t.getAttribute("data-s")){SS=t.getAttribute("data-s");box();return}if(t.getAttribute("data-a")){SA=t.getAttribute("data-a");box();window.scrollTo(0,0)}});
 var M={s:1,x:0,y:0,min:1,w:0,h:0},P={},pd=0,pm0=null,lastTap=0;
@@ -13781,7 +13797,7 @@ button{font:700 16px Arial;cursor:pointer}.bt{height:48px;padding:0 18px;border-
 .pv .g{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1d3327;flex-wrap:wrap}.pv .g:last-child{border-bottom:0}.pv .g b{min-width:84px}.pv .g .x{flex:1;min-width:150px;color:#cfe4d6;line-height:1.35}.pv .g .k{color:#ffd166;font-weight:800}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b120e;border-top:1px solid #234032;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}#bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center}#bar .in>*{flex:1}#bar small{flex:1.2;color:#9fb5a8;font-size:13px;line-height:1.25}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}.ov .pn{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#0f1a15;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
-.ov .hd{position:sticky;top:-16px;z-index:2;background:#0f1a15;margin:-16px -16px 6px;padding:14px 16px 8px;border-bottom:1px solid #1f3028;display:flex;justify-content:space-between;align-items:center;gap:10px}.ov .hd h2{margin:0;font-size:19px}.ov .hd .bt{min-width:84px;height:44px}.ov .ac{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:6px 0 0;padding:0 14px;border:1px solid #234032;border-radius:12px;background:#13201a;color:#f2f6f4;font:700 15px Arial;text-align:left}.ov .ac .ar{font-size:30px;line-height:1;color:#ffd166;padding:0 2px}.ov .ac small{font:400 13px Arial;color:#9fb5a8;margin-left:8px}.ov .ac.on{border-color:#2f9e5b}.ov .sec{padding:8px 0 4px}.ov .li{margin-bottom:6px}.ov .li input[type=text]{height:40px}.ov .li button{height:40px;min-width:40px}.li{display:flex;gap:6px;align-items:center;margin-bottom:8px}.li input[type=text]{flex:1;min-width:0;height:44px}.li button{height:44px;min-width:44px;border-radius:10px;border:1px solid #2a3b33;background:#16231d;color:#e9f3ec;padding:0 8px}.li label{display:flex;align-items:center;gap:6px;font-size:13px;color:#9fb5a8;min-width:52px}.li label input{width:22px;height:22px}
+.ov .hd{position:sticky;top:-16px;z-index:2;background:#0f1a15;margin:-16px -16px 6px;padding:14px 16px 8px;border-bottom:1px solid #1f3028;display:flex;justify-content:space-between;align-items:center;gap:10px}.ov .hd h2{margin:0;font-size:19px}.ov .hd .bt{min-width:84px;height:44px}.ov .ac{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:6px 0 0;padding:0 14px;border:1px solid #234032;border-radius:12px;background:#13201a;color:#f2f6f4;font:700 15px Arial;text-align:left}.ov .ac .ar{font-size:30px;line-height:1;color:#ffd166;padding:0 2px}.ov .ac small{font:400 13px Arial;color:#9fb5a8;margin-left:8px}.ov .ac.on{border-color:#2f9e5b}.ov .sec{padding:8px 0 4px}.ov .li{margin-bottom:6px}.ov .li input[type=text]{height:40px}.ov .li button{height:40px;min-width:40px}.li{display:flex;gap:6px;align-items:center;margin-bottom:8px}.li input[type=text]{flex:1;min-width:0;height:44px}.li button{height:44px;min-width:44px;border-radius:10px;border:1px solid #2a3b33;background:#16231d;color:#e9f3ec;padding:0 8px}.li button.gb{min-width:58px;font-size:13px;font-weight:700;color:#9fb5a8}.li button.gb.gg{color:#f0b6d8;border-color:#7a4a66}.li label{display:flex;align-items:center;gap:6px;font-size:13px;color:#9fb5a8;min-width:52px}.li label input{width:22px;height:22px}
 .ks{display:flex;flex-wrap:wrap;gap:8px}.ks button{height:44px;padding:0 14px;border-radius:999px;border:1px solid #2a3b33;background:#111a16;color:#e9f3ec}
 .gt{border:1px solid #234032;border-radius:14px;overflow:hidden;background:#0f1a15;margin:0 0 12px}.gh,.gx{display:grid;grid-template-columns:56px minmax(0,1fr) 210px 128px 84px 72px 132px;gap:10px;align-items:center;padding:9px 14px}.gh{background:#13201a;border-bottom:1px solid #234032;padding:11px 14px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#9fb5a8}.gh button{font:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer}.gh button.on{color:#7fd89a}
 .gx{min-height:66px;border-bottom:1px solid #1a2a22;font-size:15px;line-height:1.25}.gx:last-child{border-bottom:0}.gx:nth-child(even){background:#0c1612}.gx.on{background:#13201a;box-shadow:inset 0 0 0 1px #2f9e5b}.gx b{font-size:17px}.gx .ac{display:flex;gap:6px;justify-content:flex-end;align-items:center}.gx .xb{height:44px;width:40px;border:0;background:transparent;color:#9fb5a8;border-radius:8px;font-size:20px}
@@ -13803,7 +13819,7 @@ details summary{cursor:pointer;font-weight:800;font-size:18px;padding:4px 0}deta
 var LSC=0,LSO=0,LDC="",LOPEN="ages",OPN={},DAYS=[],DELC=false,DDC="",PS="",PVW="tv",PVT=0,S=null,PUB=null,TODAY="",V="edit",TAB="am",ERR=[],MSG="",PUBD=false,CALM="",CALO=false,SAVING=0,SV=null,LST=false,OPQ={},OPR={},MAPV=0;
 var CAP={age:${PT_CAP.age},pitch:${PT_CAP.pitch},room:${PT_CAP.room}};
 function rid(){return"r"+Math.random().toString(36).slice(2,7)}
-function nm(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i].n;return""}
+function dsp(x){var n=x.n;if(!x.g)return n;n=n.replace(/^girls /i,"").replace(/ girls$/i,"");return /g$/i.test(n)?n:n+"G"}function gi(n){return /^girls |[0-9]g$| girls$/i.test(n)?1:0}function nm(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return dsp(arr[i]);return""}
 function mn(k){return +k.slice(0,2)*60+ +k.slice(3,5)}
 function vals(rows){var L=S.lists,er=[],ag={},rmS={};rows.forEach(function(r,i){function add(m){er.push({i:i,m:m})}
 if(!r.age)add("Choose an age group.");if(!r.ko)add("Choose a kick-off time.");if(!r.pitch)er.push({i:i,m:"No pitch chosen yet.",w:true});if(!r.home.length&&!r.away.length)er.push({i:i,m:"No changing rooms chosen yet.",w:true});if(!r.ko)return;var s=sess(r.ko),an=nm(L.ages,r.age);
@@ -13828,7 +13844,7 @@ var nmo=new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"U
 ["Mo","Tu","We","Th","Fr","Sa","Su"].forEach(function(d){h+="<b>"+d+"</b>"});for(var i=0;i<lead;i++)h+="<i></i>";
 for(var d=1;d<=days;d++){var ds=m+"-"+(d<10?"0":"")+d,wd=(lead+d-1)%7,n=cnt[ds];h+='<button type="button" data-d="'+ds+'" class="'+(wd===6?"su ":"")+(ds===TODAY?"td ":"")+(n?"has ":"")+(ds===S.date?"sel":"")+'">'+d+(n?'<small style="display:block;font-size:11px;line-height:1">'+n+"</small>":"")+"</button>"}return h+"</div></div></div>"}
 function loadDay(ld){api({a:"load",date:ld}).then(function(j){if(j.ok){S=j.doc;PUB=j.pub;DAYS=j.days||[];ERR=j.errors||[];OPN={};TAB="am";render();window.scrollTo(0,0)}else{MSG=j.error||"Could not load.";bar()}})}
-function opts(arr,cur,dis){if(arr===S.lists.pitches)srt();var h='<option value="">Choose...</option>';arr.forEach(function(x){if((x.on||x.id===cur)&&!(dis&&dis[x.id]&&x.id!==cur)){h+='<option value="'+E(x.id)+'"'+(x.id===cur?" selected":"")+">"+E(x.n)+(x.on?"":" (off)")+"</option>"}});return h}
+function opts(arr,cur,dis){if(arr===S.lists.pitches)srt();var h='<option value="">Choose...</option>',ag=arr===S.lists.ages,ge=ag&&arr.some(function(x){return x.g}),go=ag&&arr.some(function(x){return !x.g}),one=function(x){return(x.on||x.id===cur)&&!(dis&&dis[x.id]&&x.id!==cur)?'<option value="'+E(x.id)+'"'+(x.id===cur?" selected":"")+">"+E(ag?dsp(x):x.n)+(x.on?"":" (off)")+"</option>":""};if(ag&&ge&&go){["Boys","Girls"].forEach(function(t,k){var b="";arr.forEach(function(x){if(!!x.g===(k===1))b+=one(x)});if(b)h+='<optgroup label="'+t+'">'+b+"</optgroup>"});return h}arr.forEach(function(x){h+=one(x)});return h}
 function jnm(a){return a.length<2?String(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
 function roomUse(i){var r=S.rows[i],s=r&&r.ko?sess(r.ko):TAB,u={};S.rows.forEach(function(o,j){if(j===i||!o.ko||sess(o.ko)!==s)return;var an=nm(S.lists.ages,o.age)||"another team";o.home.concat(o.away).forEach(function(x){if(!u[x])u[x]=[];if(u[x].indexOf(an)<0)u[x].push(an)})});return u}
 function pitchUse(i){var r=S.rows[i],o=[];if(!r||!r.pitch||!r.ko)return o;S.rows.forEach(function(x,j){if(j!==i&&x.pitch===r.pitch&&x.ko&&Math.abs(mn(x.ko)-mn(r.ko))<60)o.push({n:nm(S.lists.ages,x.age)||"another team",ko:x.ko})});return o}
@@ -13910,7 +13926,7 @@ $("app").addEventListener("toggle",function(e){if(e.target.id==="hp")HELP=e.targ
 window.addEventListener("beforeunload",function(e){if(DIRTY||SAVING){e.preventDefault();e.returnValue=""}});
 function srt(){S.lists.pitches.sort(function(a,b){return a.n.localeCompare(b.n,"en",{numeric:true,sensitivity:"base"})})}
 function lists(){srt();var o0=document.querySelector("#ovl .pn"),sv=o0?o0.scrollTop:0,L=S.lists,h='<div class="ov" id="lov"><div class="pn"><div class="hd"><h2>Edit the lists</h2><button type="button" class="bt go" data-lx="1">Done</button></div><p class="sub" style="margin:6px 0 4px">Tap a list to open it. Rename, reorder, add or delete items. Days already published keep the names they had.</p>';
-[["ages","Age groups","youngest first",CAP.age],["pitches","Pitches","A to Z",CAP.pitch],["rooms","Changing rooms","",CAP.room]].forEach(function(g){var op=LOPEN===g[0];h+='<button type="button" class="ac'+(op?" on":"")+'" data-lo="'+g[0]+'" aria-expanded="'+(op?"true":"false")+'"><span>'+g[1]+"<small>"+L[g[0]].length+(g[2]?" &middot; "+g[2]:"")+"</small></span><span class=ar>"+(op?"&#9652;":"&#9662;")+"</span></button>";if(!op)return;h+='<div class="sec">';L[g[0]].forEach(function(x,j){h+='<div class="li"><input type="text" maxlength="'+g[3]+'" value="'+E(x.n)+'" data-ln="'+g[0]+'|'+j+'">'+(g[0]==="pitches"?"":'<button type="button" data-lu="'+g[0]+'|'+j+'" aria-label="Move up">&uarr;</button><button type="button" data-ld="'+g[0]+'|'+j+'" aria-label="Move down">&darr;</button>')+'<button type="button" data-lr="'+g[0]+'|'+j+'"'+(LDC===g[0]+'|'+j?' style="border-color:#c0494f;color:#ffb8bc;min-width:64px"':"")+' aria-label="Delete">'+(LDC===g[0]+'|'+j?"Sure?":"&times;")+"</button></div>"});
+[["ages","Age groups","youngest first",CAP.age],["pitches","Pitches","A to Z",CAP.pitch],["rooms","Changing rooms","",CAP.room]].forEach(function(g){var op=LOPEN===g[0];h+='<button type="button" class="ac'+(op?" on":"")+'" data-lo="'+g[0]+'" aria-expanded="'+(op?"true":"false")+'"><span>'+g[1]+"<small>"+L[g[0]].length+(g[2]?" &middot; "+g[2]:"")+"</small></span><span class=ar>"+(op?"&#9652;":"&#9662;")+"</span></button>";if(!op)return;h+='<div class="sec">';L[g[0]].forEach(function(x,j){h+='<div class="li"><input type="text" maxlength="'+g[3]+'" value="'+E(x.n)+'" data-ln="'+g[0]+'|'+j+'">'+(g[0]==="ages"?'<button type="button" class="gb'+(x.g?" gg":"")+'" data-lg="'+j+'" aria-label="Boys or Girls group">'+(x.g?"Girls":"Boys")+"</button>":"")+(g[0]==="pitches"?"":'<button type="button" data-lu="'+g[0]+'|'+j+'" aria-label="Move up">&uarr;</button><button type="button" data-ld="'+g[0]+'|'+j+'" aria-label="Move down">&darr;</button>')+'<button type="button" data-lr="'+g[0]+'|'+j+'"'+(LDC===g[0]+'|'+j?' style="border-color:#c0494f;color:#ffb8bc;min-width:64px"':"")+' aria-label="Delete">'+(LDC===g[0]+'|'+j?"Sure?":"&times;")+"</button></div>"});
 h+='<div class="li"><input type="text" maxlength="'+g[3]+'" placeholder="Add new" id="na-'+g[0]+'"><button type="button" data-la="'+g[0]+'">Add</button></div></div>'});
 var ko=LOPEN==="kos";h+='<button type="button" class="ac'+(ko?" on":"")+'" data-lo="kos" aria-expanded="'+(ko?"true":"false")+'"><span>Kick-off times<small>'+L.kos.length+"</small></span><span class=ar>"+(ko?"&#9652;":"&#9662;")+"</span></button>";
 if(ko){h+='<div class="sec"><div class="ks">';L.kos.forEach(function(k,j){h+='<button type="button" data-kx="'+j+'">'+k+" &times;</button>"});h+='</div><div class="li" style="margin-top:10px"><select id="kh" style="flex:1">';for(var a=7;a<=18;a++)h+="<option>"+(a<10?"0":"")+a+"</option>";h+='</select><select id="km" style="flex:1"><option>00</option><option>15</option><option>30</option><option>45</option></select><button type="button" data-ka="1">Add time</button></div></div>'}
@@ -13968,8 +13984,8 @@ $("ovl").addEventListener("click",function(e){var t=e.target.closest("button");i
 if(t.getAttribute("data-lx")){closeLists();return}
 if(p=t.getAttribute("data-lo")){LOPEN=LOPEN===p?"":p;LDC="";lists();return}
 function mv(a,j,dl){if(j+dl<0||j+dl>=L[a].length)return;var x=L[a][j];L[a][j]=L[a][j+dl];L[a][j+dl]=x;lists()}
-if(p=t.getAttribute("data-lu")){var s=p.split("|");mv(s[0],+s[1],-1);return}if(p=t.getAttribute("data-ld")){var s2=p.split("|");mv(s2[0],+s2[1],1);return}
-if(p=t.getAttribute("data-la")){var inp=$("na-"+p),v=inp.value.trim();if(!v)return;var pre=p==="ages"?"a":p==="pitches"?"p":"c",n=1;while(L[p].some(function(x){return x.id===pre+n}))n++;L[p].push({id:pre+n,n:v.slice(0,40),on:true});lists();return}
+if(p=t.getAttribute("data-lg")){var gx=L.ages[+p];if(gx){gx.g=gx.g?0:1;lists()}return}if(p=t.getAttribute("data-lu")){var s=p.split("|");mv(s[0],+s[1],-1);return}if(p=t.getAttribute("data-ld")){var s2=p.split("|");mv(s2[0],+s2[1],1);return}
+if(p=t.getAttribute("data-la")){var inp=$("na-"+p),v=inp.value.trim();if(!v)return;var pre=p==="ages"?"a":p==="pitches"?"p":"c",n=1;while(L[p].some(function(x){return x.id===pre+n}))n++;L[p].push(p==="ages"?{id:pre+n,n:v.slice(0,40),on:true,g:gi(v)}:{id:pre+n,n:v.slice(0,40),on:true});lists();return}
 if(p=t.getAttribute("data-lr")){if(LDC!==p){LDC=p;lists();return}var s3=p.split("|");L[s3[0]].splice(+s3[1],1);LDC="";lists();return}
 if(p=t.getAttribute("data-kx")){L.kos.splice(+p,1);lists();return}
 if(t.getAttribute("data-ka")){var k=$("kh").value+":"+$("km").value;if(L.kos.indexOf(k)<0){L.kos.push(k);L.kos.sort()}lists()}});
