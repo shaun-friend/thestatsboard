@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.3 20-Dec-2026 Fixtures team page: typed opposition name always offered, 40 characters, slower search.
 //   v3.99.2 19-Dec-2026 Top scorers: wider gap and a light divider between the lists.
 //   v3.99.1 19-Dec-2026 Top scorers: player directory names, joint places without the equals sign.
 //   v3.99.0 18-Dec-2026 TV: Top scorers page (10 or 15 rows) and a Preview eye on every rotation row.
@@ -492,8 +493,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.2";
-const BUILD_DATE = "19-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.99.3";
+const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -529,6 +530,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.3 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.3_typedopposition.zip | v3.99.2
 v3.99.2 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.2_scorerdivider.zip | v3.99.1
 v3.99.1 | 19-Dec-2026 | RFU_Club_Dashboard_v3.99.1_scorernames.zip | v3.99.0
 v3.99.0 | 18-Dec-2026 | RFU_Club_Dashboard_v3.99.0_topscorers.zip | v3.98.6
@@ -993,6 +995,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.3 - Fixtures team page: the typed opposition name is always on offer
+- Owner request (20-Dec-2026): a cluster team such as "Exeter Withy" could not be added when the club search said it failed.
+- Changed: under Opposition, "Use the name as typed (no crest)" now sits at the top of the search results and is always there, including while the search runs and when the club search fails or finds nothing. A failed search shows a short note beside it.
+- Changed: the typed name keeps up to 40 characters (it was cut at 32), and the search waits for a short pause in typing (about 0.8 seconds) so fewer searches are sent.
+- Not changed: club results, crests, the quick-pick buttons and every other page.
+- Docs: none - small fix to an existing search box; no new feature or setting.
 
 v3.99.2 - Top scorers: more space and a light divider between the two lists
 - Owner request (19-Dec-2026): a bit more space in the middle between Top try scorers and Top points scorers, with a very light separator.
@@ -4375,6 +4384,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.3", "On the fixtures team page, a typed opposition name (for example a cluster team) can always be used, even when the club search does not answer."],
       ["v3.99.2", "Top scorers has more space and a light divider between the two lists."],
       ["v3.99.1", "Top scorers now uses the names set in your player directory where there is one, and joint places show the same position without an equals sign (3rd, 3rd, 3rd, 6th)."],
       ["v3.99.0", "TV rotation has a new Top scorers page (top try scorers and top points scorers, 10 or 15 per list) and a small eye button on every row that previews the page with today's real data."],
@@ -13906,8 +13916,8 @@ var ko=LOPEN==="kos";h+='<button type="button" class="ac'+(ko?" on":"")+'" data-
 if(ko){h+='<div class="sec"><div class="ks">';L.kos.forEach(function(k,j){h+='<button type="button" data-kx="'+j+'">'+k+" &times;</button>"});h+='</div><div class="li" style="margin-top:10px"><select id="kh" style="flex:1">';for(var a=7;a<=18;a++)h+="<option>"+(a<10?"0":"")+a+"</option>";h+='</select><select id="km" style="flex:1"><option>00</option><option>15</option><option>30</option><option>45</option></select><button type="button" data-ka="1">Add time</button></div></div>'}
 h+="</div></div>";$("ovl").innerHTML=h;var n0=document.querySelector("#ovl .pn");if(n0&&sv){n0.scrollTop=sv}LSC=sv}
 function closeLists(){$("ovl").innerHTML="";LST=false;LSC=0;changed();render()}
-function find(q,i){var box=document.querySelector('[data-sr="'+i+'"]');if(q.length<2){box.hidden=true;return}box.hidden=false;box.innerHTML='<button type="button" disabled>Searching...</button>';
-fetch("/api/builder/search?name="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){if(OPQ[i]!==q)return;var g=groupTeams(d.teams||[]),h="";g.forEach(function(t,k){h+='<button type="button" data-pk="'+i+'|'+k+'">'+cr(t.id,t.n)+"<span>"+E(t.n)+"</span></button>"});OPR[i]=g;h+='<button type="button" data-pn="'+i+'|'+E(q)+'"><span>Use &ldquo;'+E(q)+'&rdquo; without a crest</span></button>';box.innerHTML=h;wire(box)}).catch(function(){box.innerHTML='<button type="button" disabled>Search failed. Try again.</button>'})}
+function find(q,i){var box=document.querySelector('[data-sr="'+i+'"]');if(q.length<2){box.hidden=true;return}box.hidden=false;var mn='<button type="button" class="mn" data-pn="'+i+'|'+E(q)+'"><span>Use &ldquo;'+E(q)+'&rdquo; as typed (no crest)</span></button>';box.innerHTML=mn+'<button type="button" disabled>Searching...</button>';
+fetch("/api/builder/search?name="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){if(OPQ[i]!==q)return;var g=groupTeams(d.teams||[]),h="";g.forEach(function(t,k){h+='<button type="button" data-pk="'+i+'|'+k+'">'+cr(t.id,t.n)+"<span>"+E(t.n)+"</span></button>"});OPR[i]=g;box.innerHTML=mn+h;wire(box)}).catch(function(){if(OPQ[i]!==q)return;box.innerHTML=mn+'<button type="button" disabled>The club search did not answer, so no clubs are listed. You can still use the name as typed.</button>'})}
 var STRIP=/^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xv|xvs|[0-9]+xv|[0-9]+(st|nd|rd|th)?|[0-9]+s|u[0-9]+[a-z]*|under|colts|vets|veterans|girls|ladies|women|womens|mini|minis|youth|junior|juniors|seniors|development|dev|a|b|c|d|rfc|rfu|rufc)$/i;
 function split(n){var o=String(n||"").split(" ").filter(Boolean),k=0;while(o.length>1&&STRIP.test(o[o.length-1].replace(/'/g,""))){o.pop();k++}return{b:o.join(" "),k:k}}
 function groupTeams(ts){var m={},o=[];ts.forEach(function(t){var p=split(t.name),key=p.b.toLowerCase();if(!m[key]){m[key]={id:t.id,n:p.b,k:p.k};o.push(m[key])}else if(p.k<m[key].k){m[key].id=t.id;m[key].k=p.k}});o.sort(function(a,b){return a.n.localeCompare(b.n,"en",{sensitivity:"base"})});return o.slice(0,12)}
@@ -13938,7 +13948,7 @@ if(t.getAttribute("data-cn")){PEND=null;render();return}
 if(t.getAttribute("data-oc")){S.rows[+t.getAttribute("data-oc")].opp={id:"",n:""};changed();render();return}
 if(t.getAttribute("data-qo")){var qp=t.getAttribute("data-qo").split("|"),qo=(QOL[qp[0]]||[])[+qp[1]];if(qo&&S.rows[+qp[0]]){S.rows[+qp[0]].opp={id:qo.id,n:qo.n};changed();render()}return}
 if(t.getAttribute("data-pk")){var p=t.getAttribute("data-pk").split("|"),g=OPR[p[0]][+p[1]];S.rows[+p[0]].opp={id:g.id,n:g.n};changed();render();return}
-if(t.getAttribute("data-pn")){var p2=t.getAttribute("data-pn").split("|");S.rows[+p2[0]].opp={id:"",n:p2.slice(1).join("|").slice(0,32)};changed();render();return}
+if(t.getAttribute("data-pn")){var p2=t.getAttribute("data-pn").split("|");S.rows[+p2[0]].opp={id:"",n:p2.slice(1).join("|").slice(0,40)};changed();render();return}
 if(t.getAttribute("data-copy")){var tx=t.getAttribute("data-copy");try{navigator.clipboard.writeText(tx).then(function(){t.textContent="Copied"},function(){t.textContent="Select and copy"})}catch(x){t.textContent="Select and copy"}return}
 if(t.getAttribute("data-pv")){PVW=t.getAttribute("data-pv");render();return}
 if(t.getAttribute("data-ps")){PS=t.getAttribute("data-ps");render();return}
@@ -13950,7 +13960,7 @@ app.addEventListener("change",function(e){var t=e.target;if(t.id==="mf"&&t.files
 var r=t.getAttribute("data-r");if(r===null)return;r=+r;var row=S.rows[r];if(!row)return;
 if(t.getAttribute("data-f")){PEND=null;var f=t.getAttribute("data-f");row[f]=t.value;if(f==="ko"&&t.value)TAB=sess(t.value);changed();render();var rel=document.querySelector(".ed");if(rel&&rel.scrollIntoView)rel.scrollIntoView({block:"nearest"});return}
 if(t.getAttribute("data-k")){var k=t.getAttribute("data-k"),o=k==="home"?"away":"home",id=t.value;if(t.checked){var us=roomUse(r)[id];if(us&&us.length){t.checked=false;PEND={i:r,k:k,id:id};render();return}}PEND=null;row[k]=row[k].filter(function(x){return x!==id});if(t.checked){row[k].push(id);row[o]=row[o].filter(function(x){return x!==id})}changed();render()}});
-app.addEventListener("input",function(e){var t=e.target,q=t.getAttribute("data-q");if(q===null)return;OPQ[q]=t.value.trim();clearTimeout(t._t);t._t=setTimeout(function(){find(OPQ[q],q)},350)});
+app.addEventListener("input",function(e){var t=e.target,q=t.getAttribute("data-q");if(q===null)return;OPQ[q]=t.value.trim();clearTimeout(t._t);t._t=setTimeout(function(){find(OPQ[q],q)},800)});
 $("bar").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
 if(t.id==="sv"){ERR=vals(S.rows);save();return}if(t.id==="pr"){ERR=vals(S.rows);DIRTY=true;whenSaved(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()});return}if(t.id==="bk"){V="edit";render();return}
 if(t.id==="pb-unused"){if(V==="edit"){ERR=vals(S.rows);var bk2=ERR.some(function(e){return !e.w});if(bk2||!S.date||!(S.rows.length||PUB&&PUB.date===S.date)){clearTimeout(SV);api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(){V="preview";PVT=Date.now();window.scrollTo(0,0);render()});return}}t.disabled=true;t.textContent="Publishing...";clearTimeout(SV);api({a:"save",lists:S.lists,date:S.date,rows:S.rows}).then(function(j){if(!j.ok)throw j;return api({a:"publish"})}).then(function(j){if(j&&j.ok){PUBD=true;PUB=j.pub;DAYS=j.days||DAYS;MSG="";render();$("app").insertAdjacentHTML("afterbegin",'<div class="ok">'+(j.pub?"Published for "+E(fmtL(S.date))+". Screens and phones update within about 3 minutes.":"Cleared. The screen and phones now show waiting for allocations.")+'</div>')}else{MSG=(j&&j.error)||"Could not publish.";if(j&&j.errors)ERR=j.errors;render()}}).catch(function(j){MSG=(j&&j.error)||"Could not publish. Try again.";render()})}});
