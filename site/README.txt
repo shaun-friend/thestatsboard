@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.7 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.7_sortgames.zip | v3.99.6
 v3.99.6 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.6_addagegroup.zip | v3.99.5
 v3.99.5 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.5_alltoday.zip | v3.99.4
 v3.99.4 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.4_boysgirls.zip | v3.99.3
@@ -499,6 +500,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.7 - Fixtures team page: sort All games today by age or by time
+- Owner request (20-Dec-2026): a way to sort the parents' list by kick-off time as well as by age group, with both sections sorting together.
+- New: a small Age or Time switch beside the All games today heading on the phone page. Age is the current order and stays the default. Time puts the earliest kick-off first, and games at the same time stay in age order. Morning and Afternoon sort together with the one switch.
+- Not changed: the TV, the age group buttons at the top, and the order in the lists.
+- Docs: Pitch and changing room allocation
 
 v3.99.6 - Fixtures team page: adding an age group asks Boys or Girls, and new ones go in age order
 - Owner request (20-Dec-2026): the Add row for age groups needs a Boys and Girls choice, and a new age group should land in its correct place rather than at the end (U14 Girls went to the Boys list and sat after U15).

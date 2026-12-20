@@ -43,6 +43,10 @@ c('All games today lists the morning and the afternoon game',list.length===2&&/U
 c('Morning and Afternoon labels sit above the two parts',(await q.$$eval('.gs',a=>a.map(x=>x.textContent))).join()==='Morning,Afternoon');
 await q.click('.gm >> nth=1');await q.waitForTimeout(300);
 c('tapping a game switches to its session and age group',/U9/.test(await q.innerText('.card h2'))&&/TBC/.test(await q.innerText('.card')));
+c('the Age or Time switch is there, Age first',(await q.$$eval('.so button',a=>a.map(x=>x.textContent+(x.classList.contains('on')?'*':''))).then(a=>a.join()))==='Age*,Time');
+await q.click('.so button[data-o="t"]');await q.waitForTimeout(200);
+const lt=await q.$$eval('.gm',a=>a.map(x=>x.innerText.replace(/\\s+/g,' ')));
+c('Time keeps morning and afternoon as sections and sorts inside each',lt.length===2&&/U7/.test(lt[0])&&/U9/.test(lt[1])&&(await q.$$eval('.gs',a=>a.length))===2);
 // lists editor
 await p.click('.st button[data-sv="e"]');await p.waitForSelector('#ls');await p.click('#ls');await p.waitForSelector('#ovl button[data-lg]');
 await p.click('#ovl button[data-lg="2"]');
