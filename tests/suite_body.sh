@@ -110,7 +110,7 @@ node x_tv_rotate_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm r
 NODE_PATH=$(npm root -g) node x_tv_order.cjs 2>&1 | tail -1 | grep -q "ALL OK" || { echo "TV ORDER TEST FAILED"; exit 1; }; echo "tv order ok"
 NODE_PATH=$(npm root -g) node x_tv_strip.cjs 2>&1 | tail -1 | grep -q "ALL OK" || { echo "TV STRIP TEST FAILED"; exit 1; }; echo "tv strip ok"
 #@@ group
-NODE_PATH=$(npm root -g) node x_tv_selfreload.cjs 2>&1 | tail -1 | grep -q "ALL OK" || { echo "TV SELF RELOAD TEST FAILED"; exit 1; }; echo "tv self reload ok"
+node x_tv_rotate_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_tv_selfreload.cjs 2>&1 | tail -1 | grep -q "ALL OK" || { echo "TV SELF RELOAD TEST FAILED"; exit 1; }; echo "tv self reload ok"
 run node t_v3380.mjs "$S/t_worker.mjs"
 node x_pair_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1
 # a timing-based browser test: on a slow runner it can miss once, so it gets one more try, and the output is shown when it fails
@@ -130,7 +130,7 @@ node x_leaders_team.mjs "$S/t_worker.mjs" 2>&1 | tail -1 | grep -qE " 0 fail" ||
 node x_usage_cut.mjs "$S/t_worker.mjs" 2>&1 | tail -1 | grep -q "ALL OK" || { echo "USAGE CUT TEST FAILED"; exit 1; }; echo "usage cut ok"
 node x_msg_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_msg_check.cjs | tail -1 | grep -q "ALL OK" || { echo "MESSAGE US FOOTER TEST FAILED"; exit 1; }; echo "message us footer ok"
 node x_fxh_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; node x_fxh_check.mjs | tail -1 | grep -q "ALL OK" || { echo "FIXTURES HEADER TEST FAILED"; exit 1; }; NODE_PATH=$(npm root -g) node x_clip_check.cjs w/fx_hdr.html | tail -1 | grep -q "ALL OK" || { echo "FIXTURES HEADER CLIP TEST FAILED"; exit 1; }; echo "fixtures header ok"
-NODE_PATH=$(npm root -g) node x_opp_v3330.cjs 2>&1 | tail -1 | grep -q "ALL OK" || { echo "OPPOSITION LAYOUT TEST FAILED"; exit 1; }; echo "opposition layout ok"
+node t_v3330.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_opp_v3330.cjs 2>&1 | tail -1 | grep -q "ALL OK" || { echo "OPPOSITION LAYOUT TEST FAILED"; exit 1; }; echo "opposition layout ok"
 NODE_PATH=$(npm root -g) node x_danger.cjs 2>&1 | tail -1 | grep -q "ALL OK" || { echo "DANGER PLAYERS TEST FAILED"; exit 1; }; echo "danger players ok"
 run node t_v3309.mjs "$S/t_worker.mjs"
 NODE_PATH=$(npm root -g) node t_v328.mjs || { echo "CROSSFADE TEST FAILED"; exit 1; }
@@ -157,7 +157,7 @@ NODE_PATH=$(npm root -g) node x_msg_e2e.mjs "$S/t_worker.mjs" 2>&1 | tail -1 | g
 #@@ group
 node x_admin_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_admin_check.cjs | tail -1 | grep -q "ALL OK" || { echo "ADMIN PAGE TEST FAILED"; exit 1; }; echo "admin page ok"
 NODE_PATH=$(npm root -g) node x_ready.cjs | tail -1 | grep -q "ALL OK" || { echo "READY TEST FAILED"; exit 1; }; echo "ready fold ok"
-NODE_PATH=$(npm root -g) node x_scorers_admin.cjs | tail -1 | grep -q "ALL OK" || { echo "SCORERS ADMIN TEST FAILED"; exit 1; }; echo "scorers admin ok"
+node x_tv_admin_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_scorers_admin.cjs | tail -1 | grep -q "ALL OK" || { echo "SCORERS ADMIN TEST FAILED"; exit 1; }; echo "scorers admin ok"
 NODE_PATH=$(npm root -g) node x_overview.cjs | tail -1 | grep -q "ALL OK" || { echo "ADMIN OVERVIEW TEST FAILED"; exit 1; }; echo "admin overview ok"
 node x_wc_render.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_wc_shot.cjs | tail -1 | grep -q "ALL OK" || { echo "WIN CHANCE PAGE TEST FAILED"; exit 1; }; echo "win chance pages ok"
 node x_rows.mjs "$S/t_worker.mjs" >/dev/null 2>&1; NODE_PATH=$(npm root -g) node x_rows_check.cjs | tail -1 | grep -q "ALL OK" || { echo "MATCH CENTRE ROWS TEST FAILED"; exit 1; }; echo "match centre rows ok"
