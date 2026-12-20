@@ -1,0 +1,2 @@
+# Shared by every test group. A test that fails or crashes stops its group.
+run(){ out=$("$@" 2>&1) && rc=0 || rc=$?; o=$(echo "$out" | tail -1); echo "$o"; if [ $rc -ne 0 ] || echo "$o" | grep -qE "[1-9][0-9]* (fail|bad)|^FAILED"; then echo "$out" | tail -8; echo "TESTS FAILED (exit $rc): $*"; exit 1; fi; } # v3.59.0: a test that crashes now fails the build (it used to be hidden by the pipe to tail)
