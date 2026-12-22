@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.14 22-Dec-2026 Backup page: styled Choose backup file button and green tick boxes.
 //   v3.99.13 22-Dec-2026 Backup and restore: one file with everything set up in Admin, and a way to load it back.
 //   v3.99.12 20-Dec-2026 DEV probe: History check card (testing only).
 //   v3.99.11 20-Dec-2026 Weekend scores strip: flat reveal so names always draw.
@@ -503,7 +504,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.13";
+const VERSION = "v3.99.14";
 const BUILD_DATE = "22-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -540,6 +541,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.14 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.14_backupbutton.zip | v3.99.13
 v3.99.13 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.13_backup.zip | v3.99.12
 v3.99.12 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.12_historycheck.zip | v3.99.11
 v3.99.11 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.11_stripnames.zip | v3.99.10
@@ -1015,6 +1017,11 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.14 - Backup page file button
+- Owner report (22-Dec-2026): on Backup and restore the Choose File button was the plain browser button and did not match the page.
+- Fixed: Choose backup file is now a styled button like the others, with the chosen file name beside it; the tick boxes use the club green.
+- Docs: none - small look-and-feel fix on the backup page
 
 v3.99.13 - Backup and restore
 - Owner request (22-Dec-2026): the code is safe in GitHub but the settings and data live only in Cloudflare, so a lost project would lose them. Wanted a backup file and a way to load it back.
@@ -4495,6 +4502,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.14", "The Backup page file button now matches the rest of the page."],
       ["v3.99.13", "Admin has Backup and restore: download one file with everything set up, or load one back."],
       ["v3.99.12", "Testing only: a History check card on the DEV probe page."],
       ["v3.99.11", "The weekend scores strip draws every team name in small windows."],
@@ -7121,14 +7129,14 @@ async function backupApi(request, url) {
 function backupPage(theme, isDev) {
   const t = theme === "light" ? "light" : "dark";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Backup and restore</title>
-<style>${MENU_CSS}.wrap.wcp{max-width:860px}h1{margin:0}.cd2{background:#111719;border:1px solid #26312d;border-radius:14px;padding:12px 14px;margin:10px 0}.rw2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ck{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}.ck input{margin-top:3px}.ck small{color:#91a49a;display:block}.lb{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#91a49a;margin:12px 0 6px}.msg3{min-height:20px;margin:6px 0;font-size:14px}.msg3.er{color:#ff8a80}.msg3.ok{color:#7fd89a}.b2{font:700 14px Arial,Helvetica,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #2c3a34;background:#18211e;color:#e6efe9}.b2.go{background:#2f9d57;border-color:#2f9d57;color:#fff}.b2:disabled{opacity:.45;cursor:default}.pv{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.pv th,.pv td{text-align:left;padding:6px 8px;border-bottom:1px solid #26312d;vertical-align:top}.pv th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#91a49a}.wn{border:1px solid #8a6d1f;background:#241d0a;color:#f1d98a;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}body.light .b2{background:#fff;border-color:#b9c9bd;color:#17211c}body.light .b2.go{background:#1b7f3b;border-color:#1b7f3b;color:#fff}body.light .cd2{background:#fff;border-color:#cbd8ce}body.light .pv th,body.light .pv td{border-color:#cbd8ce}body.light .wn{background:#fff7dc;color:#5a4300}</style></head><body class="${t}">${themeBoot("true")}<div class="wrap wcp"><nav class="mbar"><a class="pill" href="/admin">&lsaquo; Admin</a><button type="button" class="pill tgl">Light mode</button></nav>
+<style>${MENU_CSS}.wrap.wcp{max-width:860px}h1{margin:0}.cd2{background:#111719;border:1px solid #26312d;border-radius:14px;padding:12px 14px;margin:10px 0}.rw2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ck{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}.ck input{margin-top:3px;accent-color:#2f9d57}.ck small{color:#91a49a;display:block}.lb{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#91a49a;margin:12px 0 6px}.msg3{min-height:20px;margin:6px 0;font-size:14px}.msg3.er{color:#ff8a80}.msg3.ok{color:#7fd89a}.b2{font:700 14px Arial,Helvetica,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #2c3a34;background:#18211e;color:#e6efe9}.b2.go{background:#2f9d57;border-color:#2f9d57;color:#fff}.b2:disabled{opacity:.45;cursor:default}.pv{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.pv th,.pv td{text-align:left;padding:6px 8px;border-bottom:1px solid #26312d;vertical-align:top}.pv th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#91a49a}.wn{border:1px solid #8a6d1f;background:#241d0a;color:#f1d98a;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}body.light .b2{background:#fff;border-color:#b9c9bd;color:#17211c}body.light .b2.go{background:#1b7f3b;border-color:#1b7f3b;color:#fff}body.light .cd2{background:#fff;border-color:#cbd8ce}body.light .pv th,body.light .pv td{border-color:#cbd8ce}body.light .wn{background:#fff7dc;color:#5a4300}</style></head><body class="${t}">${themeBoot("true")}<div class="wrap wcp"><nav class="mbar"><a class="pill" href="/admin">&lsaquo; Admin</a><button type="button" class="pill tgl">Light mode</button></nav>
 <h1>Backup and restore</h1><p class="sub" style="margin:10px 0 0">One file with everything set up in Admin: club settings and our teams, notices, sponsors and players, paired screens, pitch allocations and their history, games called off and the uploaded pictures. PINs and sign-in secrets are never put in it. Keep the file somewhere other than Cloudflare, such as the club's shared drive.</p>
 <div class="cd2"><div style="font-weight:700">Download a backup</div><p class="sub" id="lb" style="margin:6px 0">Checking when the last backup was taken&hellip;</p>
 <label class="ck" id="ckc"><input type="checkbox" id="oc"><span>Include visit counts<small>The pitch page visit numbers. Not needed to rebuild the site.</small></span></label>
 <label class="ck" id="cka" hidden><input type="checkbox" id="oa"><span>Include the audit log<small>The last 2,000 entries of who changed what.</small></span></label>
 <div class="rw2" style="margin-top:10px"><button type="button" class="b2 go" id="dl">Download backup</button></div></div>
 <div class="cd2"><div style="font-weight:700">Load a backup file</div><p class="sub" style="margin:6px 0">Choose a file. You will see what it holds next to what is here now, and nothing changes until you press Load. Loading replaces the matching settings on this site, so the same pitch days, sponsors and teams in the file overwrite the ones here. Maintenance mode is left as it is.</p>
-<div class="rw2"><input type="file" id="fl" accept=".json,application/json"></div><div class="msg3" id="ms" role="status"></div><div id="pv"></div></div>
+<div class="rw2"><input type="file" id="fl" accept=".json,application/json" hidden><button type="button" class="b2" id="fb">Choose backup file</button><span class="sub" id="fn" style="margin:0"></span></div><div class="msg3" id="ms" role="status"></div><div id="pv"></div></div>
 <p class="ver">${VERSION_LABEL}${isDev ? " &middot; DEV" : ""}</p></div>${themeToggleScript}
 <script>(function(){var FILE=null,busy=false;
 function $(i){return document.getElementById(i)}
@@ -7138,7 +7146,8 @@ function ago(iso){if(!iso)return "No backup has been downloaded from this site y
 function info(){fetch("/api/backup?info=1",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok){$("lb").textContent="Could not check the last backup.";return}$("lb").textContent=ago(j.last);$("cka").hidden=!j.audit}).catch(function(){$("lb").textContent="Could not check the last backup."})}
 $("dl").onclick=function(){var q="/api/backup?counts="+($("oc").checked?1:0)+"&audit="+($("oa").checked&&!$("cka").hidden?1:0);location.href=q;setTimeout(info,3000);setTimeout(info,9000)};
 function post(o,ok){if(busy)return;busy=true;fetch("/api/backup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json().catch(function(){return{ok:false,error:"Could not read the answer."}})}).then(function(j){busy=false;ok(j)}).catch(function(){busy=false;say("Could not reach the site. Try again.","er")})}
-$("fl").onchange=function(){var f=this.files&&this.files[0];FILE=null;$("pv").innerHTML="";say("");if(!f)return;if(f.size>60000000){say("That file is too big to be a backup.","er");return}
+$("fb").onclick=function(){$("fl").click()};
+$("fl").onchange=function(){var f=this.files&&this.files[0];FILE=null;$("pv").innerHTML="";say("");$("fn").textContent=f?f.name:"";if(!f)return;if(f.size>60000000){say("That file is too big to be a backup.","er");return}
 var rd=new FileReader();rd.onload=function(){var o=null;try{o=JSON.parse(String(rd.result))}catch(x){o=null}
 if(!o||o.format!=="stats-board-backup"||o.version!==1){say("That is not a Stats Board backup file.","er");return}
 FILE=o;say("Reading what is here now...");post({act:"preview",file:o},function(j){if(!j||!j.ok){say((j&&j.error)||"Could not read that file.","er");FILE=null;return}say("");draw(j)})};
@@ -7147,8 +7156,8 @@ function draw(j){var h='<p class="sub" style="margin:8px 0">File from <b>'+e(j.f
 for(var i=0;i<j.lines.length;i++){var l=j.lines[i];h+='<tr><td>'+e(l.l)+'</td><td>'+e(l.f)+'</td><td>'+e(l.n)+'</td></tr>'}
 h+='</table>';if(j.counts)h+='<label class="ck"><input type="checkbox" id="rc"><span>Also load the visit counts</span></label>';if(j.audit)h+='<label class="ck"><input type="checkbox" id="ra"><span>Also add the audit log entries</span></label>';
 h+='<div class="wn">Loading replaces the matching items on this site with the ones in the file. Anything only on this site and not in the file is left alone. This cannot be undone, so download a backup of this site first if you may want it.</div><div class="rw2"><button type="button" class="b2 go" id="ld">Load this backup</button><button type="button" class="b2" id="cn">Cancel</button></div>';
-$("pv").innerHTML=h;$("cn").onclick=function(){FILE=null;$("pv").innerHTML="";$("fl").value="";say("")};
-$("ld").onclick=function(){if(!FILE)return;$("ld").disabled=true;say("Loading...");post({act:"restore",file:FILE,counts:!!($("rc")&&$("rc").checked),audit:!!($("ra")&&$("ra").checked)},function(r){if(!r||!r.ok){say((r&&r.error)||"Could not load the backup.","er");$("ld").disabled=false;return}var d=r.done||{};say("Loaded: "+(d.settings?"settings, ":"")+d.docs+" stored items, "+d.hist+" pitch days, "+d.files+" pictures"+(d.failed?". "+d.failed+" items were skipped.":"."),d.failed?"er":"ok");FILE=null;$("pv").innerHTML="";$("fl").value=""})}}
+$("pv").innerHTML=h;$("cn").onclick=function(){FILE=null;$("pv").innerHTML="";$("fl").value="";$("fn").textContent="";say("")};
+$("ld").onclick=function(){if(!FILE)return;$("ld").disabled=true;say("Loading...");post({act:"restore",file:FILE,counts:!!($("rc")&&$("rc").checked),audit:!!($("ra")&&$("ra").checked)},function(r){if(!r||!r.ok){say((r&&r.error)||"Could not load the backup.","er");$("ld").disabled=false;return}var d=r.done||{};say("Loaded: "+(d.settings?"settings, ":"")+d.docs+" stored items, "+d.hist+" pitch days, "+d.files+" pictures"+(d.failed?". "+d.failed+" items were skipped.":"."),d.failed?"er":"ok");FILE=null;$("pv").innerHTML="";$("fl").value="";$("fn").textContent=""})}}
 info()})();</script></body></html>`;
 }
 function pastMeetingsPage(theme, isDev, teams) {
