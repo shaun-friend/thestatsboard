@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.13 22-Dec-2026 Backup and restore: one file with everything set up in Admin, and a way to load it back.
 //   v3.99.12 20-Dec-2026 DEV probe: History check card (testing only).
 //   v3.99.11 20-Dec-2026 Weekend scores strip: flat reveal so names always draw.
 //   v3.99.10 20-Dec-2026 Weekend scores strip: six a page, name fallback, walkovers plain; Admin reloads after Our teams changes.
@@ -502,8 +503,8 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.12";
-const BUILD_DATE = "20-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
+const VERSION = "v3.99.13";
+const BUILD_DATE = "22-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
 const RELEASE_NOTES = `THE STATS BOARD - RELEASE NOTES
@@ -539,6 +540,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.13 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.13_backup.zip | v3.99.12
 v3.99.12 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.12_historycheck.zip | v3.99.11
 v3.99.11 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.11_stripnames.zip | v3.99.10
 v3.99.10 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.10_sixscores.zip | v3.99.9
@@ -1013,6 +1015,14 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.13 - Backup and restore
+- Owner request (22-Dec-2026): the code is safe in GitHub but the settings and data live only in Cloudflare, so a lost project would lose them. Wanted a backup file and a way to load it back.
+- New: Admin, Club set-up, Backup and restore (/backup, club PIN). Download backup saves one file with the club settings and our teams, notices, sponsors and players for each season, paired screens, pitch allocations and their history, games called off, and the uploaded pictures. Visit counts and the audit log are optional tick boxes (the audit log needs the database). The page says how long ago the last backup was taken.
+- New: Load a backup file. Choosing a file shows what it holds beside what is on the site now (sponsors, seasons, pitch history, pictures and so on) and nothing changes until Load this backup is pressed. Items in the file replace the matching ones on the site; anything only on the site is left alone; maintenance mode is left as it is. Works between DEV and PROD.
+- Never in the file: PINs, tokens and sign-in secrets.
+- Added: docs/RECOVERY.md in GitHub lists every Cloudflare setting and GitHub secret to recreate when rebuilding the site.
+- Docs: Backup and restore
 
 v3.99.12 - DEV probe: History check (testing only)
 - Owner request (20-Dec-2026): find out whether the RFU keeps each past season's final league table and league name for a team, before building an all-time record page.
@@ -4095,6 +4105,7 @@ const DOCS = [
     { v: "/scorers-tv", values: "team, n, theme", where: "Open (a TV frame)", what: "The Top scorers page for the TV rotation: a team's top try scorers and top points scorers this season from the RFU. team is the team number, n is 10 or 15 rows in each list. Names come from the player directory where the club has set one, otherwise from the RFU. Used by the rotator; switched on per team in Admin, TV rotation.", ex: [["Ten rows", "/scorers-tv?team=1&n=10"]] },
     { v: "/sponsors-tv", values: "g, p", where: "Open (a TV frame)", what: "One slide of the sponsors thank-you page for the TV rotation: g is the group (0 is the first) and p the slide (1 is the first). Used by the rotator; set up in Admin, TV rotation.", ex: [["First slide", "/sponsors-tv?g=0&p=1"]] },
     { v: "/games-off", values: "none", where: "Club PIN", what: "Games called off: mark one of a team's upcoming games as cancelled or postponed when the RFU feed has not been updated yet. Every screen then skips that game and moves on to the following one, and the Match Centre, Next game page and Fixtures board show a notice. The mark clears itself the day after the game, or press Remove if the game is back on.", ex: [["Games called off", "/games-off"]] },
+    { v: "/backup", values: "none", where: "Club PIN", what: "Backup and restore: download one file with everything set up in Admin, or load such a file back (also under Club set-up in Admin). Loading shows what the file holds next to what is on the site first.", ex: [["Backup and restore", "/backup"]] },
     { v: "/past-meetings", values: "none", where: "Club PIN", what: "Past meetings: choose one of our teams and search for another club to see every meeting the RFU results feed holds, with the score and a win, draw or loss, and how far back the feed goes. One season is read at a time, from the current season back.", ex: [["Past meetings", "/past-meetings"]] },
     { v: "/sponsor-list", values: "none", where: "Club PIN", what: "Sponsor list: every sponsor with the players they sponsor this season, filtered by team (all teams by default), with an Export button that downloads the list as a CSV file.", ex: [["Sponsor list", "/sponsor-list"]] },
     { v: "/sponsors", values: "none", where: "Club PIN", what: "The Sponsors list: the club's sponsors, added once each (stage 1 of player sponsors).", ex: [["Sponsors", "/sponsors"]] },
@@ -4389,6 +4400,17 @@ const DOC_SECTIONS = [
     ] },
     { p: "Cloudflare removes the rows by itself after about 90 days; there is nothing to clear." }
   ] },
+  { id: "backup", title: "Backup and restore", who: "Site owner", blocks: [
+    { p: "Admin, Club set-up, Backup and restore (/backup, club PIN) saves everything set up in Admin into one file and loads such a file back. The website itself is kept safely in GitHub, but the settings and data are not, so a file taken here is the only copy of them outside Cloudflare." },
+    { dl: [
+      ["What is in the file", "Club settings and our teams, notices, sponsors and players for each season, paired screens, pitch allocations and their history, games called off, and the uploaded pictures (pitch map, club logo, sponsor logos). Visit counts and the audit log are optional tick boxes."],
+      ["What is left out", "The PINs, tokens and sign-in secrets. These live in Cloudflare and in a password manager, never in the file."],
+      ["Downloading", "Press Download backup. The page shows how long ago the last one was taken. Keep the file somewhere other than Cloudflare, such as the club's shared drive, and take one after any big change."],
+      ["Loading a file", "Choose the file. A table shows what the file holds beside what is on the site now. Nothing changes until you press Load this backup. Items in the file replace the matching ones on the site; anything that is only on the site is left alone. Maintenance mode is left as it is."],
+      ["DEV and PROD", "A backup from one can be loaded on the other, for example PROD to DEV to test with real data. Loading on PROD overwrites live settings, so download a PROD backup first."],
+      ["Rebuilding the site", "See docs/RECOVERY.md in GitHub for the Cloudflare settings to recreate first, then load the latest backup."]
+    ] }
+  ] },
   { id: "data", title: "How the data works", who: "Everyone", blocks: [
     { dl: [
       ["Where it comes from", "The public England Rugby (RFU) fixtures and results feed. Clubs enter results there; the Stats Board shows what the feed holds. Grounds come from the RFU match record, which also gives the map position. Forecasts come from Open-Meteo; postcodes.io and Open-Meteo's place search are only used when the record has no map position."],
@@ -4473,6 +4495,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.13", "Admin has Backup and restore: download one file with everything set up, or load one back."],
       ["v3.99.12", "Testing only: a History check card on the DEV probe page."],
       ["v3.99.11", "The weekend scores strip draws every team name in small windows."],
       ["v3.99.10", "The weekend scores strip shows six games a page and walkovers like other results; Admin refreshes itself after you change Our teams."],
@@ -5779,6 +5802,7 @@ ${setup}
 <div class="adw" id="adw"><nav class="adn" id="adn"><div class="adh"><small>Admin</small><b>${ea(CLUB_LABEL)}</b></div><a href="#home" data-s="home">Overview</a>
 <a href="/matchday">Match day</a>
 <div class="adt">Club set-up</div>
+<a href="/backup">Backup and restore</a>
 <a href="/games-off">Games called off</a>
 <a href="/?view=teams">Link builder</a>
 <a href="#teams" data-s="teams">Our teams</a>
@@ -6217,7 +6241,7 @@ async function maintenanceGate(request) {
     }
     return maintenancePage(m, true);
   }
-  if (["/admin", "/api/admin", "/inbox", "/api/inbox", "/sponsors", "/api/sponsors", "/sponsor-players", "/api/sponsor-players", "/sponsor-list", "/past-meetings", "/api/past-meetings", "/games-off", "/api/games-off", "/matchday", "/api/matchday", "/unlock", "/club-unlock", "/club-signout", "/manifest.webmanifest"].includes(path) || isIconPath(path)) return null;
+  if (["/admin", "/api/admin", "/inbox", "/api/inbox", "/sponsors", "/api/sponsors", "/sponsor-players", "/api/sponsor-players", "/sponsor-list", "/past-meetings", "/api/past-meetings", "/games-off", "/api/games-off", "/backup", "/api/backup", "/matchday", "/api/matchday", "/unlock", "/club-unlock", "/club-signout", "/manifest.webmanifest"].includes(path) || isIconPath(path)) return null;
   const st = await siteSettings();
   if (!st.maintenance.on) return null;
   const data = path === "/calendar.ics" || path.startsWith("/api/") || url.searchParams.has("format");
@@ -6970,6 +6994,162 @@ async function pastMeetingsApi(request, url) {
     }
     return J({ ok: true, season, mine: mine.length, total: found.length, me, meetings: [...out.values()].sort((x, y) => y.ts - x.ts) });
   } catch (err) { return J({ ok: false, error: "Could not read that season. Try again." }, 502); }
+}
+// ---- Backup and restore (v3.99.13) --------------------------------------------------------------------------
+// One file holds everything set up in Admin that lives in the settings store (KV) and the database (D1): the club settings, the stored documents
+// (sponsors and players, screens, pitch allocations, games called off), the pitch history and the pictures. The visit counts and the audit log
+// are optional. PINs, tokens and sign-in secrets are never put in the file. Club PIN only.
+const BK_FORMAT = "stats-board-backup", BK_AT_KEY = "backup-at", BK_MAX_BYTES = 24000000, BK_POST_MAX = 60000000;
+const BK_DOC_RE = /^[a-z0-9][a-z0-9:._-]{0,79}$/i, BK_FILE_RE = /^(pitch:map|pitch:safe|pitch:logo|splogo:[A-Za-z0-9_-]{1,60})$/, BK_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+function bkB64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+function bkUnB64(t) { const s = atob(String(t)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+async function bkRead(kv, db, opt) {
+  const out = { format: BK_FORMAT, version: 1, exported: new Date().toISOString(), site: VERSION_LABEL, settings: null, docs: {}, hist: {}, files: {} };
+  out.settings = await kv.get(SETTINGS_KEY, { type: "json" });
+  const keys = new Set([SPONSOR_KEY, SCREEN_KEY, PT_KEY, OFF_KEY]);
+  if (db) for (const r of ((await db.prepare("SELECT k FROM docs").all()).results || [])) keys.add(r.k);
+  if (typeof kv.list === "function") { const l = await kv.list({ prefix: SPLINK_PREFIX }); for (const k of (l.keys || [])) keys.add(k.name); }
+  for (const k of keys) { if (k === SCORES_KEY || !BK_DOC_RE.test(k)) continue; const v = await docGet(k); if (v != null) out.docs[k] = v; }
+  out.hist = await ptHistLoad();
+  const fk = [PT_MAP, PT_SAFE, PT_LOGO]; for (const it of cleanSponsors(out.docs[SPONSOR_KEY])) if (it.logo) fk.push(SPLOGO_PREFIX + it.id);
+  let total = 0;
+  for (const k of fk) {
+    const r = typeof kv.getWithMetadata === "function" ? await kv.getWithMetadata(k, { type: "arrayBuffer" }) : { value: await kv.get(k, { type: "arrayBuffer" }), metadata: null };
+    if (!r || !r.value) continue;
+    total += r.value.byteLength; if (total > BK_MAX_BYTES) throw new Error("The pictures are too big for one backup file.");
+    out.files[k] = opt.light ? {} : { m: r.metadata || null, b: bkB64(r.value) };
+  }
+  if (opt.counts) {
+    out.counts = {};
+    if (db) for (const r of ((await db.prepare("SELECT day, k, n FROM pt_use ORDER BY day").all()).results || [])) { (out.counts[r.day] = out.counts[r.day] || {})[r.k] = r.n; }
+    else { const u = await kv.get(PT_USE, { type: "json" }); if (u && typeof u === "object" && !Array.isArray(u)) out.counts = u; }
+  }
+  if (opt.audit && db) out.audit = ((await db.prepare("SELECT at, who, kind, text FROM audit ORDER BY id DESC LIMIT 2000").all()).results || []).reverse();
+  return out;
+}
+function bkLines(f, cur) {
+  const n = o => o && typeof o === "object" ? Object.keys(o).length : 0, sp = o => { try { return cleanSponsors(o).length; } catch (_) { return 0; } };
+  const d = f.docs && typeof f.docs === "object" ? f.docs : {}, c = cur.docs || {}, L = [];
+  const ts = s => s && s.savedAt ? ukStamp(s.savedAt) || "saved" : "not saved yet";
+  L.push({ l: "Club settings, our teams and notices", f: f.settings ? "saved " + ts(f.settings) : "not in the file", n: "saved " + ts(cur.settings) });
+  L.push({ l: "Sponsors", f: sp(d[SPONSOR_KEY]) + " sponsors", n: sp(c[SPONSOR_KEY]) + " sponsors" });
+  L.push({ l: "Players and sponsors by season", f: Object.keys(d).filter(k => k.startsWith(SPLINK_PREFIX)).length + " seasons", n: Object.keys(c).filter(k => k.startsWith(SPLINK_PREFIX)).length + " seasons" });
+  L.push({ l: "Pitch allocation", f: d[PT_KEY] ? "included" : "not in the file", n: c[PT_KEY] ? "set up" : "empty" });
+  L.push({ l: "Pitch allocation history", f: n(f.hist) + " days", n: n(cur.hist) + " days" });
+  L.push({ l: "Paired screens", f: d[SCREEN_KEY] ? "included" : "not in the file", n: c[SCREEN_KEY] ? "set up" : "none" });
+  L.push({ l: "Games called off", f: d[OFF_KEY] ? "included" : "not in the file", n: c[OFF_KEY] ? "set up" : "none" });
+  L.push({ l: "Pictures (maps, logos, sponsor logos)", f: n(f.files) + " pictures", n: n(cur.files) + " pictures" });
+  if (f.counts) L.push({ l: "Visit counts (optional)", f: n(f.counts) + " days", n: "kept unless ticked" });
+  if (f.audit) L.push({ l: "Audit log (optional)", f: f.audit.length + " entries", n: "kept unless ticked" });
+  return L;
+}
+async function bkApply(kv, db, f, opt) {
+  const done = { settings: 0, docs: 0, hist: 0, files: 0, counts: 0, audit: 0, failed: 0 };
+  if (f.settings && typeof f.settings === "object") {
+    const was = cleanSettings(await kv.get(SETTINGS_KEY, { type: "json" })), s = cleanSettings(f.settings);
+    s.maintenance = was.maintenance; s.savedAt = new Date().toISOString();
+    await kv.put(SETTINGS_KEY, JSON.stringify(s)); SETTINGS_CACHE = { at: Date.now(), v: s }; applyClubTeams(s.club.teams); done.settings = 1;
+  }
+  for (const k of Object.keys(f.docs || {})) {
+    const v = f.docs[k];
+    if (!BK_DOC_RE.test(k) || k === SCORES_KEY || !v || typeof v !== "object") { done.failed++; continue; }
+    if (await docPutText(k, JSON.stringify(v))) done.docs++; else done.failed++;
+  }
+  if (f.hist && typeof f.hist === "object") {
+    const h = await ptHistLoad();
+    for (const d of Object.keys(f.hist)) { const e = f.hist[d]; if (!BK_DAY_RE.test(d) || !e || !Array.isArray(e.rows)) { done.failed++; continue; } if (!h[d] || String(e.at || "") >= String(h[d].at || "")) { h[d] = { at: String(e.at || ""), rows: e.rows, rep: Array.isArray(e.rep) ? e.rep : [] }; done.hist++; } }
+    if (!(await ptHistSave(h))) done.failed++;
+  }
+  for (const k of Object.keys(f.files || {})) {
+    const x = f.files[k]; if (!BK_FILE_RE.test(k) || !x || typeof x.b !== "string") { done.failed++; continue; }
+    let u = null; try { u = bkUnB64(x.b); } catch (_) { u = null; }
+    if (!u || !u.length || u.length > 2600000) { done.failed++; continue; }
+    const meta = x.m && typeof x.m === "object" ? x.m : {};
+    try { await kv.put(k, u, { metadata: meta }); done.files++; } catch (_) { done.failed++; }
+  }
+  if (opt.counts && f.counts && typeof f.counts === "object") {
+    for (const d of Object.keys(f.counts)) {
+      if (!BK_DAY_RE.test(d) || !f.counts[d] || typeof f.counts[d] !== "object") continue;
+      if (db) for (const k of Object.keys(f.counts[d])) { const n = Math.max(0, Math.floor(Number(f.counts[d][k]) || 0)); await db.prepare("INSERT INTO pt_use (day, k, n) VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = excluded.n").bind(d, String(k).slice(0, 20), n).run(); }
+      done.counts++;
+    }
+    if (!db) { try { await kv.put(PT_USE, JSON.stringify(f.counts)); } catch (_) { done.failed++; } }
+  }
+  if (opt.audit && db && Array.isArray(f.audit)) {
+    for (const r of f.audit.slice(-2000)) {
+      if (!r || typeof r.at !== "string") continue;
+      const a = [String(r.at).slice(0, 40), String(r.who || "").slice(0, 30), String(r.kind || "").slice(0, 30), String(r.text || "").slice(0, 400)];
+      await db.prepare("INSERT INTO audit (at, who, kind, text) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM audit WHERE at = ? AND who = ? AND kind = ? AND text = ?)").bind(...a, ...a).run(); done.audit++;
+    }
+  }
+  return done;
+}
+async function backupApi(request, url) {
+  const H = { "Content-Type": "application/json;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+  const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: H });
+  const kv = kvOf();
+  if (!kv) return J({ ok: false, error: "Settings storage is not connected (no SETTINGS binding)." }, 503);
+  let db = null; try { db = await dbReady(); } catch (_) { db = null; }
+  if (request.method === "GET") {
+    const qp = k => url.searchParams.get(k); // (a Backup page option, not a page setting)
+    if (qp("info")) { let last = ""; try { last = String((await kv.get(BK_AT_KEY)) || "").slice(0, 30); } catch (_) { last = ""; } return J({ ok: true, last, audit: !!db, counts: true }); }
+    let out = null;
+    try { out = await bkRead(kv, db, { counts: qp("counts") === "1", audit: qp("audit") === "1" }); } catch (e) { return J({ ok: false, error: (e && e.message && /too big/.test(e.message)) ? e.message : "Could not read everything for the backup. Try again." }, 502); }
+    out.from = url.host;
+    try { await kv.put(BK_AT_KEY, new Date().toISOString()); } catch (_) { /* the date is only a reminder */ }
+    await auditLog("Admin", "Site", "Downloaded a backup file");
+    const day = new Date().toISOString().slice(0, 10);
+    return new Response(JSON.stringify(out), { status: 200, headers: { "Content-Type": "application/json;charset=utf-8", "Content-Disposition": 'attachment; filename="stats-board-backup-' + day + '.json"', "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  }
+  if (request.method !== "POST") return J({ ok: false, error: "Use the Backup page." }, 405);
+  const origin = request.headers.get("Origin");
+  if (origin) { let oh = ""; try { oh = new URL(origin).host; } catch (_) { oh = ""; } if (oh !== url.host) return J({ ok: false, error: "Not allowed." }, 403); }
+  let b = null; try { const tx = await request.text(); b = tx.length > BK_POST_MAX ? null : JSON.parse(tx); } catch (_) { b = null; }
+  if (!b || (b.act !== "preview" && b.act !== "restore")) return J({ ok: false, error: "That did not look right. Reload the page." }, 400);
+  const f = b.file;
+  if (!f || typeof f !== "object" || f.format !== BK_FORMAT || f.version !== 1) return J({ ok: false, error: "That is not a Stats Board backup file." }, 400);
+  if (b.act === "preview") {
+    let cur = null; try { cur = await bkRead(kv, db, { light: true }); } catch (_) { return J({ ok: false, error: "Could not read what is on this site now. Try again." }, 502); }
+    return J({ ok: true, from: String(f.from || "").slice(0, 80), exported: String(f.exported || "").slice(0, 30), lines: bkLines(f, cur), counts: !!f.counts, audit: !!(f.audit && db) });
+  }
+  let done = null;
+  try { done = await bkApply(kv, db, f, { counts: b.counts === true, audit: b.audit === true }); } catch (_) { return J({ ok: false, error: "The backup could not be loaded in full. Some of it may have been applied, so load the file again." }, 502); }
+  try { await offBump(); } catch (_) { /* screens pick the change up on their own */ }
+  await auditLog("Admin", "Site", "Loaded a backup file (from " + String(f.from || "unknown").slice(0, 60) + ", " + String(f.exported || "").slice(0, 10) + ")");
+  return J({ ok: true, done });
+}
+function backupPage(theme, isDev) {
+  const t = theme === "light" ? "light" : "dark";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Backup and restore</title>
+<style>${MENU_CSS}.wrap.wcp{max-width:860px}h1{margin:0}.cd2{background:#111719;border:1px solid #26312d;border-radius:14px;padding:12px 14px;margin:10px 0}.rw2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ck{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}.ck input{margin-top:3px}.ck small{color:#91a49a;display:block}.lb{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#91a49a;margin:12px 0 6px}.msg3{min-height:20px;margin:6px 0;font-size:14px}.msg3.er{color:#ff8a80}.msg3.ok{color:#7fd89a}.b2{font:700 14px Arial,Helvetica,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #2c3a34;background:#18211e;color:#e6efe9}.b2.go{background:#2f9d57;border-color:#2f9d57;color:#fff}.b2:disabled{opacity:.45;cursor:default}.pv{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.pv th,.pv td{text-align:left;padding:6px 8px;border-bottom:1px solid #26312d;vertical-align:top}.pv th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#91a49a}.wn{border:1px solid #8a6d1f;background:#241d0a;color:#f1d98a;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}body.light .b2{background:#fff;border-color:#b9c9bd;color:#17211c}body.light .b2.go{background:#1b7f3b;border-color:#1b7f3b;color:#fff}body.light .cd2{background:#fff;border-color:#cbd8ce}body.light .pv th,body.light .pv td{border-color:#cbd8ce}body.light .wn{background:#fff7dc;color:#5a4300}</style></head><body class="${t}">${themeBoot("true")}<div class="wrap wcp"><nav class="mbar"><a class="pill" href="/admin">&lsaquo; Admin</a><button type="button" class="pill tgl">Light mode</button></nav>
+<h1>Backup and restore</h1><p class="sub" style="margin:10px 0 0">One file with everything set up in Admin: club settings and our teams, notices, sponsors and players, paired screens, pitch allocations and their history, games called off and the uploaded pictures. PINs and sign-in secrets are never put in it. Keep the file somewhere other than Cloudflare, such as the club's shared drive.</p>
+<div class="cd2"><div style="font-weight:700">Download a backup</div><p class="sub" id="lb" style="margin:6px 0">Checking when the last backup was taken&hellip;</p>
+<label class="ck" id="ckc"><input type="checkbox" id="oc"><span>Include visit counts<small>The pitch page visit numbers. Not needed to rebuild the site.</small></span></label>
+<label class="ck" id="cka" hidden><input type="checkbox" id="oa"><span>Include the audit log<small>The last 2,000 entries of who changed what.</small></span></label>
+<div class="rw2" style="margin-top:10px"><button type="button" class="b2 go" id="dl">Download backup</button></div></div>
+<div class="cd2"><div style="font-weight:700">Load a backup file</div><p class="sub" style="margin:6px 0">Choose a file. You will see what it holds next to what is here now, and nothing changes until you press Load. Loading replaces the matching settings on this site, so the same pitch days, sponsors and teams in the file overwrite the ones here. Maintenance mode is left as it is.</p>
+<div class="rw2"><input type="file" id="fl" accept=".json,application/json"></div><div class="msg3" id="ms" role="status"></div><div id="pv"></div></div>
+<p class="ver">${VERSION_LABEL}${isDev ? " &middot; DEV" : ""}</p></div>${themeToggleScript}
+<script>(function(){var FILE=null,busy=false;
+function $(i){return document.getElementById(i)}
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function say(t,c){var m=$("ms");m.textContent=t||"";m.className="msg3"+(c?" "+c:"")}
+function ago(iso){if(!iso)return "No backup has been downloaded from this site yet.";var d=new Date(iso);if(isNaN(d))return "No backup has been downloaded from this site yet.";var n=Math.floor((Date.now()-d.getTime())/864e5);return "Last backup downloaded "+d.toISOString().slice(0,10)+(n<=0?" (today).":n===1?" (yesterday).":" ("+n+" days ago).")}
+function info(){fetch("/api/backup?info=1",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok){$("lb").textContent="Could not check the last backup.";return}$("lb").textContent=ago(j.last);$("cka").hidden=!j.audit}).catch(function(){$("lb").textContent="Could not check the last backup."})}
+$("dl").onclick=function(){var q="/api/backup?counts="+($("oc").checked?1:0)+"&audit="+($("oa").checked&&!$("cka").hidden?1:0);location.href=q;setTimeout(info,3000);setTimeout(info,9000)};
+function post(o,ok){if(busy)return;busy=true;fetch("/api/backup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json().catch(function(){return{ok:false,error:"Could not read the answer."}})}).then(function(j){busy=false;ok(j)}).catch(function(){busy=false;say("Could not reach the site. Try again.","er")})}
+$("fl").onchange=function(){var f=this.files&&this.files[0];FILE=null;$("pv").innerHTML="";say("");if(!f)return;if(f.size>60000000){say("That file is too big to be a backup.","er");return}
+var rd=new FileReader();rd.onload=function(){var o=null;try{o=JSON.parse(String(rd.result))}catch(x){o=null}
+if(!o||o.format!=="stats-board-backup"||o.version!==1){say("That is not a Stats Board backup file.","er");return}
+FILE=o;say("Reading what is here now...");post({act:"preview",file:o},function(j){if(!j||!j.ok){say((j&&j.error)||"Could not read that file.","er");FILE=null;return}say("");draw(j)})};
+rd.onerror=function(){say("Could not read that file.","er")};rd.readAsText(f)};
+function draw(j){var h='<p class="sub" style="margin:8px 0">File from <b>'+e(j.from||"an unknown site")+'</b>'+(j.exported?', taken '+e(String(j.exported).slice(0,10)):"")+'.</p><table class="pv"><tr><th>Item</th><th>In the file</th><th>Here now</th></tr>';
+for(var i=0;i<j.lines.length;i++){var l=j.lines[i];h+='<tr><td>'+e(l.l)+'</td><td>'+e(l.f)+'</td><td>'+e(l.n)+'</td></tr>'}
+h+='</table>';if(j.counts)h+='<label class="ck"><input type="checkbox" id="rc"><span>Also load the visit counts</span></label>';if(j.audit)h+='<label class="ck"><input type="checkbox" id="ra"><span>Also add the audit log entries</span></label>';
+h+='<div class="wn">Loading replaces the matching items on this site with the ones in the file. Anything only on this site and not in the file is left alone. This cannot be undone, so download a backup of this site first if you may want it.</div><div class="rw2"><button type="button" class="b2 go" id="ld">Load this backup</button><button type="button" class="b2" id="cn">Cancel</button></div>';
+$("pv").innerHTML=h;$("cn").onclick=function(){FILE=null;$("pv").innerHTML="";$("fl").value="";say("")};
+$("ld").onclick=function(){if(!FILE)return;$("ld").disabled=true;say("Loading...");post({act:"restore",file:FILE,counts:!!($("rc")&&$("rc").checked),audit:!!($("ra")&&$("ra").checked)},function(r){if(!r||!r.ok){say((r&&r.error)||"Could not load the backup.","er");$("ld").disabled=false;return}var d=r.done||{};say("Loaded: "+(d.settings?"settings, ":"")+d.docs+" stored items, "+d.hist+" pitch days, "+d.files+" pictures"+(d.failed?". "+d.failed+" items were skipped.":"."),d.failed?"er":"ok");FILE=null;$("pv").innerHTML="";$("fl").value=""})}}
+info()})();</script></body></html>`;
 }
 function pastMeetingsPage(theme, isDev, teams) {
   const t = theme === "light" ? "light" : "dark";
@@ -7979,7 +8159,7 @@ function usageClassify(request, url) {
   if (!ua || USAGE_BOT.test(ua)) return null;
   let kind = "", view = "";
   if (p === "/calendar.ics") { kind = "cal"; view = "calendar"; }
-  else if (p === "/docs" || p === "/admin" || p === "/usage" || (p === "/" && q.get("view") === "teams") || p === "/teams" || p === "/winchance" || p === "/feedlog" || p === "/inbox" || p === "/sponsors" || p === "/sponsor-players" || p === "/sponsor-list" || p === "/past-meetings" || p === "/games-off" || p === "/matchday") { kind = "club"; view = p === "/" || p === "/teams" ? "links" : p.slice(1); }
+  else if (p === "/docs" || p === "/admin" || p === "/usage" || (p === "/" && q.get("view") === "teams") || p === "/teams" || p === "/winchance" || p === "/feedlog" || p === "/inbox" || p === "/sponsors" || p === "/sponsor-players" || p === "/sponsor-list" || p === "/past-meetings" || p === "/games-off" || p === "/backup" || p === "/matchday") { kind = "club"; view = p === "/" || p === "/teams" ? "links" : p.slice(1); }
   else if (p === "/api/builder/search") { kind = "search"; view = "search"; } // counted only; the typed text is never read
   else if (p === "/api/builder/team") { kind = "pick"; view = "pick"; }
   else if (p === "/") {
@@ -10160,6 +10340,11 @@ const worker = {
     if (url.pathname === "/api/sponsor-players") return sponsorPlayersApi(request, url, worker);
     if (url.pathname === "/api/past-meetings") return pastMeetingsApi(request, url);
     if (url.pathname === "/api/games-off") return gamesOffApi(request, url);
+    if (url.pathname === "/api/backup") return backupApi(request, url);
+    if (url.pathname.replace(/\/+$/, "") === "/backup") {
+      const th = (url.searchParams.get("theme") || "dark").toLowerCase() === "light" ? "light" : "dark";
+      return new Response(backupPage(th, isDev === true), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
+    }
     if (url.pathname.replace(/\/+$/, "") === "/games-off") {
       const th = (url.searchParams.get("theme") || "dark").toLowerCase() === "light" ? "light" : "dark";
       return new Response(gamesOffPage(th, isDev === true, TEAMS), { headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
@@ -12900,7 +13085,7 @@ async function clubGate(request, env, label) {
     }
     return pinPage(label, "Enter the club PIN to see the dashboard links.", cleanNext(url.searchParams.get("next") || ""), 200, "/club-unlock", H);
   }
-  const isLinks = url.searchParams.get("view") === "teams" || path === "/teams" || path === "/docs" || path === "/admin" || path === "/api/admin" || path === "/matchsheet" || path === "/winchance" || path === "/feedlog" || path === "/maintenance-preview" || path === "/usage" || path === "/api/usage" || path === "/api/cflimits" || path === "/inbox" || path === "/api/inbox" || path === "/sponsors" || path === "/api/sponsors" || path === "/sponsor-players" || path === "/sponsor-list" || path === "/past-meetings" || path === "/api/past-meetings" || path === "/games-off" || path === "/api/games-off" || path === "/api/sponsor-players" || path === "/matchday" || path === "/api/matchday" || path === "/p" || path.startsWith("/p/") || path === "/pair" || path.startsWith("/pair/") || path === "/api/pair-send" || path === "/api/screens" || path === "/api/scores-refresh";
+  const isLinks = url.searchParams.get("view") === "teams" || path === "/teams" || path === "/docs" || path === "/admin" || path === "/api/admin" || path === "/matchsheet" || path === "/winchance" || path === "/feedlog" || path === "/maintenance-preview" || path === "/usage" || path === "/api/usage" || path === "/api/cflimits" || path === "/inbox" || path === "/api/inbox" || path === "/sponsors" || path === "/api/sponsors" || path === "/sponsor-players" || path === "/sponsor-list" || path === "/past-meetings" || path === "/api/past-meetings" || path === "/games-off" || path === "/api/games-off" || path === "/backup" || path === "/api/backup" || path === "/api/sponsor-players" || path === "/matchday" || path === "/api/matchday" || path === "/p" || path.startsWith("/p/") || path === "/pair" || path.startsWith("/pair/") || path === "/api/pair-send" || path === "/api/screens" || path === "/api/scores-refresh";
   if (!isLinks) return null;
   if (!pin) {
     if (label) return null; // DEV is already behind DEV_PIN
@@ -14138,7 +14323,7 @@ fetch("/api/pitch/admin").then(function(r){return r.json()}).then(function(j){if
 })();</script></body></html>`;
 }
 
-const KNOWN_PATHS = new Set(["/", "/setup", "/sponsors-tv", "/scorers-tv", "/p", "/pair", "/admin", "/usage", "/inbox", "/teams", "/calendar.ics", "/winchance", "/docs", "/feedlog", "/sponsors", "/sponsor-players", "/sponsor-list", "/past-meetings", "/games-off", "/matchday", "/contact", "/matchsheet", "/release-notes", "/probe", "/version", "/tv", "/unlock", "/club-unlock", "/club-signout", "/maintenance-preview", "/manifest.webmanifest", "/og-image.jpg", "/favicon.ico", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"]);
+const KNOWN_PATHS = new Set(["/", "/setup", "/sponsors-tv", "/scorers-tv", "/p", "/pair", "/admin", "/usage", "/inbox", "/teams", "/calendar.ics", "/winchance", "/docs", "/feedlog", "/sponsors", "/sponsor-players", "/sponsor-list", "/past-meetings", "/games-off", "/backup", "/matchday", "/contact", "/matchsheet", "/release-notes", "/probe", "/version", "/tv", "/unlock", "/club-unlock", "/club-signout", "/maintenance-preview", "/manifest.webmanifest", "/og-image.jpg", "/favicon.ico", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"]);
 function unknownPathGate(request) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const path = new URL(request.url).pathname, p = path.replace(/\/+$/, "") || "/";
@@ -14285,7 +14470,7 @@ const VERSION_STAMP = `<div id="sbv" style="position:fixed;left:50%;transform:tr
 // Home-screen support: every page gets the manifest and icon links (so "Add to Home Screen" opens that same page),
 // and team pages on phones get an Install / Add to Home Screen button in the top bar.
 function pwaInject(html, url) {
-  if (url.searchParams.get("view") === "teams" || url.pathname.replace(/\/+$/, "") === "/teams" || url.pathname === "/release-notes" || url.pathname === "/admin" || url.pathname === "/sponsors" || url.pathname === "/sponsor-players" || url.pathname === "/sponsor-list" || url.pathname === "/past-meetings" || url.pathname === "/games-off" || url.pathname === "/matchday" || url.pathname === "/matchsheet" || url.pathname === "/winchance" || url.pathname === "/feedlog" || url.pathname === "/usage" || url.pathname === "/inbox" || url.pathname === "/contact") return html;
+  if (url.searchParams.get("view") === "teams" || url.pathname.replace(/\/+$/, "") === "/teams" || url.pathname === "/release-notes" || url.pathname === "/admin" || url.pathname === "/sponsors" || url.pathname === "/sponsor-players" || url.pathname === "/sponsor-list" || url.pathname === "/past-meetings" || url.pathname === "/games-off" || url.pathname === "/backup" || url.pathname === "/matchday" || url.pathname === "/matchsheet" || url.pathname === "/winchance" || url.pathname === "/feedlog" || url.pathname === "/usage" || url.pathname === "/inbox" || url.pathname === "/contact") return html;
   const name = (url.searchParams.get("friendlyName") || "").replace(/[<>"&]/g, "").slice(0, 45);
   const start = url.pathname + url.search;
   let tags = `<link rel="manifest" href="/manifest.webmanifest?s=${encodeURIComponent(start).replace(/'/g, "%27")}&amp;n=${encodeURIComponent(name)}" crossorigin="use-credentials"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">`;

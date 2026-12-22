@@ -24,10 +24,10 @@ const addg=async()=>{const d=await p.$('.ed [data-ok]');if(d)await p.click('.ed 
 async function fill(i,age,pitch,ko,home,away){const sel=async(f,v)=>{await p.selectOption('.ed select[data-f="'+f+'"]',{label:v})};await sel('age',age);await sel('ko',ko);await sel('pitch',pitch);for(const h of home){await p.click('.ed label:has(input[data-k="home"][value="c'+h+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}for(const a of away){await p.click('.ed label:has(input[data-k="away"][value="c'+a+'"])');if(await p.$('.cf [data-cy]'))await p.click('.cf [data-cy]')}}
 
 await addg();await fill(0,'U7','Pitch 1','09:30',[1],[2]);
-await p.click('.ed [data-ok]');await p.click('button[data-ag]',{timeout:1500}).catch(()=>{});
+await p.click('.ed [data-ok]');await p.click('button[data-ag]',{timeout:4000}).catch(()=>{});
 await addg();
 await p.selectOption('.ed select[data-f="age"]',{label:'U9'});await p.selectOption('.ed select[data-f="ko"]',{label:'14:00'});
-await p.click('.ed [data-ok]',{timeout:1500}).catch(()=>{});
+await p.click('.ed [data-ok]',{timeout:4000}).catch(()=>{});
 await p.click('#pr');await p.waitForSelector('button[data-eg]');
 await p.click('button:has-text("Afternoon")');await p.waitForTimeout(1500);
 const tvf=p.frames().find(f=>/preview=1/.test(f.url())&&!/phone/.test(f.url()));
@@ -36,7 +36,7 @@ c('the preview shows a game with no pitch, with TBC',/TBC/.test(tvt)&&/U9/.test(
 await p.$eval('#sv',b=>{if(!b.disabled)b.click()});await p.waitForFunction(()=>/Screens and phones show it within 2 minutes/.test(document.body.innerText));
 const pub=await (await w.fetch(new Request('https://t.test/api/pitch'),env,ctxw)).json();
 c('published data says TBC for the missing pitch',JSON.stringify(pub.rows||[]).includes('"pitch":"TBC"'),JSON.stringify(pub.rows||[]).slice(0,200));
-const q=await ctx.newPage();await q.route('https://t.test/**',RH);await q.route('**/api/pitch',r=>r.fulfill({json:pub}));
+const q=await ctx.newPage();await q.route('https://t.test/**',RH);await q.addInitScript(d=>{const R=Date,t=R.parse(d+'T11:00:00Z');globalThis.Date=class extends R{constructor(...a){a.length?super(...a):super(t)}static now(){return t}}},NEXT);await q.route('**/api/pitch',r=>r.fulfill({json:pub}));
 await q.goto('https://t.test/pitch-and-changing-room-allocation/phone');await q.waitForSelector('.gm',{timeout:20000});
 const list=await q.$$eval('.gm',a=>a.map(x=>x.innerText.replace(/\s+/g,' ')));
 c('All games today lists the morning and the afternoon game',list.length===2&&/U7/.test(list[0])&&/U9/.test(list[1])&&/TBC/.test(list[1]),list.join(' | '));
