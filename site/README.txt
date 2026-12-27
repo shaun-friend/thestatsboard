@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.16 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.16_sociallinks.zip | v3.99.15
 v3.99.15 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.15_emptysession.zip | v3.99.14
 v3.99.14 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.14_backupbutton.zip | v3.99.13
 v3.99.13 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.13_backup.zip | v3.99.12
@@ -508,6 +509,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.16 - Social links, and a clearer empty phone page
+- Idea (owner, 27-Dec-2026): when there are no allocations, point parents at the club's socials; show the socials at the bottom of the phone page every day; make the logos uploadable.
+- New: Admin, System settings, Social links. Facebook, Instagram (a handle such as @yourclub works) and YouTube, each with a Test link and an Upload logo button (PNG or JPG, made smaller automatically, saved as soon as you choose it). Only https links on the right site are kept. Logos are included in the backup file.
+- Changed: the parents' phone page now has a Follow us section at the bottom, with a button for each link set, whether or not allocations are published. With no allocations it says "No games or changing rooms allocated yet. Why not visit our socials while you wait?" (or Instagram, if that is the only link). With no links set it says "Check back soon, or keep this page open." and shows no buttons.
+- Fixed: the Open Admin, then Pitch allocation link on the Usage page no longer turns purple after it has been visited.
+- Docs: Pitch and changing room allocation, What's new
 
 v3.99.15 - Something on the TV while a pitch session is empty
 - Idea (owner, 27-Dec-2026): when nothing is published for the morning or afternoon session, the pitch allocation TV screen can show something useful instead of only the hold screen.

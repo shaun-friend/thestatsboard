@@ -15,6 +15,7 @@
 //
 // CHANGELOG (newest first; dates are only recorded from v22f onwards)
 //   v30q  06-Nov-2026  Walkovers (HWO / AWO in the RFU data) now count as played games with a win or loss in form, recent results, records, the fixtures list, Match Stats form and the Opposition report. They show as "W/O" instead of a score and are left out of every score-based figure (points scored and conceded, averages, close games, margins).
+//   v3.99.16 27-Dec-2026 Social links (Facebook, Instagram, YouTube) with uploadable logos; phone page Follow us section and new empty-day wording; Usage link colour.
 //   v3.99.15 27-Dec-2026 Pitch TV: optional cycle (hold screen, normal rotator, web addresses) while a session is empty.
 //   v3.99.14 22-Dec-2026 Backup page: styled Choose backup file button and green tick boxes.
 //   v3.99.13 22-Dec-2026 Backup and restore: one file with everything set up in Admin, and a way to load it back.
@@ -505,7 +506,7 @@
   D.toLocaleTimeString = function (loc, o) { if (!ok(this, loc, o)) return ot.call(this, loc, o); o = o || {}; return get(loc, any(o, TIME) ? o : { ...o, hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
   D.toLocaleString = function (loc, o) { if (!ok(this, loc, o)) return os.call(this, loc, o); o = o || {}; return get(loc, any(o, DATE) || any(o, TIME) ? o : { ...o, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(this); };
 })();
-const VERSION = "v3.99.15";
+const VERSION = "v3.99.16";
 const BUILD_DATE = "27-Dec-2026"; // UK format DD-MMM-YYYY, used everywhere
 const VERSION_LABEL = "The Stats Board " + VERSION + " \u00b7 " + BUILD_DATE;
 // <RELEASE_NOTES_START>
@@ -542,6 +543,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.16 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.16_sociallinks.zip | v3.99.15
 v3.99.15 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.15_emptysession.zip | v3.99.14
 v3.99.14 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.14_backupbutton.zip | v3.99.13
 v3.99.13 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.13_backup.zip | v3.99.12
@@ -1019,6 +1021,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.16 - Social links, and a clearer empty phone page
+- Idea (owner, 27-Dec-2026): when there are no allocations, point parents at the club's socials; show the socials at the bottom of the phone page every day; make the logos uploadable.
+- New: Admin, System settings, Social links. Facebook, Instagram (a handle such as @yourclub works) and YouTube, each with a Test link and an Upload logo button (PNG or JPG, made smaller automatically, saved as soon as you choose it). Only https links on the right site are kept. Logos are included in the backup file.
+- Changed: the parents' phone page now has a Follow us section at the bottom, with a button for each link set, whether or not allocations are published. With no allocations it says "No games or changing rooms allocated yet. Why not visit our socials while you wait?" (or Instagram, if that is the only link). With no links set it says "Check back soon, or keep this page open." and shows no buttons.
+- Fixed: the Open Admin, then Pitch allocation link on the Usage page no longer turns purple after it has been visited.
+- Docs: Pitch and changing room allocation, What's new
 
 v3.99.15 - Something on the TV while a pitch session is empty
 - Idea (owner, 27-Dec-2026): when nothing is published for the morning or afternoon session, the pitch allocation TV screen can show something useful instead of only the hold screen.
@@ -4247,6 +4256,7 @@ const DOC_SECTIONS = [
       "Sharing is worked out for you. A pitch used within the hour by another game shows an amber note and a shared tag. Tap an amber changing room and the page asks whether to share it: Yes shares it, No lets you pick another.",
       "Morning is before 12:00 and Afternoon is 12:00 onwards, so a morning minis and juniors session and an afternoon girls session can reuse the same pitches and rooms.",
       "The TV shows nothing but the holding screen unless the published date is today.",
+      "Admin, System settings, Social links holds the club's Facebook, Instagram and YouTube links and their logos (upload each platform's official logo). They show as buttons in a Follow us section at the bottom of the parents' phone page every day, and are offered when nothing is published yet. Instagram takes a handle such as @yourclub; Facebook and YouTube take the address copied from the browser.",
       "Admin, Pitch allocation settings, Empty session can make the TV show more than the holding screen while the current session (Morning before 12:00, Afternoon from 12:00) has nothing published. Choose the hold screen (with its seconds), the normal TV rotator (it runs for as long as its own pages take) and up to five https web addresses with their own seconds. Use Test to check a site allows itself to be shown. A slim strip at the top says why. As soon as allocations are published the TV switches to them and the strip goes. The Yodeck link stays the same."
     ] },
     { h: "Lists, map and club name" },
@@ -4512,6 +4522,7 @@ const DOC_SECTIONS = [
   ] },
   { id: "new", title: "What's new", who: "Everyone", blocks: [
     { dl: [
+      ["v3.99.16", "New Social links settings (Facebook, Instagram, YouTube, with uploadable logos) and a Follow us section on the parents' phone page. The empty-day message now reads No games or changing rooms allocated yet."],
       ["v3.99.15", "The pitch allocation TV can now show the normal rotator and web addresses of your choice while a session has no allocations (Admin, Pitch allocation settings, Empty session)."],
       ["v3.99.14", "The Backup page file button now matches the rest of the page."],
       ["v3.99.13", "Admin has Backup and restore: download one file with everything set up, or load one back."],
@@ -4983,6 +4994,7 @@ const SETTINGS_DEFAULT = () => ({
   notices: { home: { on: false, text: "", style: "info", until: "" }, tv: { on: false, text: "", style: "info", applies: "club", teams: [], until: "" } },
   features: { around: true, weather: true, checked: true, wocolour: true, count: true, screens: true, powered: true, webfallback: true, winchance: false, contact: true },
   reporting: { days: 14 },
+  social: { fb: "", ig: "", yt: "", lv: { fb: 0, ig: 0, yt: 0 } },
   signin: { days: 30 },
   matchCentre: { layout: "next" },
   theme: { mode: "auto", from: { d: 10, m: 12 }, to: { d: 2, m: 1 }, tv: true, phone: true, home: true, tvAnim: false },
@@ -5594,6 +5606,7 @@ function cleanSettings(raw) {
     const pk = typeof m.pun === "string" ? txt(m.pun, 100).replace(/[<>]/g, "") : "random";
     d.maintenance.pun = pk === "random" || pk === "none" || d.maintenance.lines.includes(pk) ? pk : "random"; }
   { const pc = r.pitch && typeof r.pitch === "object" ? r.pitch : {}; d.pitch.club = txt(pc.club, 40).replace(/[<>]/g, "") || d.pitch.club; d.pitch.welcome = txt(pc.welcome, 120).replace(/[<>]/g, ""); d.pitch.postcode = txt(pc.postcode, 10).replace(/[^A-Za-z0-9 ]/g, "").toUpperCase(); d.pitch.map = ""; d.pitch.locs = ptLocsClean(pc.locs); d.pitch.rooms = mtx(pc.rooms, 1000); d.pitch.parking = mtx(pc.parking, 500); { const em = txt(pc.safeEmail, 100).trim(); d.pitch.safeEmail = /^[^\s@<>"',;:()\[\]\\]+@[^\s@<>"',;:()\[\]\\]+\.[^\s@<>"',;:()\[\]\\]+$/.test(em) ? em : ""; } d.pitch.gap = ptGapClean(pc.gap); }
+  d.social = socClean(r.social);
   d.tv = cleanTv(r.tv, ids);
   if (clubT) d.club = { teams: clubT, saved: true };
   d.savedAt = typeof r.savedAt === "string" ? r.savedAt.slice(0, 40) : "";
@@ -5885,7 +5898,7 @@ ${sw("fm", s.features.contact, "Message form for visitors", "Adds a Message the 
 </div>
 </section>
 <section class="sec" id="s-system" hidden><h1>System settings</h1><p class="sub">Club-wide settings that other pages and screens depend on. Pick a group below and only that group is shown. Change what you need, then press Save at the bottom: every group is saved together.</p>
-<div class="sgb fdr" id="sgb" role="tablist" aria-label="System settings groups"><button type="button" role="tab" data-g="pitch" aria-selected="true">Pitch allocation</button><button type="button" role="tab" data-g="signin" aria-selected="false" tabindex="-1">Sign-in</button><button type="button" role="tab" data-g="mc" aria-selected="false" tabindex="-1">Match Centre</button><button type="button" role="tab" data-g="bf" aria-selected="false" tabindex="-1">TV banner and footer</button><button type="button" role="tab" data-g="cnt" aria-selected="false" tabindex="-1">Counts and reporting</button><button type="button" role="tab" data-g="th" aria-selected="false" tabindex="-1">Seasonal theme</button></div>
+<div class="sgb fdr" id="sgb" role="tablist" aria-label="System settings groups"><button type="button" role="tab" data-g="pitch" aria-selected="true">Pitch allocation</button><button type="button" role="tab" data-g="signin" aria-selected="false" tabindex="-1">Sign-in</button><button type="button" role="tab" data-g="mc" aria-selected="false" tabindex="-1">Match Centre</button><button type="button" role="tab" data-g="bf" aria-selected="false" tabindex="-1">TV banner and footer</button><button type="button" role="tab" data-g="cnt" aria-selected="false" tabindex="-1">Counts and reporting</button><button type="button" role="tab" data-g="social" aria-selected="false" tabindex="-1">Social links</button><button type="button" role="tab" data-g="th" aria-selected="false" tabindex="-1">Seasonal theme</button></div>
 <div class="sgrp">
 <div class="og" id="og-pitch"><div class="oh"><b>Pitch allocation settings</b><small>Everything the Pitch and Changing Room allocation uses on the TV screen and the parents' phone view, in one place: club name, logo, pitch map, safeguarding, ground and messages. Pictures save as soon as you choose them; the text boxes save with the Save button at the bottom. <a href="#pitch" style="color:#7fd89a">Pitch allocation</a> shows what is still missing.</small></div><div class="ob"><div class="ptb" role="tablist" aria-label="Pitch allocation settings"><button type="button" role="tab" data-t="club" aria-selected="true">Club</button><button type="button" role="tab" data-t="pictures" aria-selected="false" tabindex="-1">Pictures</button><button type="button" role="tab" data-t="ground" aria-selected="false" tabindex="-1">Ground</button><button type="button" role="tab" data-t="messages" aria-selected="false" tabindex="-1">Messages</button><button type="button" role="tab" data-t="empty" aria-selected="false" tabindex="-1">Empty session</button></div>
 <div class="nb" data-pt="club"><div class="nh"><div><b>Club name</b><small>Shown on the parents' phone view as: Welcome to this name.</small></div></div><input class="in" id="pcn" maxlength="40" autocomplete="off" value="${ea(s.pitch.club)}"></div>
@@ -5927,6 +5940,7 @@ ${sw("fs", s.features.screens, "Count clubhouse screen loads", "Adds each TV scr
 <div class="nb"><div class="nh"><div><b>Default period on the Usage page</b><small>The range shown first. It can still be changed on the page. <a href="/usage" style="color:#7fd89a">See the usage report</a>.</small></div></div>${seg("rd", String(s.reporting.days), [["7", "7 days"], ["14", "14 days"], ["30", "30 days"], ["90", "90 days"]])}</div>
 
 </div></div>
+<div class="og" id="og-social" hidden><div class="oh"><b>Social links</b><small>The club's Facebook, Instagram and YouTube. They show as buttons in a Follow us section at the bottom of the parents' phone page, and are offered on days with no allocations. Instagram takes a handle (@yourclub) or an address; Facebook and YouTube take the address copied from the browser. Only links on the right site are kept. Upload each platform's official logo (PNG or JPG); it is made smaller automatically and saves as soon as you choose it. Links save with the Save button at the bottom.</small></div><div class="ob"><div class="lcr" data-k="fb" data-id="${SOC_IDS.fb}" data-v="${s.social.lv.fb}"><div class="lch"><b class="lcs" style="font-size:15px">Facebook</b></div><label>Link or handle<input class="lin su" maxlength="200" autocomplete="off" placeholder="https://www.facebook.com/yourclub" value="${ea(s.social.fb)}"></label><div class="slr" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img class="slp" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff" hidden><button type="button" class="lca" data-sl="up">Upload logo</button><button type="button" class="lca" data-sl="rm" hidden>Remove logo</button><button type="button" class="lca" data-sl="test">Test link</button><small class="slm"></small></div></div><div class="lcr" data-k="ig" data-id="${SOC_IDS.ig}" data-v="${s.social.lv.ig}"><div class="lch"><b class="lcs" style="font-size:15px">Instagram</b></div><label>Link or handle<input class="lin su" maxlength="200" autocomplete="off" placeholder="@yourclub" value="${ea(s.social.ig)}"></label><div class="slr" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img class="slp" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff" hidden><button type="button" class="lca" data-sl="up">Upload logo</button><button type="button" class="lca" data-sl="rm" hidden>Remove logo</button><button type="button" class="lca" data-sl="test">Test link</button><small class="slm"></small></div></div><div class="lcr" data-k="yt" data-id="${SOC_IDS.yt}" data-v="${s.social.lv.yt}"><div class="lch"><b class="lcs" style="font-size:15px">YouTube</b></div><label>Link or handle<input class="lin su" maxlength="200" autocomplete="off" placeholder="@yourclub or https://www.youtube.com/@yourclub" value="${ea(s.social.yt)}"></label><div class="slr" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img class="slp" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff" hidden><button type="button" class="lca" data-sl="up">Upload logo</button><button type="button" class="lca" data-sl="rm" hidden>Remove logo</button><button type="button" class="lca" data-sl="test">Test link</button><small class="slm"></small></div></div><input type="file" id="slf" accept="image/png,image/jpeg" hidden></div></div>
 <div class="og" id="og-th" hidden><div class="oh"><b>Seasonal theme: Snowflake</b><small>Slowly falling snowflakes of mixed sizes, twinkling stars and a thin drift of snow along the bottom, over the normal background. The Stats Board logo turns icy blue and the Home page gets a winter scene. Colours, layout, text sizes and what is shown stay the same.</small></div><div class="ob">
 <div class="nb thx">
 <div class="thst">Status: <span id="thst">${ea(themeStatus(s.theme, null, isDev))}</span></div>
@@ -6170,6 +6184,15 @@ function lref(){var rows=$("lcl").children,i,sh=0,r,v,ok;for(i=0;i<rows.length;i
 function getLocs(){var o=[],rows=$("lcl").children,i;for(i=0;i<rows.length;i++)o.push({n:rows[i].querySelector(".ln").value,d:rows[i].querySelector(".ld").value,u:rows[i].querySelector(".lu").value});return o}
 (function(){var L=[];try{L=JSON.parse($("lcl").getAttribute("data-j"))||[]}catch(e){}L.forEach(function(l){$("lcl").appendChild(lrow(l))});lref()})();
 $("lcl").addEventListener("input",lref);
+var SOCK="";
+function sUrl(k,v){v=String(v||"").trim();if(!v)return"";if(v.indexOf("https://")===0)return v;if(/^@?[A-Za-z0-9._]+$/.test(v)){if(k==="ig")return"https://www.instagram.com/"+v.replace("@","");if(k==="yt")return"https://www.youtube.com/@"+v.replace("@","")}return"https://"+v.replace(/^[/]+/,"")}
+function sLogo(r,v){var im=r.querySelector(".slp");r.setAttribute("data-v",v||0);im.hidden=!v;if(v)im.src="/api/logo/"+r.getAttribute("data-id")+"?v="+v;r.querySelector('[data-sl="rm"]').hidden=!v;r.querySelector('[data-sl="up"]').textContent=v?"Replace logo":"Upload logo"}
+[].forEach.call(document.querySelectorAll("#og-social .lcr"),function(r){sLogo(r,+r.getAttribute("data-v"))});
+function slSend(r,d){var m=r.querySelector(".slm");fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sociallogo:{k:r.getAttribute("data-k"),d:d}})}).then(function(x){return x.json()}).then(function(j){if(j.ok){sLogo(r,j.v);m.textContent=d?"Logo saved.":"Logo removed."}else m.textContent=j.error||"Could not save the logo."}).catch(function(){m.textContent="Could not save. Check your connection."})}
+function slDo(r,f){var m=r.querySelector(".slm");m.textContent="Resizing...";var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,200/im.naturalWidth,160/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(function(b){if(!b){m.textContent="Could not read that picture.";return}var fr=new FileReader();fr.onload=function(){var d=String(fr.result).split(",")[1]||"";if(d.length>130000){m.textContent="That logo is too big. Try a smaller picture.";return}slSend(r,d)};fr.readAsDataURL(b)},"image/png")};im.onerror=function(){m.textContent="That is not a picture I can read."};im.src=u}
+$("og-social").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-sl]");if(!b)return;var r=b.closest(".lcr"),k=b.getAttribute("data-sl");if(k==="up"){SOCK=r;$("slf").click()}else if(k==="rm"){slSend(r,"")}else{var u=sUrl(r.getAttribute("data-k"),r.querySelector(".su").value);if(!u){r.querySelector(".slm").textContent="Type a link or handle first.";return}r.querySelector(".slm").textContent="Opening in a new tab. Check it is the right page.";window.open(u,"_blank","noopener")}});
+$("slf").addEventListener("change",function(){var f=this.files&&this.files[0];if(f&&SOCK)slDo(SOCK,f);this.value=""});
+$("og-social").addEventListener("input",md);
 var GSECS=[10,15,20,30,45,60,90,120];
 function gopts(v){var h="";GSECS.forEach(function(n){h+='<option value="'+n+'"'+(n===v?" selected":"")+'>'+n+" seconds</option>"});return h}
 function grow(g){var d=document.createElement("div");d.className="lcr";d.innerHTML='<div class="lch"><span class="lcn"></span><b class="gst"></b><span class="lcx"><button type="button" data-gm="up" aria-label="Move up">&uarr;</button><button type="button" data-gm="dn" aria-label="Move down">&darr;</button><button type="button" data-gm="rm" class="rm">Remove</button></span></div><label>Web address<input class="lin gu" maxlength="300" placeholder="https://" value="'+EH(g.u||"")+'"></label><label>Show for<select class="in gsel gs">'+gopts(g.s||20)+'</select></label><div style="margin-top:8px"><button type="button" class="lca" data-gm="test">Test this address</button> <small class="gr"></small></div>';return d}
@@ -6195,7 +6218,7 @@ c.toBlob(function(b){if(b&&b.size>280000){var c2=document.createElement("canvas"
 $("lgf").addEventListener("change",function(e){e.stopPropagation();var f=this.files&&this.files[0];if(f)lgDo(f);this.value=""});
 $("lgr").addEventListener("click",function(){fetch("/api/pitch/logo",{method:"DELETE"}).then(function(){lgSet(0);$("lgm").textContent="Logo removed."})});
 function fades(){[].forEach.call(document.querySelectorAll(".fdr,.ptb"),function(el){el.classList.toggle("mf",el.scrollWidth>el.clientWidth+2&&el.scrollLeft+el.clientWidth<el.scrollWidth-2)})}
-function sgShow(g){if(["pitch","signin","mc","bf","cnt","th"].indexOf(g)<0)g="pitch";SG=g;[].forEach.call(document.querySelectorAll("#s-system .og"),function(e){e.hidden=e.id!=="og-"+g});[].forEach.call(document.querySelectorAll("#sgb button"),function(b){var on=b.getAttribute("data-g")===g;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;if(on&&b.scrollIntoView)try{b.scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}});fades()}
+function sgShow(g){if(["pitch","signin","mc","bf","cnt","social","th"].indexOf(g)<0)g="pitch";SG=g;[].forEach.call(document.querySelectorAll("#s-system .og"),function(e){e.hidden=e.id!=="og-"+g});[].forEach.call(document.querySelectorAll("#sgb button"),function(b){var on=b.getAttribute("data-g")===g;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;if(on&&b.scrollIntoView)try{b.scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}});fades()}
 (function(){var gb=$("sgb");if(!gb)return;gb.addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(b)location.hash="system/"+b.getAttribute("data-g")});gb.addEventListener("keydown",function(e){var k=e.key;if(k!=="ArrowRight"&&k!=="ArrowLeft")return;var bs=[].slice.call(gb.querySelectorAll("button")),i=bs.indexOf(document.activeElement);if(i<0)return;i=(i+(k==="ArrowRight"?1:bs.length-1))%bs.length;location.hash="system/"+bs[i].getAttribute("data-g");bs[i].focus();e.preventDefault()});[].forEach.call(document.querySelectorAll(".fdr,.ptb"),function(el){el.addEventListener("scroll",fades)});addEventListener("resize",fades)})();
 function ptTab(n){if(["club","pictures","ground","messages","empty"].indexOf(n)<0)return;[].forEach.call(document.querySelectorAll("#og-pitch [data-pt]"),function(e){e.hidden=e.getAttribute("data-pt")!==n});[].forEach.call(document.querySelectorAll("#og-pitch .ptb button"),function(b){var on=b.getAttribute("data-t")===n;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1})}
 (function(){var tl=document.querySelector("#og-pitch .ptb");if(!tl)return;tl.addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b)ptTab(b.getAttribute("data-t"))});tl.addEventListener("keydown",function(e){var k=e.key;if(k!=="ArrowRight"&&k!=="ArrowLeft")return;var bs=[].slice.call(tl.querySelectorAll("button")),i=bs.indexOf(document.activeElement);if(i<0)return;i=(i+(k==="ArrowRight"?1:bs.length-1))%bs.length;ptTab(bs[i].getAttribute("data-t"));bs[i].focus();e.preventDefault()})})();
@@ -6241,7 +6264,7 @@ fetch("/api/screens",{cache:"no-store",credentials:"same-origin"}).then(function
 try{ovGames();ovSp();ovTv()}catch(e){}
 $("as").addEventListener("click",function(){sync();var b=$("as"),m=$("am");b.disabled=true;m.textContent="Saving...";
 var teams=[].map.call(document.querySelectorAll(".tc:checked"),function(e){return e.value});
-var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,locs:getLocs(),rooms:$("pcr").value,parking:$("pck").value,safeEmail:$("sge").value,gap:getGap()},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
+var body={notices:{home:{on:$("hon").checked,text:$("ht").value,style:radio("hs"),until:$("hu").value},tv:{on:$("ton").checked,text:$("tt").value,style:radio("ts"),applies:radio("ta"),teams:teams,until:$("tu").value}},features:{around:$("fa").checked,weather:$("fw").checked,checked:$("fc").checked,webfallback:$("fb").checked,count:$("fv").checked,screens:$("fs").checked,powered:$("fp").checked,winchance:$("fwc").checked,contact:$("fm").checked},reporting:{days:radio("rd")},pin:$("mpin").value,maintenance:{on:$("mon").checked,pun:$("mpun").value,extra:$("mex").value,lines:lines},signin:{days:radio("sd")},pitch:{club:$("pcn").value,welcome:$("pcw").value,postcode:$("pcp").value,locs:getLocs(),rooms:$("pcr").value,parking:$("pck").value,safeEmail:$("sge").value,gap:getGap()},social:{fb:$("og-social").querySelector("[data-k=fb] .su").value,ig:$("og-social").querySelector("[data-k=ig] .su").value,yt:$("og-social").querySelector("[data-k=yt] .su").value},matchCentre:{layout:radio("ml")},theme:{mode:radio("tm"),from:{d:Number($("tfd").value),m:Number($("tfm").value)},to:{d:Number($("ttd").value),m:Number($("ttm").value)},tv:$("tht").checked,phone:$("thp").checked,home:$("thh").checked,tvAnim:$("tha").checked},club:{teams:club},tv:tvOut()};
 fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(j){b.disabled=false;m.style.color="";if(j&&j.ok){dirty=false;$("dirty").hidden=true;$("dis").hidden=true;setTimeout(function(){if(!dirty)$("sbar").classList.remove("show")},5000);wasOn=$("mon").checked;$("mpin").value="";pv();m.textContent="Saved "+j.label+" UK time. Screens update within about a minute.";if(JSON.stringify(club)!==club0){m.textContent+=" Refreshing the page so the TV rotation shows your team changes...";setTimeout(function(){location.reload()},1200)}}else{if(j&&j.needPin){$("mpr").hidden=false;$("mpin").focus()}m.style.color="#f09595";m.textContent=(j&&j.error)||"Sorry, that did not save. Try again."}}).catch(function(){b.disabled=false;m.style.color="#f09595";m.textContent="Sorry, that did not save. Check your connection."})});
 })();</script>
 </body></html>`;
@@ -6621,6 +6644,44 @@ $("tm").onchange=function(){pick=this.value;userPick=true;draw()};
 $("ca").onclick=function(){var o=[];T.forEach(function(t){var r=sheets[t.team];if(r&&r.ok&&r.sheet)o.push(lines(t,r))});if(o.length)copy(o.join(String.fromCharCode(10)+String.fromCharCode(10)))};
 if(!T.length)say("No teams are set up in Admin, Our teams.");else start()})();</script></body></html>`;
 }
+// Club social links (v3.99.16): Facebook, Instagram and YouTube. Each link is checked to be https on the right site. Logos are small PNGs kept with the other pictures (splogo:<id>); lv holds each logo's version (0 = none) and is changed only by the logo upload.
+const SOC_IDS = { fb: "5c1a0001", ig: "5c1a0002", yt: "5c1a0003" };
+function socUrl(k, v) {
+  const t = String(v == null ? "" : v).trim();
+  if (!t || t.length > 200 || /[\s<>"'\\`]/.test(t)) return "";
+  if ((k === "ig" || k === "yt") && !/(instagram|youtube|youtu)\.(com|be)$/i.test(t)) { const m = /^@?([A-Za-z0-9._]{1,30})$/.exec(t); if (m) return k === "ig" ? "https://www.instagram.com/" + m[1] + "/" : "https://www.youtube.com/@" + m[1]; }
+  let x; try { x = new URL(/^https:\/\//i.test(t) ? t : "https://" + t); } catch (_) { return ""; }
+  if (x.protocol !== "https:" || x.username || x.password) return "";
+  const h = x.hostname.toLowerCase().replace(/^(www|m|web)\./, "");
+  const ok = k === "fb" ? (h === "facebook.com" || h === "fb.com" || h === "fb.me") : k === "ig" ? h === "instagram.com" : (h === "youtube.com" || h === "youtu.be");
+  return ok ? x.href : "";
+}
+function socClean(o) {
+  o = o && typeof o === "object" ? o : {}; const lv = o.lv && typeof o.lv === "object" ? o.lv : {}, n = v => { v = Math.floor(Number(v)); return v > 0 && v < 1e14 ? v : 0; };
+  return { fb: socUrl("fb", o.fb), ig: socUrl("ig", o.ig), yt: socUrl("yt", o.yt), lv: { fb: n(lv.fb), ig: n(lv.ig), yt: n(lv.yt) } };
+}
+async function socLogoSave(o, url) {
+  const k = o && typeof o.k === "string" ? o.k : "", id = SOC_IDS[k], kv = kvOf();
+  if (!id) return { ok: false, error: "Unknown link." };
+  if (!kv) return { ok: false, error: "Settings storage is not connected." };
+  let v = 0;
+  if (o.d === "") { try { await kv.delete(SPLOGO_PREFIX + id); } catch (_) { /* gone anyway */ } }
+  else {
+    let b = null; try { b = typeof o.d === "string" && o.d.length < 140000 ? bkUnB64(o.d) : null; } catch (_) { b = null; }
+    if (!b || b.length < 60) return { ok: false, error: "That is not a usable image." };
+    if (b.length > 100000) return { ok: false, error: "That logo is too big. Try a smaller picture." };
+    if (!(b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47)) return { ok: false, error: "Use a PNG or JPG picture." };
+    try { await kv.put(SPLOGO_PREFIX + id, b, { metadata: { t: "png" } }); } catch (_) { return { ok: false, error: "Could not save the logo. Try again." }; }
+    v = Date.now();
+  }
+  let cur = null; try { cur = cleanSettings(await kv.get(SETTINGS_KEY, { type: "json" })); } catch (_) { cur = cleanSettings(null); }
+  cur.social.lv[k] = v;
+  try { await kv.put(SETTINGS_KEY, JSON.stringify(cur)); } catch (_) { return { ok: false, error: "Could not save the logo. Try again." }; }
+  SETTINGS_CACHE = { at: Date.now(), v: cur };
+  if (typeof caches !== "undefined" && caches.default) { try { await caches.default.delete(new Request(url.origin + "/api/pitch?edge=1")); } catch (_) { /* fine */ } }
+  await auditLog("Admin", "Picture", (v ? "Replaced" : "Removed") + " the " + ({ fb: "Facebook", ig: "Instagram", yt: "YouTube" })[k] + " logo");
+  return { ok: true, v };
+}
 // Admin only (called from the Admin save endpoint): will this web address show inside our page? Sites that forbid being framed show a blank box on the TV.
 async function ptGapTest(raw, host) {
   const u = ptGapUrl(raw);
@@ -6648,11 +6709,13 @@ async function adminApi(request, url) {
   const origin = request.headers.get("Origin");
   if (origin) { let oh = ""; try { oh = new URL(origin).host; } catch (_) { oh = ""; } if (oh !== url.host) return J({ ok: false, error: "Not allowed." }, 403); }
   let b = null;
-  try { const raw = await request.text(); if (raw.length > 20000) return J({ ok: false, error: "Too much data." }, 413); b = JSON.parse(raw); } catch (_) { b = null; }
+  try { const raw = await request.text(); if (raw.length > 140000) return J({ ok: false, error: "Too much data." }, 413); b = JSON.parse(raw); } catch (_) { b = null; }
   if (!b || typeof b !== "object") return J({ ok: false, error: "That did not look right. Reload the page and try again." }, 400);
+  if (b.sociallogo && typeof b.sociallogo === "object") return J(await socLogoSave(b.sociallogo, url));
   if (typeof b.gaptest === "string") return J(await ptGapTest(b.gaptest, url.host));
   if (!b.club) { try { b.club = (await siteSettings()).club; } catch (_) { /* default list */ } }
   const s = cleanSettings(b); s.savedAt = new Date().toISOString();
+  { let oldS = null; try { oldS = cleanSettings(await kv.get(SETTINGS_KEY, { type: "json" })); } catch (_) { oldS = null; } s.social.lv = oldS ? oldS.social.lv : { fb: 0, ig: 0, yt: 0 }; } // logo versions change only through the logo upload
   { const spi = (s.tv.items || []).find(x => x.page === "sponsors"); if (spi) { try { spi.sn = (await spTvCounts(s, url, true)).reduce((a, x) => a + x.count, 0); } catch (_) { /* keep what the page sent */ } } } // v3.74.0: slides at this save, so Overview can say when it changes
   // Switching maintenance mode ON needs the club PIN typed again (it takes the whole site offline).
   let maintWas = false;
@@ -7067,7 +7130,7 @@ async function bkRead(kv, db, opt) {
   if (typeof kv.list === "function") { const l = await kv.list({ prefix: SPLINK_PREFIX }); for (const k of (l.keys || [])) keys.add(k.name); }
   for (const k of keys) { if (k === SCORES_KEY || !BK_DOC_RE.test(k)) continue; const v = await docGet(k); if (v != null) out.docs[k] = v; }
   out.hist = await ptHistLoad();
-  const fk = [PT_MAP, PT_SAFE, PT_LOGO]; for (const it of cleanSponsors(out.docs[SPONSOR_KEY])) if (it.logo) fk.push(SPLOGO_PREFIX + it.id);
+  const fk = [PT_MAP, PT_SAFE, PT_LOGO, ...Object.values(SOC_IDS).map(i => SPLOGO_PREFIX + i)]; for (const it of cleanSponsors(out.docs[SPONSOR_KEY])) if (it.logo) fk.push(SPLOGO_PREFIX + it.id);
   let total = 0;
   for (const k of fk) {
     const r = typeof kv.getWithMetadata === "function" ? await kv.getWithMetadata(k, { type: "arrayBuffer" }) : { value: await kv.get(k, { type: "arrayBuffer" }), metadata: null };
@@ -8474,7 +8537,7 @@ ${MENU_CSS}
 .wrap.us{max-width:900px}.us h1{font-size:24px;margin:0 0 4px}.sub{color:#91a49a;font-size:13.5px;margin:0 0 14px}
 .rng{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.rng button{border:1px solid #26312d;background:transparent;color:#91a49a;border-radius:99px;padding:7px 16px;font-size:14px;cursor:pointer}.rng button.on{background:#163d26;color:#7fd89a;border-color:#2c6a43}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}.k,.cd{background:#111719;border:1px solid #26312d;border-radius:12px;padding:14px 16px}.k b{display:block;font-size:28px;margin-top:3px}.k span{font-size:13px;color:#91a49a}.k em{font-style:normal;font-size:12px;color:#91a49a;display:block;margin-top:2px}
-.cd{margin-bottom:12px}.cd h2{font-size:15px;margin:0 0 3px;text-transform:none;letter-spacing:0;color:#f5f7f6}.cd .n{font-size:13px;color:#91a49a;margin:0 0 10px;line-height:1.45}
+.cd{margin-bottom:12px}.cd h2{font-size:15px;margin:0 0 3px;text-transform:none;letter-spacing:0;color:#f5f7f6}.cd .n{font-size:13px;color:#91a49a;margin:0 0 10px;line-height:1.45}.cd a,.cd a:visited{color:#7fd89a}
 .ch{display:flex;gap:6px;align-items:flex-end;height:190px}.col{flex:1;min-width:0;text-align:center}.bar{background:#3f8f62;border-radius:4px 4px 0 0;margin:2px auto 0;width:70%}.bar.we{background:#e0b84c}.bv,.bl{font-size:11px;line-height:14px;height:14px;color:#91a49a;white-space:nowrap;overflow:visible}.bl{margin-top:5px}
 .tw{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.tw{grid-template-columns:1fr}}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-top:1px solid #1f2925}tr:first-child td{border-top:0}td.nu{text-align:right;width:60px;font-variant-numeric:tabular-nums}.mu{color:#91a49a}
@@ -13671,6 +13734,7 @@ function ptPublic(doc, s) {
   const L = doc.lists, nm = (arr, id) => { const x = arr.find(y => y.id === id); return x ? ptDisp(x) : ""; };
   const pc = s.pitch || {}, o = { v: VERSION, club: pc.club || "Ivybridge Rugby Club", welcome: pc.welcome || "", crest: String((TEAMS[0] && TEAMS[0].team) || "11039"), postcode: pc.postcode || "", locs: ptLocsEff(pc).filter(l => l.n && l.u).map(l => ({ n: l.n, d: l.d, u: l.u })), rooms: pc.rooms || "", parking: pc.parking || "", powered: s.features.powered !== false, map: doc.mapv > 0 ? doc.mapv : 0, logo: doc.logov > 0 && doc.logot ? doc.logov : 0, safe: doc.safev > 0 && doc.safet ? doc.safev : 0, safeEmail: pc.safeEmail || "", date: "", rows: [], today: ptUkDate() };
   if (pc.gap && pc.gap.on) o.gap = ptGapClean(pc.gap);
+  { const so = s.social || {}; if (so.fb || so.ig || so.yt) o.social = { fb: so.fb || "", ig: so.ig || "", yt: so.yt || "", lv: so.lv || {}, ids: SOC_IDS }; }
   if (doc.pub) {
     o.date = doc.pub.date; o.at = doc.pub.at;
     if (doc.pub.rep) o.rows = doc.pub.rep.map(r => ({ age: r.age, pitch: r.pitch, home: r.home, away: r.away, ko: r.ko, opp: { id: r.oppId, n: r.opp } }));
@@ -14143,6 +14207,7 @@ h1{margin:14px 0 4px;font-size:24px;line-height:1.2}p{margin:0 0 10px;color:#b4c
 .ft{margin:22px 0 0;text-align:center;font-size:12px;color:#6f8f7c}
 #mv{position:fixed;inset:0;z-index:50;background:#000;display:none;touch-action:none;overflow:hidden}#mv img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
 #mb{position:fixed;z-index:51;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:none;gap:8px}#mb button{border:0;border-radius:12px;background:#f2f6f4;color:#06100b;font:900 20px Arial;min-width:48px;height:48px;padding:0 14px;cursor:pointer}
+.sc a img{width:32px;height:32px;object-fit:contain;border-radius:6px;flex:none}.sc a i{font-style:normal;width:32px;text-align:center;font-size:22px;color:#7fd89a;flex:none}.sc a b{display:block;font-size:16px}.sc a small{display:block;margin:2px 0 0;letter-spacing:0;font-weight:400;color:#91a49a;font-size:13px}
 ${PT_CREST_CSS}</style></head><body><div class="w" id="app"><p>Loading...</p></div>
 <div id="mv"><img id="mi" alt="Pitch map"></div><div id="mb"><button type="button" id="zi" aria-label="Zoom in">+</button><button type="button" id="zo" aria-label="Zoom out">&minus;</button><button type="button" id="cl">Close</button></div>
 <script>(function(){${PT_COMMON}
@@ -14152,13 +14217,19 @@ function lk(u){return u.indexOf("https://")===0?u:"https://www.google.com/maps/s
 function gl(dir){var q=D.club+" "+D.postcode;return dir?"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(q):"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)}
 function info(fut){var x="";if(D.rooms)x+='<div class="card"><small class="lb2">CLUB MESSAGE</small><div class="fm">'+fm(D.rooms)+'</div></div>';if(D.parking)x+='<div class="card"><small class="lb2">PARKING</small><div class="fm">'+fm(D.parking)+'</div></div>';var L=D.locs||[];if(L.length)x+='<div class="card lc"><small class="lb2">WHERE TO FIND US</small>'+L.map(function(l){return '<a href="'+E(lk(l.u))+'" target="_blank" rel="noopener"><i>&#128205;</i><span><b>'+E(l.n)+'</b>'+(l.d?'<em>'+E(l.d)+'</em>':"")+'</span><u>Open map &rsaquo;</u></a>'}).join("")+'</div>';else if(D.postcode&&!fut)x+='<p class="gl"><a href="'+E(gl(false))+'" target="_blank" rel="noopener">&#128205; Ground location &middot; '+E(D.postcode)+'</a></p>';return x}
 var D=null,SS="",SA="",SO="a",PV=location.search.indexOf("preview=1")>=0,FS=(/ps=(am|pm)/.exec(location.search)||[])[1]||"";
+var SOCN={fb:"Facebook",ig:"Instagram",yt:"YouTube"};
+function socLbl(k,u){try{var p=new URL(u).pathname.split("/").filter(Boolean);if(k==="ig"&&p[0])return"@"+p[0];if(k==="yt"&&p[0]&&p[0].charAt(0)==="@")return p[0];if(k==="fb"&&p[0]&&p[0]!=="profile.php")return p[0]}catch(e){}return""}
+function socL(){var S=D.social,o=[];if(!S)return o;["fb","ig","yt"].forEach(function(k){if(S[k])o.push(k)});return o}
+function socB(k){var S=D.social,lv=S.lv&&S.lv[k],l=socLbl(k,S[k]);return '<a href="'+E(S[k])+'" target="_blank" rel="noopener">'+(lv?'<img alt="" width="32" height="32" src="/api/logo/'+S.ids[k]+'?v='+lv+'">':'<i>&#8599;</i>')+'<span><b>'+SOCN[k]+'</b>'+(l?'<small>'+E(l)+'</small>':"")+'</span></a>'}
+function soc(){var L=socL();if(!L.length)return"";return '<div class="card lc sc"><small class="lb2">FOLLOW US</small>'+L.map(socB).join("")+'</div>'}
+function nogm(){var L=socL(),m="No games or changing rooms allocated yet. ";if(!L.length)return'<p>'+m+'Check back soon, or keep this page open.</p>';return'<p>'+m+(L.length===1&&L[0]==="ig"?"Why not visit our Instagram while you wait?":"Why not visit our socials while you wait?")+'</p>'}
 function box(){var now=ukNow(),ok=PV?D.rows.length>0:D.date&&D.date===now.date&&D.rows.length;
 var h='<div class="top">'+lgo()+(ok?'<div class="dt"><small>TODAY</small>'+E(fmtD(D.date))+'</div>':"")+'</div><h1>Welcome to '+E(D.club)+'</h1>'+(D.welcome?'<p>'+E(D.welcome)+'</p>':"");
-if(!ok){var nx=D.next,fut=nx&&nx.date>now.date;h+='<p>Pitch and changing room allocations will appear here as soon as they are published.</p>';
+if(!ok){var nx=D.next,fut=nx&&nx.date>now.date;h+=nogm();
 if(nx){h+='<div class="nx"><small>'+(fut?"NEXT UP":"TODAY")+'</small><b>'+E(fmtD(nx.date))+'</b><div class="pl"><span>'+nx.n+(nx.n===1?" age group":" age groups")+'</span>'+(nx.ko?'<span>First kick-off '+E(nx.ko)+'</span>':"")+'</div>'+(D.wx?'<div class="wx"><i>'+E(D.wx.icon)+'</i><div><b>'+E(D.wx.headline)+', '+D.wx.temp+'&deg;C</b><span>'+D.wx.rain+'% chance of rain &middot; wind '+D.wx.wind+' mph '+E(D.wx.dir)+' &middot; '+E(D.wx.part)+'</span></div></div>':"")+'</div>'}
 if(D.map){h+='<div class="card"><small class="lb2">PITCH MAP</small><button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button></div>'}
 h+=info(fut);if(fut&&D.postcode&&!(D.locs&&D.locs.length)){h+='<div class="card fd"><div><small class="lb2">FIND US</small><b>'+E(D.club)+', '+E(D.postcode)+'</b></div><a href="'+E(gl(true))+'" target="_blank" rel="noopener">Directions</a></div>'}
-$("app").innerHTML=h;wire($("app"));return}
+h+=soc();$("app").innerHTML=h;wire($("app"));return}
 h+='<p>Please select your age group from the options below.</p>';
 var am=D.rows.filter(function(r){return sess(r.ko)==="am"}),pm=D.rows.filter(function(r){return sess(r.ko)==="pm"});
 if(!SS)SS=FS&&(FS==="am"?am:pm).length?FS:am.length&&pm.length?(now.hm<"12:00"?"am":"pm"):(am.length?"am":"pm");
@@ -14171,7 +14242,7 @@ if(r){var rm=roomTxt(r);h+='<div class="card"><h2>'+E(r.age)+'</h2>'+(r.opp&&r.o
 if(D.map)h+='<div class="card"><small class="lb2">PITCH MAP</small><button type="button" class="mp" id="mp"><img alt="" src="/api/pitch/map?v='+D.map+'"><span>Tap to open the pitch map</span></button></div>';
 if(D.safe||D.safeEmail)h+='<div class="card"><small class="lb2">SAFEGUARDING</small>'+(D.safe?'<button type="button" class="mp" id="sg"><img alt="Safeguarding information" src="/api/pitch/safe?v='+D.safe+'"><span>Tap to open and zoom</span></button>':"")+(D.safeEmail?'<div style="margin-top:'+(D.safe?"12":"0")+'px;font-size:15px">Concerned about something?</div><div style="margin-top:4px"><a href="mailto:'+E(D.safeEmail)+'" style="color:#ffd166;font-weight:700;white-space:nowrap;font-size:clamp(11px,3.6vw,15px)">'+E(D.safeEmail)+'</a></div>':"")+'</div>';
 h+='<div class="lbr"><div class="lb">ALL GAMES TODAY</div><div class="so" role="group" aria-label="Sort the games"><button type="button" data-o="a"'+(SO==="a"?' class="on"':"")+'>Age</button><button type="button" data-o="t"'+(SO==="t"?' class="on"':"")+'>Time</button></div></div>';var tsort=function(a){return SO==="t"?a.map(function(x,i){return{x:x,i:i}}).sort(function(p,q){return p.x.ko<q.x.ko?-1:p.x.ko>q.x.ko?1:p.i-q.i}).map(function(y){return y.x}):a};var ga=function(x){h+='<button type="button" class="gm" data-a="'+E(x.age)+'" data-s="'+sess(x.ko)+'"><span class="x" style="display:flex;align-items:baseline;gap:6px;width:100%;white-space:nowrap;font-size:13.5px"><b style="min-width:2.2em;color:#f2f6f4;flex:none">'+E(x.age)+'</b><span style="flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#f2f6f4">'+(x.opp&&x.opp.n?E((D.club||"Home").replace(/ (rugby|rfc|rufc|football).*$/i,""))+" v "+E(x.opp.n):"")+'</span><span style="flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right">'+E(x.pitch||"TBC")+'</span><span style="color:#ffd166;font-weight:700;flex:none;min-width:3em;text-align:right">'+E(x.ko)+'</span></span></button>'};if(am.length&&pm.length){h+='<div class="gs">Morning</div>';tsort(am).forEach(ga);h+='<div class="gs">Afternoon</div>';tsort(pm).forEach(ga)}else tsort(am.concat(pm)).forEach(ga);
-h+=info(false);$("app").innerHTML=h;wire($("app"))}
+h+=info(false)+soc();$("app").innerHTML=h;wire($("app"))}
 $("app").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;if(t.id==="mp"){openMap("/api/pitch/map?v="+D.map);return}if(t.id==="sg"){openMap("/api/pitch/safe?v="+D.safe);return}if(t.getAttribute("data-o")){SO=t.getAttribute("data-o");box();return}if(t.getAttribute("data-a")&&t.getAttribute("data-s")){SS=t.getAttribute("data-s");SA=t.getAttribute("data-a");box();window.scrollTo(0,0);return}if(t.getAttribute("data-s")){SS=t.getAttribute("data-s");box();return}if(t.getAttribute("data-a")){SA=t.getAttribute("data-a");box();window.scrollTo(0,0)}});
 var M={s:1,x:0,y:0,min:1,w:0,h:0},P={},pd=0,pm0=null,lastTap=0;
 function app(){var i=$("mi");i.style.transform="translate("+M.x+"px,"+M.y+"px) scale("+M.s+")"}

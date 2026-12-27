@@ -16,7 +16,7 @@ for(const p of [U,U+'/phone']){const r=await rq(p,{headers:{'User-Agent':'Mozill
  for(const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new vm.Script(m[1])}catch(e){c('script syntax '+p+' '+e.message,false)}}
  c('no backslash or template leftovers '+p,!/\$\{/.test(t))}
 {const t=await (await rq(U)).text();c('tv has holding texts',/KICK-OFF PREP IN PROGRESS/.test(t)&&/Pop to the club kitchen for a coffee and a bacon roll/.test(t)&&/Check back later, or use this QR code to check from your phone/.test(t)&&/Scan for times<br>and pitch map/.test(t)&&/Powered by The Stats Board/.test(t)&&/\?s=qr/.test(t))}
-{const t=await (await rq(U+'/phone')).text();c('phone has welcome texts',/Welcome to /.test(t)&&/Please select your age group from the options below\./.test(t)&&/will appear here as soon as they are published/.test(t)&&/Tap to open the pitch map/.test(t))}
+{const t=await (await rq(U+'/phone')).text();c('phone has welcome texts',/Welcome to /.test(t)&&/Please select your age group from the options below\./.test(t)&&/No games or changing rooms allocated yet/.test(t)&&/Tap to open the pitch map/.test(t))}
 c('not a 404',(await rq(U)).status===200);
 // sign-in
 {const r=await rq(U+'/manage',{redirect:'manual'});c('manage redirects to unlock',r.status===303&&/unlock/.test(r.headers.get('Location')||''))}
