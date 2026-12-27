@@ -8,7 +8,7 @@ let store={},meta={};const kv={get:async(k,o)=>{const v=store[k];return v==null?
 globalThis.fetch=async()=>({ok:false,status:404,text:async()=>''});
 const env={CLUB_PIN:'1',FIXTURES_PIN:'2',SETTINGS:kv,ENV_LABEL:''};const ctxw={waitUntil(){}};
 const w=(await import(path.resolve(process.argv[2]))).default;
-const NEXT=(()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'});let d=new Date();for(let i=0;i<8;i++){d=new Date(d.getTime()+864e5);if(new Date(f.format(d)+'T12:00:00Z').getUTCDay()===0)return f.format(d)}})();
+const NEXT=(()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'});let d=new Date();for(let i=0;i<8;i++){if(new Date(f.format(d)+"T12:00:00Z").getUTCDay()===0)return f.format(d);d=new Date(d.getTime()+864e5)}})();
 const r0=await w.fetch(new Request('https://t.test/pitch-and-changing-room-allocation/unlock',{method:'POST',body:new URLSearchParams({pin:'2'})}),env,ctxw);const ck=r0.headers.get('Set-Cookie').split(';')[0];
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1100,height:900}});const p=await ctx.newPage();
 const RH=async r=>{const q=r.request(),u=new URL(q.url());

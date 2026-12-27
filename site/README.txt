@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.15 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.15_emptysession.zip | v3.99.14
 v3.99.14 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.14_backupbutton.zip | v3.99.13
 v3.99.13 | 22-Dec-2026 | RFU_Club_Dashboard_v3.99.13_backup.zip | v3.99.12
 v3.99.12 | 20-Dec-2026 | RFU_Club_Dashboard_v3.99.12_historycheck.zip | v3.99.11
@@ -507,6 +508,13 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.15 - Something on the TV while a pitch session is empty
+- Idea (owner, 27-Dec-2026): when nothing is published for the morning or afternoon session, the pitch allocation TV screen can show something useful instead of only the hold screen.
+- New: Admin, System settings, Pitch allocation settings, Empty session. Switch it on, then choose the hold screen (with its seconds), the normal TV rotator (runs for as long as its own pages take) and up to five https web addresses, each with its own seconds and a Test button that checks the site allows itself to be shown.
+- While the current session (Morning before 12:00, Afternoon from 12:00) is empty, the TV goes round them in that order with a slim strip across the top saying allocations will appear once published. When allocations are published the TV switches to them and the strip disappears. The Yodeck link does not change.
+- TV screen only; the parents' phone page is unchanged. Off by default.
+- Docs: Pitch and changing room allocation, What's new
 
 v3.99.14 - Backup page file button
 - Owner report (22-Dec-2026): on Backup and restore the Choose File button was the plain browser button and did not match the page.
