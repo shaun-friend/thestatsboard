@@ -14,7 +14,7 @@ const post=b=>w.fetch(new Request('https://x.co.uk/api/admin',{method:'POST',hea
 let r=await get('/api/pitch');let j=await r.json();c('public data has no gap block while off',r.status===200&&!('gap' in j));
 // Admin box
 r=await get('/admin');const ad=await r.text();
-c('Admin has the Empty session tab and box',/data-t="empty"[^>]*>Empty session</.test(ad)&&/id="gon"/.test(ad)&&/id="gul"/.test(ad)&&/Include the normal TV rotator/.test(ad)&&/Include the hold screen/.test(ad));
+c('Admin has the Empty session tab and box',/data-t="empty"[^>]*>Empty session</.test(ad)&&/id="gon"/.test(ad)&&/id="gul"/.test(ad)&&/Normal TV rotator/.test(ad)&&/id="gsum"/.test(ad)&&/ORDER ON THE TV/.test(ad));
 c('Admin save sends the gap block',/gap:getGap\(\)/.test(ad));
 // save with messy input
 r=await post({club:'ivybridge',pitch:{club:'Ivybridge Rugby Club',gap:{on:true,hold:true,holdS:45,rot:false,urls:[{u:'https://example.com/a',s:30},{u:'http://insecure.example.com',s:20},{u:'https://127.0.0.1/x',s:20},{u:'https://localhost/x',s:20},{u:'https://user:pw@example.com/',s:20},{u:'javascript:alert(1)',s:20},{u:'https://ok.example.org/b c',s:20},{u:'https://two.example.org/',s:7},{u:'https://e3.example.org/'},{u:'https://e4.example.org/'},{u:'https://e5.example.org/'},{u:'https://e6.example.org/'}]}}});

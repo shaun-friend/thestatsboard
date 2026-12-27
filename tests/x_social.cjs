@@ -26,6 +26,7 @@ c('Follow us section lists only the links set, with handle',/FOLLOW US/.test(t)&
 c('logo shown where uploaded, arrow where not',(await p.$$('.sc a img')).length===1&&(await p.$$('.sc a i')).length===1);
 c('links open in a new tab safely',(await p.$$eval('.sc a',a=>a.every(x=>x.target==='_blank'&&/noopener/.test(x.rel)&&x.href.startsWith('https://'))))===true);
 c('section is below the other content',await p.evaluate(()=>{const s=document.querySelector('.sc').getBoundingClientRect().top,h=document.querySelector('h1').getBoundingClientRect().top;return s>h}));
+SOC={...SOC,fb:'https://www.facebook.com/share/1AbCdEf/'};await p.goto(U);await p.waitForSelector('.sc');t=await p.innerText('.sc a');c('Facebook share address shows just the name',/Facebook/.test(await p.innerText('.sc'))&&!/share/i.test(await p.innerText('.sc')));
 SOC={...SOC,fb:'',yt:''};await p.goto(U);await p.waitForSelector('.sc');t=await p.innerText('#app');
 c('only Instagram: says Instagram',/Why not visit our Instagram while you wait\?/.test(t));
 SOC=null;await p.goto(U);await p.waitForTimeout(800);t=await p.innerText('#app');
