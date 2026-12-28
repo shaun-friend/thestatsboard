@@ -31,6 +31,7 @@ Parked ideas (not built; move a line to the release table when it ships). Tidied
 
 Release table (newest first; dates are UK DD-MMM-YYYY and recorded from v22f)
 Version | Date        | Zip file                                    | Rolls back to
+v3.99.18 | 28-Dec-2026 | RFU_Club_Dashboard_v3.99.18_emptysessiontidy.zip | v3.99.17
 v3.99.17 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.17_emptysessionlayout.zip | v3.99.16
 v3.99.16 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.16_sociallinks.zip | v3.99.15
 v3.99.15 | 27-Dec-2026 | RFU_Club_Dashboard_v3.99.15_emptysession.zip | v3.99.14
@@ -510,6 +511,12 @@ v3.74.0 - Sponsors thank-you TV page
 - Not covered: sponsors that back the club with no player (parked idea); an all-club logos slide (left out on purpose).
 - Request limit: each slide reads the sponsors and one season record (2 settings reads, no outside calls).
 - Docs: TV rotation (one rotating link), What's new
+
+v3.99.18 - Empty session tidy-up and preview
+- Fixed: the slim strip on the pitch TV no longer shows a step label on the right (just the message), and the two overlapping Powered by lines are gone: the rotator shows its own, and under a web address the line sits clear below the frame.
+- Changed: System settings groups and the Pitch allocation settings tabs are now in A to Z order.
+- New: the Empty session box explains the hold screen, links to the TV rotation settings (new tab) and has a Preview on a TV button that opens the TV screen as if the session were empty (uses saved settings; not counted as a TV view).
+- Docs: Pitch and changing room allocation, What's new
 
 v3.99.17 - Clearer Empty session settings
 - Changed: Admin, System settings, Pitch allocation settings, Empty session is laid out as a short numbered sequence (Hold screen, Normal TV rotator, then each web address), each step with its own switch, seconds picker and Test button, and an "Order on the TV" summary that updates as you change things. Same settings and behaviour as before.

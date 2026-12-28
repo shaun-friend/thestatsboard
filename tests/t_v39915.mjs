@@ -40,6 +40,9 @@ HDR['https://err.example.com/']={status:500};x=await t('https://err.example.com/
 FETCHES=[];x=await t('http://plain.example.com/');c('http address refused without any outside call',x.ok===false&&!FETCHES.length);
 x=await t('https://192.168.0.1/');c('IP address refused without any outside call',x.ok===false&&!FETCHES.length);
 x=await t('https://localhost/');c('localhost refused',x.ok===false&&!FETCHES.length);
+c('Admin Empty session box: hold explainer, rotator link, preview button',/Welcome screen with the QR code that parents scan/.test(ad)&&/href="\/admin#tv" target="_blank"/.test(ad)&&/id="gpv"/.test(ad)&&/gap=1/.test(ad));
+const tabs=[...ad.matchAll(/data-t="(club|pictures|ground|messages|empty)"[^>]*>([^<]*)</g)].map(m=>m[2]);c('Pitch settings tabs are A to Z',tabs.join('|')==='Club|Empty session|Ground|Messages|Pictures');
+const grp=[...ad.matchAll(/data-g="(pitch|signin|mc|bf|cnt|social|th)"[^>]*>([^<]*)</g)].map(m=>m[2]);c('System settings groups are A to Z',grp.length===7&&grp.join('|')===[...grp].sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1).join('|'));
 // TV page script
 r=await get('/pitch-and-changing-room-allocation');const tv=await r.text();
 c('TV page has the strip, frames and cycle code',/id="gs"/.test(tv)&&/id="gfr"/.test(tv)&&/id="gfu"/.test(tv)&&/function gapStart\(/.test(tv)&&/rfu-tv-loop/.test(tv));

@@ -17,18 +17,20 @@ await p.route('https://t.test/**',async r=>{const q=r.request(),u=new URL(q.url(
  const res=await w.fetch(new Request(q.url(),{method:q.method(),headers:q.headers()}),env,cx);r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const U='https://t.test/pitch-and-changing-room-allocation';
-const r2=async()=>(await p.innerText('#gr2')).trim();
+const st=()=>p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display!=='none'};return v('gfr')&&v('gp')?'rot':v('gfu')&&v('gp')?'url':v('hold')?'hold':'none'});const foot=()=>p.evaluate(()=>getComputedStyle(document.getElementById('sbv')).display!=='none');
 await p.goto(U);await p.waitForSelector('#gs',{state:'visible',timeout:5000});
 c('strip is shown with the session message',/PITCH ALLOCATIONS/.test(await p.innerText('#gs'))&&/will appear here once they are published/.test(await p.innerText('#gs'))&&/this (morning|afternoon)'s session/.test(await p.innerText('#gs')));
-c('starts on the hold screen with the real QR page',(await r2())==='Hold screen'&&await p.isVisible('#hold')&&!(await p.isVisible('#gp')));
+c('starts on the hold screen with the real QR page',(await st())==='hold'&&await p.isVisible('#hold')&&!(await p.isVisible('#gp')));
 c('hold screen sits below the strip',(await p.evaluate(()=>document.getElementById('hold').getBoundingClientRect().top))>=45);
-await p.waitForFunction(()=>/normal rotator/.test(document.getElementById('gr2').textContent),null,{timeout:5000});
+await p.waitForFunction(()=>{const f=document.getElementById('gfr');return getComputedStyle(f).display!=='none'},null,{timeout:5000});
 c('then the normal rotator frame',await p.isVisible('#gfr')&&!(await p.isVisible('#gfu'))&&await p.isVisible('#gp')&&!(await p.isVisible('#hold')));
 c('rotator frame is the TV screen page',/\/tv$/.test(await p.getAttribute('#gfr','src')));
-await p.waitForFunction(()=>/Web address 1 of 1/.test(document.getElementById('gr2').textContent),null,{timeout:12000});
+c('only one Powered by line while the rotator shows (it draws its own)',!(await foot()));await p.waitForFunction(()=>{const f=document.getElementById('gfu');return getComputedStyle(f).display!=='none'},null,{timeout:12000});c('Powered by line is back under a web address, clear of the frame',await foot());
 c('moves on when the rotator reports a finished round, to the web address',await p.isVisible('#gfu')&&await p.getAttribute('#gfu','src')==='https://ext.test/a'&&!(await p.isVisible('#gfr')));
-await p.waitForFunction(()=>document.getElementById('gr2').textContent==='Hold screen',null,{timeout:5000});
+await p.waitForFunction(()=>getComputedStyle(document.getElementById('hold')).display!=='none'&&getComputedStyle(document.getElementById('gp')).display==='none',null,{timeout:5000});
 c('and round again to the hold screen',await p.isVisible('#hold')&&!(await p.isVisible('#gp')));
+c('strip has no right-hand step label',!(await p.$('#gr2'))&&(await p.innerText('#gs')).trim().split('\n').length<=2);
+MODE='full';await p.goto(U+'?gap=1');await p.waitForSelector('#gs',{state:'visible',timeout:5000});c('?gap=1 preview shows the cycle even with allocations published',await p.isVisible('#gs'));MODE='empty';
 // allocations published for this session: cycle and strip go
 MODE='full';await p.goto(U);await p.waitForSelector('#bd table',{timeout:5000});
 c('with allocations the strip and frames are gone and the list shows',!(await p.isVisible('#gs'))&&!(await p.isVisible('#gp'))&&await p.isVisible('#bd'));
